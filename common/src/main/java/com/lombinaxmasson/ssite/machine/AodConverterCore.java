@@ -58,6 +58,8 @@ public class AodConverterCore extends MoltenPool {
 
     @Override public long air(BehaviorState state) { return state.getLong(K_AIR); }
 
+    @Override public long capacity() { return 48L * U; }
+
     @Override public long temperatureLimitK() { return tier.meltDownK(); }
 
     @Override

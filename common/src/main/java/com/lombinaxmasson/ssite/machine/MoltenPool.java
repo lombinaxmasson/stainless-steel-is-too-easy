@@ -115,6 +115,33 @@ public abstract class MoltenPool {
         return amount;
     }
 
+    /** Total GT units held by every pool, charges included; each pool key is counted once. */
+    public long content(BehaviorState state) {
+        long amount = 0;
+        List<String> seen = new ArrayList<>();
+        for (Pool pool : pours) amount += amountOnce(state, pool.poolKey(), seen);
+        for (Pool pool : skims) amount += amountOnce(state, pool.poolKey(), seen);
+        for (Charge charge : charges) amount += amountOnce(state, charge.poolKey(), seen);
+        return amount;
+    }
+
+    private static long amountOnce(BehaviorState state, String key, List<String> seen) {
+        if (seen.contains(key)) return 0L;
+        seen.add(key);
+        return state.getLong(key);
+    }
+
+    /** Total GT units the vessel may hold, or 0 for no limit. */
+    public long capacity() {
+        return 0L;
+    }
+
+    /** True when {@code units} more GT units fit, or when the vessel has no limit. */
+    public boolean hasRoom(BehaviorState state, long units) {
+        long limit = capacity();
+        return limit <= 0L || content(state) + units <= limit;
+    }
+
     /** Non-empty pools in declaration order: products first, then skimmed leftovers and charges. */
     public List<Content> contents(BehaviorState state) {
         List<Content> rows = new ArrayList<>();
@@ -320,7 +347,7 @@ public abstract class MoltenPool {
         if (charge == null) return false;
         if (temperature < meltPoint(charge)) return false;
         long units = unitOf(stack);
-        if (units <= 0) return false;
+        if (units <= 0 || !hasRoom(state, units)) return false;
         ItemStack remaining = stack.copy();
         remaining.shrink(1);
         sink.set(remaining.isEmpty() ? ItemStack.EMPTY : remaining);

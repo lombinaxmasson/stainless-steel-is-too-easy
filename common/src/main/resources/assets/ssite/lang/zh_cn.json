@@ -39,6 +39,7 @@
   "jade.ssite.aod.warning": "过温：已超过熔毁上限",
   "jade.ssite.aod.gas.argon": "氩气缓冲：%s 单位",
   "jade.ssite.aod.gas.air": "氧气缓冲：%s 单位",
+  "jade.ssite.aod.capacity": "容量：%s / %s",
   "jade.ssite.aod.content": "%s %s（%s）",
   "jade.ssite.aod.phase.gas": "气态",
   "jade.ssite.aod.phase.molten": "熔融",

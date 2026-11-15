@@ -39,6 +39,7 @@
   "jade.ssite.aod.warning": "Overheating: above the meltdown limit",
   "jade.ssite.aod.gas.argon": "Argon buffer: %s units",
   "jade.ssite.aod.gas.air": "Oxygen buffer: %s units",
+  "jade.ssite.aod.capacity": "Capacity: %s / %s",
   "jade.ssite.aod.content": "%s %s (%s)",
   "jade.ssite.aod.phase.gas": "gas",
   "jade.ssite.aod.phase.molten": "molten",

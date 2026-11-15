@@ -25,6 +25,7 @@ public final class LargeAodCore extends AodConverterCore {
     }
 
     @Override protected long heatPerKelvin() { return 9L * tier.heatPerKelvin(); }
+    @Override public long capacity() { return 1296L * U; }
     @Override protected float explosionPower() { return 4.0F; }
 
     @Override protected void flushSlag(MachineBehaviorContext context, BehaviorState state) {

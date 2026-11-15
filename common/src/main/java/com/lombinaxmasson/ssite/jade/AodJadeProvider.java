@@ -45,6 +45,8 @@ public enum AodJadeProvider implements IBlockComponentProvider, IServerDataProvi
     private static final String FORMED = "formed";
     private static final String OPEN = "open";
     private static final String CONTENTS = "contents";
+    private static final String CAPACITY = "capacity";
+    private static final String CONTENT = "content";
     private static final String MATERIAL = "material";
     private static final String AMOUNT = "amount";
 
@@ -64,6 +66,11 @@ public enum AodJadeProvider implements IBlockComponentProvider, IServerDataProvi
         data.putLong(TEMPERATURE, MoltenPool.temperature(state));
         data.putLong(ARGON, pool.argon(state));
         data.putLong(AIR, pool.air(state));
+        long capacity = pool.capacity();
+        if (capacity > 0L) {
+            data.putLong(CAPACITY, capacity);
+            data.putLong(CONTENT, pool.content(state));
+        }
         long limit = pool.temperatureLimitK();
         if (limit > 0) data.putLong(LIMIT, limit);
         ListTag contents = new ListTag();
@@ -97,6 +104,10 @@ public enum AodJadeProvider implements IBlockComponentProvider, IServerDataProvi
         if (argon > 0) tooltip.add(Component.translatable("jade.ssite.aod.gas.argon", argon));
         long air = data.getLong(AIR);
         if (air > 0) tooltip.add(Component.translatable("jade.ssite.aod.gas.air", air));
+        if (data.contains(CAPACITY)) {
+            tooltip.add(Component.translatable("jade.ssite.aod.capacity",
+                    units(data.getLong(CONTENT)), units(data.getLong(CAPACITY))));
+        }
         for (Tag entry : data.getList(CONTENTS, Tag.TAG_COMPOUND)) {
             CompoundTag row = (CompoundTag) entry;
             String material = row.getString(MATERIAL);
