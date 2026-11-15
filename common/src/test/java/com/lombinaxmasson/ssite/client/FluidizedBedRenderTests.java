@@ -16,7 +16,7 @@ public final class FluidizedBedRenderTests {
 
     public static void main(String[] args) {
         tower(); pipes(); heatingPlates();
-        System.out.println("FluidizedBedRenderTests: four tower facings, rear outlet, 64 pipe masks and modular heating faces passed.");
+        System.out.println("FluidizedBedRenderTests: tower VBO batch, four facings, rear outlet, 64 pipe masks and modular heating faces passed.");
     }
 
     private static MeshSink recorder(List<Vertex> vertices) {
@@ -26,6 +26,9 @@ public final class FluidizedBedRenderTests {
     private static void tower() {
         var mesh = ObjMesh.load(FluidizedBedRenderer.MODEL);
         check(!mesh.groups().isEmpty(), "Runtime tower OBJ must be packaged");
+        var batches = ObjVboMesh.partition(FluidizedBedRenderer.Batch.class, mesh.groups(), FluidizedBedRenderer::batch);
+        check(batches.size() == 1 && mesh.groups().equals(batches.get(FluidizedBedRenderer.Batch.TOWER)),
+                "The VBO retains every tower group in one batch");
         check(mesh.groups().stream().noneMatch(g -> g.name().startsWith("heat_bank")
                 || g.name().equals("heat_contact") || g.name().equals("hot_gas_duct")), "Tower has no fixed external duct or heating table");
         check(mesh.groups().stream().anyMatch(g -> g.name().equals("crossover_flue")), "Internal cyclone duct remains visible");

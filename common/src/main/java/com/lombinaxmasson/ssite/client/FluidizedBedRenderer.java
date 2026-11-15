@@ -19,6 +19,14 @@ import org.joml.Vector3f;
 public final class FluidizedBedRenderer implements BlockEntityRenderer<BlockEntity> {
     public static final String MODEL = "/assets/ssite/obj/fluidized_bed_combustor.obj";
     private static final ResourceLocation TEXTURE = ResourceLocation.tryBuild("ssite", "textures/machine/fluidized_bed_combustor.png");
+
+    enum Batch { TOWER }
+
+    private static final class Assets {
+        private static final ObjMesh MESH = ObjMesh.load(MODEL);
+        private static final ObjVboMesh<Batch> VBO = new ObjVboMesh<>(Batch.class, MESH, FluidizedBedRenderer::batch);
+    }
+
     private final MeshSink sink;
 
     public FluidizedBedRenderer(MeshSink sink) { this.sink = sink; }
@@ -29,12 +37,22 @@ public final class FluidizedBedRenderer implements BlockEntityRenderer<BlockEnti
                 || !FluidizedBedCore.MACHINE_TYPE.equals(view.machineType())
                 || !view.getBoolean("structure.formed") || entity.getLevel() == null) return;
         Direction facing = entity.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
-        light = LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos().relative(facing));
-        VertexConsumer vertices = buffers.getBuffer(RenderType.entityCutout(TEXTURE));
+        int packedLight = LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos().relative(facing));
         pose.pushPose();
-        transform(pose, facing);
-        for (var group : ObjMesh.load(MODEL).groups()) draw(pose, vertices, group, light);
-        pose.popPose();
+        try {
+            transform(pose, facing);
+            if (Assets.VBO.draw(buffers, TEXTURE, draw -> draw.batch(Batch.TOWER, pose, packedLight, 0xFFFFFF)))
+                return;
+
+            VertexConsumer vertices = buffers.getBuffer(RenderType.entityCutout(TEXTURE));
+            for (var group : Assets.MESH.groups()) draw(pose, vertices, group, packedLight);
+        } finally {
+            pose.popPose();
+        }
+    }
+
+    static Batch batch(String group) {
+        return Batch.TOWER;
     }
 
     static void transform(PoseStack pose, Direction facing) {

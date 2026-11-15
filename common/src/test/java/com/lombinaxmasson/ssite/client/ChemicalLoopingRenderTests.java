@@ -5,7 +5,9 @@ import net.minecraft.core.Direction;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 /** Packaged OBJ/tessellation checks for both chemical-looping beds. */
 public final class ChemicalLoopingRenderTests {
@@ -13,24 +15,37 @@ public final class ChemicalLoopingRenderTests {
     private record Vertex(float x, float y, float z, float u, float v, float nx, float ny, float nz, int light) {}
 
     public static void main(String[] args) {
-        model("ssite.obj.fuel", ChemicalLoopingRenderer.FUEL_MODEL, 1.5F,
+        model("ssite.obj.fuel", ChemicalLoopingRenderer.FUEL_MODEL, 1.5F, 1184, 496,
                 "windbox", "bed", "particles", "ku_input", "heat_out", "feed_ignition", "fluid_out");
-        model("ssite.obj.air", ChemicalLoopingRenderer.AIR_MODEL, 3.0F,
+        model("ssite.obj.air", ChemicalLoopingRenderer.AIR_MODEL, 3.0F, 1312, 664,
                 "windbox", "bed", "particles", "ku_input", "heat_out", "feed_input", "air_input", "exhaust");
         resources();
-        System.out.println("ChemicalLoopingRenderTests: both OBJ vessels, atlas resources and four facings passed.");
+        System.out.println("ChemicalLoopingRenderTests: both OBJ vessels, four facings and VBO light batches passed.");
     }
 
-    private static void model(String label, String path, float height, String... requiredGroups) {
+    private static void model(String label, String path, float height, int shellTriangles, int bedTriangles,
+                              String... requiredGroups) {
         var mesh = ObjMesh.load(path);
         check(!mesh.groups().isEmpty(), label + " OBJ must be packaged");
         var names = mesh.groups().stream().map(ObjMesh.Group::name).toList();
         for (String required : requiredGroups) {
             check(names.contains(required), label + " OBJ needs group " + required);
         }
+        var batches = ObjVboMesh.partition(ChemicalLoopingRenderer.Batch.class, mesh.groups(), ChemicalLoopingRenderer::batch);
+        check(batches.size() == 2, label + " has two VBO batches");
+        var shell = batches.get(ChemicalLoopingRenderer.Batch.SHELL);
+        var bed = batches.get(ChemicalLoopingRenderer.Batch.BED);
+        check(Set.copyOf(bed.stream().map(ObjMesh.Group::name).toList()).equals(Set.of("bed", "particles")),
+                label + " only bed geometry is eligible for full bright");
+        check(shell.stream().mapToInt(g -> g.triangles().length / 24).sum() == shellTriangles,
+                label + " VBO shell triangle count");
+        check(bed.stream().mapToInt(g -> g.triangles().length / 24).sum() == bedTriangles,
+                label + " VBO bed triangle count");
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             PoseStack pose = new PoseStack();
             ChemicalLoopingRenderer.transform(pose, facing);
+            verifyDrawPlan(pose, false);
+            verifyDrawPlan(pose, true);
             List<Vertex> vertices = new ArrayList<>();
             var renderer = new ChemicalLoopingRenderer((consumer, x, y, z, u, v, nx, ny, nz, light) ->
                     vertices.add(new Vertex(x, y, z, u, v, nx, ny, nz, light)));
@@ -46,6 +61,18 @@ public final class ChemicalLoopingRenderTests {
                 }
             }
         }
+    }
+
+    private static void verifyDrawPlan(PoseStack pose, boolean active) {
+        var remaining = EnumSet.allOf(ChemicalLoopingRenderer.Batch.class);
+        ChemicalLoopingRenderer.drawVbo((batch, drawnPose, light, rgb) -> {
+            check(remaining.remove(batch), "Each VBO batch is drawn once");
+            check(drawnPose == pose, "VBO batches share the machine pose");
+            check(rgb == 0xFFFFFF, "VBO preserves atlas color");
+            check(light == (active && batch == ChemicalLoopingRenderer.Batch.BED ? 0xF000F0 : LIGHT),
+                    "Only the operating bed uses full bright");
+        }, pose, LIGHT, active);
+        check(remaining.isEmpty(), "Both VBO batches are drawn in every state");
     }
 
     private static void resources() {

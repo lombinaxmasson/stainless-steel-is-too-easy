@@ -1,7 +1,6 @@
 package com.lombinaxmasson.ssite.client;
 
 import com.lombinaxmasson.ssite.machine.AirReactorCore;
-import com.lombinaxmasson.ssite.machine.ChemicalLoopingCore;
 import com.lombinaxmasson.ssite.machine.FuelReactorCore;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -26,6 +25,22 @@ public final class ChemicalLoopingRenderer implements BlockEntityRenderer<BlockE
             ResourceLocation.tryBuild("ssite", "textures/machine/fuel_reactor.png");
     private static final ResourceLocation AIR_TEXTURE =
             ResourceLocation.tryBuild("ssite", "textures/machine/air_reactor.png");
+
+    private static final class Assets {
+        private static final Model FUEL = new Model(FUEL_MODEL);
+        private static final Model AIR = new Model(AIR_MODEL);
+    }
+
+    private record Model(ObjMesh mesh, ObjVboMesh<Batch> vbo) {
+        private Model(String path) {
+            this(ObjMesh.load(path));
+        }
+
+        private Model(ObjMesh mesh) {
+            this(mesh, new ObjVboMesh<>(Batch.class, mesh, ChemicalLoopingRenderer::batch));
+        }
+    }
+
     private final MeshSink sink;
 
     public ChemicalLoopingRenderer(MeshSink sink) { this.sink = sink; }
@@ -37,18 +52,42 @@ public final class ChemicalLoopingRenderer implements BlockEntityRenderer<BlockE
         boolean fuel = FuelReactorCore.MACHINE_TYPE.equals(type);
         if (!fuel && !AirReactorCore.MACHINE_TYPE.equals(type)) return;
         Direction facing = entity.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
-        light = LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos().relative(facing));
+        int packedLight = LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos().relative(facing));
         boolean active = fuel ? view.getBoolean(FuelReactorCore.K_LIT)
                 : view.getLong(AirReactorCore.K_STATE) == AirReactorCore.WORK;
-        VertexConsumer vertices = buffers.getBuffer(RenderType.entityCutout(fuel ? FUEL_TEXTURE : AIR_TEXTURE));
+        Model model = fuel ? Assets.FUEL : Assets.AIR;
+        ResourceLocation texture = fuel ? FUEL_TEXTURE : AIR_TEXTURE;
         pose.pushPose();
-        transform(pose, facing);
-        for (var group : ObjMesh.load(fuel ? FUEL_MODEL : AIR_MODEL).groups()) {
-            int groupLight = active && ("bed".equals(group.name()) || "particles".equals(group.name()))
-                    ? FULL_BRIGHT : light;
-            draw(pose, vertices, group, groupLight);
+        try {
+            transform(pose, facing);
+            if (model.vbo().draw(buffers, texture, batches -> drawVbo(batches, pose, packedLight, active))) return;
+            VertexConsumer vertices = buffers.getBuffer(RenderType.entityCutout(texture));
+            for (var group : model.mesh().groups()) {
+                draw(pose, vertices, group, batch(group.name()).light(packedLight, active));
+            }
+        } finally {
+            pose.popPose();
         }
-        pose.popPose();
+    }
+
+    static void drawVbo(ObjVboMesh.Draw<Batch> sink, PoseStack pose, int light, boolean active) {
+        sink.batch(Batch.SHELL, pose, light, 0xFFFFFF);
+        sink.batch(Batch.BED, pose, Batch.BED.light(light, active), 0xFFFFFF);
+    }
+
+    static Batch batch(String group) {
+        return switch (group) {
+            case "bed", "particles" -> Batch.BED;
+            default -> Batch.SHELL;
+        };
+    }
+
+    enum Batch {
+        SHELL, BED;
+
+        int light(int ambient, boolean active) {
+            return this == BED && active ? FULL_BRIGHT : ambient;
+        }
     }
 
     static void transform(PoseStack pose, Direction facing) {
