@@ -227,7 +227,8 @@ public final class SsiteMachines implements AddonMachineContributor {
                 .energy(EnergyInput.builder(EnergyType.HU, 2304).anyPacket().capacity(9_000_000L).faces(MachineFace.BACK).build())
                 .gui("ssite:textures/gui/aod_converter.png")
                 .recipeMaps(LARGE_AOD_MAP)
-                .clientState("structure.formed", "temp.k", "pool.amount")
+                .clientState("structure.formed", MoltenPool.K_TEMP, "pool.amount",
+                        MoltenPool.K_SURFACE_MATERIAL, MoltenPool.K_SURFACE_FILL, MoltenPool.K_SURFACE_MOLTEN)
                 .item(44, 26, BehaviorMachine.SlotRole.INPUT)
                 .item(116, 26, BehaviorMachine.SlotRole.OUTPUT)
                 .io(MachineIo.builder().build())
@@ -252,6 +253,8 @@ public final class SsiteMachines implements AddonMachineContributor {
                         .faces(HOT_FACES).build())
                 .gui("ssite:textures/gui/aod_converter.png")
                 .recipeMaps(VAR_MAP)
+                .clientState(MoltenPool.K_TEMP, MoltenPool.K_SURFACE_MATERIAL,
+                        MoltenPool.K_SURFACE_FILL, MoltenPool.K_SURFACE_MOLTEN)
                 .item(44, 26, BehaviorMachine.SlotRole.INPUT)
                 .fluid(8000, 152, 8, BehaviorMachine.SlotRole.INPUT)
                 .io(MachineIo.builder()
@@ -273,6 +276,8 @@ public final class SsiteMachines implements AddonMachineContributor {
                         .faces(HOT_FACES).build())
                 .gui("ssite:textures/gui/aod_converter.png")
                 .recipeMaps(AOD_MAP)
+                .clientState(MoltenPool.K_TEMP, MoltenPool.K_SURFACE_MATERIAL,
+                        MoltenPool.K_SURFACE_FILL, MoltenPool.K_SURFACE_MOLTEN)
                 .item(44, 26, BehaviorMachine.SlotRole.INPUT)
                 .item(116, 26, BehaviorMachine.SlotRole.OUTPUT)
                 .fluid(8000, 152, 8, BehaviorMachine.SlotRole.INPUT)

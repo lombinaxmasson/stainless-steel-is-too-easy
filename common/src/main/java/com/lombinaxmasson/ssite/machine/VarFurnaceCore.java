@@ -52,6 +52,7 @@ public final class VarFurnaceCore extends MoltenPool {
 
     @Override
     public void tick(MachineBehaviorContext context, ArgonTank argon) {
+        publishSurface(context);
         if (overheat(context, MAX_TEMP_K)) return;
         if (!formed(context)) return;
         BehaviorState state = context.state();

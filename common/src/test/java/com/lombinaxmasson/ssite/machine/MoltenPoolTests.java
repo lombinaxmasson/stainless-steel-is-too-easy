@@ -5,6 +5,7 @@ import gregtech.api.material.GTValues;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -29,7 +30,50 @@ public final class MoltenPoolTests {
         largeGasNeedsOxygen();
         largeLayoutMatchesPorts();
         inspectionReportsPools();
-        System.out.println("MoltenPoolTests: all 12 checks passed.");
+        capacityLimits();
+        surfaceLayerSelection();
+        System.out.println("MoltenPoolTests: all 14 checks passed.");
+    }
+
+    private static void surfaceLayerSelection() {
+        long capacity = 48L * U;
+        check(MoltenPool.fill(0, capacity) == 0, "an empty pool shows no surface");
+        check(MoltenPool.fill(1, capacity) == 1, "any content lifts at least one step");
+        check(MoltenPool.fill(24L * U, capacity) == 128, "half a small AOD fills half the height");
+        check(MoltenPool.fill(capacity, capacity) == 255, "a full vessel reaches the rim");
+        check(MoltenPool.fill(2L * capacity, capacity) == 255, "an overfilled VAR cannot rise above the rim");
+
+        var steel = new MoltenPool.DisplayedLayer("StainlessSteel", 7.9F, 1800L);
+        var lime = new MoltenPool.DisplayedLayer("Quicklime", 2.2F, 1943L);
+        var hot = MoltenPool.selectSurface(2L * U, 40, 2000L, List.of(steel, lime));
+        check(hot.molten() && hot.material().equals("Quicklime"), "molten layers float lightest on top");
+        var cooled = MoltenPool.selectSurface(2L * U, 40, 1900L, List.of(steel, lime));
+        check(!cooled.molten() && cooled.material().equals("Quicklime"), "a solid skim layer shows as scrap");
+        var frozen = MoltenPool.selectSurface(2L * U, 40, 1700L, List.of(steel));
+        check(!frozen.molten() && frozen.material().equals("StainlessSteel"), "cooled metal turns into the solid layer");
+        check(MoltenPool.selectSurface(0, 0, 2000L, List.of(steel)).material().isEmpty(), "no content hides the layer");
+    }
+
+    private static void capacityLimits() {
+        AodConverterCore small = new AodConverterCore(AodTier.STEEL);
+        LargeAodCore large = new LargeAodCore(AodTier.STEEL);
+        check(small.capacity() == 48L * U, "small AOD holds 48 U");
+        check(large.capacity() == 1296L * U, "large AOD holds 1296 U");
+        check(VarFurnaceCore.INSTANCE.capacity() == 0L, "VAR has no capacity limit");
+        State state = new State();
+        state.setLong("pool.carburized", 40L * U);
+        state.setLong("pool.ferrosilicon", 4L * U);
+        state.setLong("pool.quicklime", 3L * U);
+        state.setLong("pool.stainless", U);
+        check(small.content(state) == 48L * U, "content counts charges and products once");
+        check(!small.hasRoom(state, U), "a full small AOD refuses another unit");
+        state.setLong("pool.stainless", 0L);
+        check(small.hasRoom(state, U), "the small AOD accepts a unit after room frees");
+        State big = new State();
+        big.setLong("pool.stainless", 1296L * U);
+        check(!large.hasRoom(big, U), "a full large AOD refuses another unit");
+        big.setLong("pool.stainless", 1295L * U);
+        check(large.hasRoom(big, U), "the large AOD accepts the last unit");
     }
 
     private static void inspectionReportsPools() {

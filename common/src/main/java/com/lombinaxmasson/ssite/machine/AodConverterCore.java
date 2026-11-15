@@ -64,6 +64,7 @@ public class AodConverterCore extends MoltenPool {
 
     @Override
     public void tick(MachineBehaviorContext context, ArgonTank argon) {
+        publishSurface(context);
         if (overheat(context, tier.meltDownK())) return;
         if (!formed(context)) return;
         BehaviorState state = context.state();

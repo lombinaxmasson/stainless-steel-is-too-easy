@@ -14,7 +14,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.core.BlockPos;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * A lidded crucible pool fed with argon: the part the AOD converter and the VAR furnace share.
@@ -30,10 +32,14 @@ public abstract class MoltenPool {
     protected static final long AMBIENT_K = 293L;
     protected static final long MAX_GAS_UNITS = 64L;
 
-    static final String K_TEMP = "temp.k";
+    public static final String K_TEMP = "temp.k";
     static final String K_HEAT_CARRY = "heat.carry";
     static final String K_DRIFT = "drift.ticks";
     static final String K_ARGON = "gas.argon";
+    /** Client-synced top layer: material name, 0..255 fill, and whether that layer is molten. */
+    public static final String K_SURFACE_MATERIAL = "pool.surface.material";
+    public static final String K_SURFACE_FILL = "pool.surface.fill";
+    public static final String K_SURFACE_MOLTEN = "pool.surface.molten";
 
     /** The loader half of the argon tank. */
     public interface ArgonTank {
@@ -55,10 +61,20 @@ public abstract class MoltenPool {
     /** One non-empty pool, in GT units, for inspection tooltips and sensors. */
     public record Content(String material, long amount) {}
 
+    /** One crucible-style top layer the renderer draws across the vessel. */
+    public record Surface(String material, int fill, boolean molten) {}
+
+    /** A material in the pool, reduced to what decides the visible layer. */
+    record DisplayedLayer(String material, float density, long meltPoint) {}
+
+    /** A vessel without a hard limit still needs a visible scale; 16 U is the host small crucible. */
+    private static final long DISPLAY_UNITS = 16L * U;
+
     private final List<Charge> charges;
     private final List<Pool> pours;
     private final List<Pool> skims;
     private final long fallbackMeltK;
+    private final Map<String, Long> chargeMeltK;
 
     /**
      * {@code pours} are offered to a mold in order. Every other charge pool must be listed in
@@ -69,6 +85,11 @@ public abstract class MoltenPool {
         this.pours = List.copyOf(pours);
         this.skims = List.copyOf(skims);
         this.fallbackMeltK = fallbackMeltK;
+        Map<String, Long> overrides = new HashMap<>();
+        for (Charge charge : charges) {
+            if (charge.meltAtK() > 0) overrides.put(charge.poolKey(), charge.meltAtK());
+        }
+        this.chargeMeltK = Map.copyOf(overrides);
         List<String> drained = new ArrayList<>();
         for (Pool pool : pours) drained.add(pool.poolKey());
         for (Pool pool : skims) drained.add(pool.poolKey());
@@ -158,6 +179,73 @@ public abstract class MoltenPool {
         seen.add(key);
         long amount = state.getLong(key);
         if (amount > 0) rows.add(new Content(material, amount));
+    }
+
+    /** Writes the top-layer snapshot the client renderer reads; call once per server tick. */
+    protected void publishSurface(MachineBehaviorContext context) {
+        publishSurface(context.state());
+    }
+
+    void publishSurface(BehaviorState state) {
+        Surface surface = surface(state);
+        state.setString(K_SURFACE_MATERIAL, surface.material());
+        state.setInt(K_SURFACE_FILL, surface.fill());
+        state.setBoolean(K_SURFACE_MOLTEN, surface.molten());
+    }
+
+    /**
+     * The visible layer follows GT6's crucible: the lightest solid layer wins, so a cooled charge
+     * reads as scrap on top; otherwise the lightest layer is shown and molten only above its own
+     * melting point. Charges keep the furnace's melt threshold instead of the raw material one.
+     */
+    public Surface surface(BehaviorState state) {
+        long total = content(state);
+        long capacity = capacity() > 0 ? capacity() : DISPLAY_UNITS;
+        return selectSurface(total, fill(total, capacity), temperature(state), layers(state));
+    }
+
+    static int fill(long total, long capacity) {
+        if (total <= 0 || capacity <= 0) return 0;
+        long scaled = total >= capacity ? 255L : (total * 255L + capacity - 1) / capacity;
+        return (int) Math.max(1L, Math.min(255L, scaled));
+    }
+
+    static Surface selectSurface(long total, int fill, long temperature, List<DisplayedLayer> layers) {
+        if (total <= 0 || layers.isEmpty()) return new Surface("", 0, false);
+        DisplayedLayer lightest = null;
+        DisplayedLayer lightestSolid = null;
+        for (DisplayedLayer layer : layers) {
+            if (lightest == null || layer.density() < lightest.density()) lightest = layer;
+            if (temperature < layer.meltPoint()
+                    && (lightestSolid == null || layer.density() < lightestSolid.density())) {
+                lightestSolid = layer;
+            }
+        }
+        if (lightestSolid != null) return new Surface(lightestSolid.material(), fill, false);
+        if (lightest != null && temperature >= lightest.meltPoint()) {
+            return new Surface(lightest.material(), fill, true);
+        }
+        return new Surface("", 0, false);
+    }
+
+    private List<DisplayedLayer> layers(BehaviorState state) {
+        List<DisplayedLayer> rows = new ArrayList<>();
+        List<String> seen = new ArrayList<>();
+        for (Pool pool : pours) addLayer(rows, seen, state, pool.poolKey(), pool.material());
+        for (Pool pool : skims) addLayer(rows, seen, state, pool.poolKey(), pool.material());
+        for (Charge charge : charges) addLayer(rows, seen, state, charge.poolKey(), charge.material());
+        return rows;
+    }
+
+    private void addLayer(List<DisplayedLayer> rows, List<String> seen, BehaviorState state,
+                          String key, String name) {
+        if (seen.contains(key)) return;
+        seen.add(key);
+        if (state.getLong(key) <= 0) return;
+        GregTechMaterials.Material material = material(name);
+        if (!material.valid()) return;
+        long meltPoint = chargeMeltK.getOrDefault(key, (long) material.meltingPoint());
+        rows.add(new DisplayedLayer(name, material.density(), meltPoint));
     }
 
     /** Whole argon units buffered in the vessel. */

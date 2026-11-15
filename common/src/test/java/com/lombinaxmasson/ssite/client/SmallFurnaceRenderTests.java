@@ -3,6 +3,8 @@ package com.lombinaxmasson.ssite.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.lang.reflect.Method;
@@ -55,11 +57,63 @@ public final class SmallFurnaceRenderTests {
                     }
                 }
             }
-            if (kind.equals("large_aod")) verifyLargeContacts(mesh);
-            else verifyContacts(mesh);
+            if (kind.equals("large_aod")) {
+                verifyLargeContacts(mesh);
+                verifyLargeAodVbo(mesh, modelKind);
+            } else {
+                verifyContacts(mesh);
+            }
         }
         System.out.println("SmallFurnaceRenderTests: " + groups
-                + " group/pose checks passed; three models, four facings, seven animation poses, aligned contact faces.");
+                + " group/pose checks passed; three models, four facings, seven animation poses, aligned contact faces and large AOD VBO batches.");
+    }
+
+    private static void verifyLargeAodVbo(ObjMesh mesh, Object kind) throws Exception {
+        var batches = ObjVboMesh.partition(SmallFurnaceRenderer.LargeAodBatch.class,
+                mesh.groups(), SmallFurnaceRenderer::largeAodBatch);
+        var body = SmallFurnaceRenderer.LargeAodBatch.BODY;
+        var bath = SmallFurnaceRenderer.LargeAodBatch.BATH;
+        var lid = SmallFurnaceRenderer.LargeAodBatch.LID;
+        check(batches.size() == 3, "Large AOD has three VBO batches");
+        check(batches.get(bath).stream().map(ObjMesh.Group::name).toList().equals(List.of("bath")),
+                "Only the molten bath can be hidden");
+        check(batches.get(lid).stream().map(ObjMesh.Group::name).toList().equals(List.of("lid")),
+                "Only the lid moves; the hinge mount stays on the body");
+        check(batches.get(body).equals(mesh.groups().stream()
+                        .filter(group -> !List.of("bath", "lid").contains(group.name())).toList()),
+                "VBO keeps the order of the fixed OBJ groups");
+
+        for (float yaw : new float[]{0, 90, 180, 270}) {
+            for (float progress : new float[]{0, .15F, .3F, .45F, .6F, .8F, 1}) {
+                PoseStack pose = new PoseStack();
+                pose.translate(.5, 0, .5);
+                pose.mulPose(Axis.YP.rotationDegrees(-yaw));
+                pose.translate(-.5, -1, 1.5);
+                var bodyPose = new Matrix4f(pose.last().pose());
+                var bodyNormal = new Matrix3f(pose.last().normal());
+                pose.pushPose();
+                POSE_GROUP.invoke(null, pose, "lid", kind, progress);
+                var lidPose = new Matrix4f(pose.last().pose());
+                var lidNormal = new Matrix3f(pose.last().normal());
+                pose.popPose();
+
+                var submitted = new ArrayList<SmallFurnaceRenderer.LargeAodBatch>();
+                int[] triangles = {0};
+                SmallFurnaceRenderer.drawLargeAodVbo((batch, stack, light, rgb) -> {
+                    submitted.add(batch);
+                    triangles[0] += batches.get(batch).stream().mapToInt(group -> group.triangles().length / 24).sum();
+                    check(stack.last().pose().equals(batch == lid ? lidPose : bodyPose)
+                                    && stack.last().normal().equals(batch == lid ? lidNormal : bodyNormal),
+                            "VBO pose and normals match the original renderer");
+                    check(light == LIGHT && rgb == 0xFFFFFF, "VBO preserves sampled light and neutral tint");
+                }, pose, progress, LIGHT);
+                check(submitted.equals(List.of(body, lid)),
+                        "Large AOD draws the body and lid; the live surface replaces the baked bath");
+                check(triangles[0] == 3318, "Large AOD submits exactly the visible triangles");
+                check(pose.last().pose().equals(bodyPose) && pose.last().normal().equals(bodyNormal),
+                        "VBO lid draw restores the caller's pose");
+            }
+        }
     }
 
     private static void verifyLargeContacts(ObjMesh mesh) {
