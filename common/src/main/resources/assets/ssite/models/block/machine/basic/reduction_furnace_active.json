@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "ssite:block/machine/reduction_furnace/bottom",
+    "up": "ssite:block/machine/reduction_furnace/top",
+    "north": "ssite:block/machine/reduction_furnace/front_active",
+    "south": "ssite:block/machine/reduction_furnace/back",
+    "east": "ssite:block/machine/reduction_furnace/side",
+    "west": "ssite:block/machine/reduction_furnace/side",
+    "particle": "ssite:block/machine/reduction_furnace/side"
+  }
+}

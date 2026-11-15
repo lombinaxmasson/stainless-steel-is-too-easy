@@ -8,7 +8,10 @@ import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.FluidRef;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.ItemKind;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.ItemRef;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.Source;
+import com.lombinaxmasson.ssite.machine.ReductionFurnaceMachines;
 import gregtech.api.addon.material.MaterialDeclaration;
+import gregtech.api.addon.recipe.RecipeMachine;
+import gregtech.api.energy.EnergyType;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -31,6 +34,7 @@ public final class MaterialReportTests {
         Path repo = (args.length == 0 ? Path.of("") : Path.of(args[0])).toAbsolutePath().normalize();
         List<RecipeDeclaration> rows = ChemistryRecipes.declarations();
         moduleOrderAndSourceLocations(repo, rows);
+        reductionFurnaceBoundary(rows);
         rareEarthLoopExpansion(rows);
         rubberAndFormingExpansion(rows);
         keptInputsAndArrayOrdering(rows);
@@ -58,7 +62,85 @@ public final class MaterialReportTests {
         recipeAuditRules();
         recipeAuditCatalog(repo);
         renderingAndDeterministicOutput(repo);
-        System.out.println("MaterialReportTests: all 27 checks passed.");
+        System.out.println("MaterialReportTests: all 28 checks passed.");
+    }
+
+    private static void reductionFurnaceBoundary(List<RecipeDeclaration> rows) {
+        Map<String, Integer> selected = Map.of("ferrochromium/Carbon", 9600, "ferrochromium/CoalCoke", 9600,
+                "ferrosilicon/SiliconDioxide", 9600, "ferrosilicon/Quartzite", 9600, "sodium-chromate", 5120,
+                "chromium-oxide/dichromate", 5120, "chromium-oxide/uvarovite", 4096, "chromium", 7680);
+        Set<String> carbonReductions = Set.of("ferrochromium/Carbon", "ferrochromium/CoalCoke",
+                "ferrosilicon/SiliconDioxide", "ferrosilicon/Quartzite", "chromium");
+        var table = ReductionFurnaceMachines.recipeTable();
+        var machine = (RecipeMachine) new ReductionFurnaceMachines().addonMachines().get(0);
+        check(machine.recipeMap().equals(table.name()) && table.name().equals("ssite.recipe.reduction_furnace"),
+                "the furnace binds its own table instead of exposing the host calciner");
+        check(machine.energy().type().equals(EnergyType.HU) && machine.parallel() == 1
+                        && machine.efficiency() == 10000 && !machine.constantEnergy()
+                        && machine.energy().rangeMin() == 1 && machine.energy().rangeMax() == 64,
+                "the furnace uses bounded heat, one batch and retained progress during supply interruptions");
+        check(table.inputItems() >= 3 && table.outputItems() >= 3
+                        && table.inputFluids() >= 1 && table.outputFluids() >= 1,
+                "the furnace can hold the full chromium charge, all three products and process gases");
+        check(table.minimalInputFluids() == 0 && table.needsOutputs(),
+                "gas-free charges are allowed and product space is required");
+        List<RecipeDeclaration> furnaceRows = rows.stream().filter(r -> r.map().equals(table.name())).toList();
+        check(furnaceRows.size() == selected.size()
+                        && furnaceRows.stream().map(RecipeDeclaration::label).collect(Collectors.toSet()).equals(selected.keySet()),
+                "the furnace exposes its selected chromium and stainless-steel precursor recipes");
+        check(rows.stream().filter(r -> selected.containsKey(r.label())).allMatch(r -> r.map().equals(table.name())),
+                "selected processes are exclusive to the reduction furnace");
+        for (RecipeDeclaration recipe : furnaceRows) {
+            check(!recipe.displayOnly() && recipe.keptInputs().isEmpty()
+                            && recipe.itemInputs().size() <= table.inputItems()
+                            && recipe.itemOutputs().size() <= table.outputItems()
+                            && recipe.fluidInputs().size() <= table.inputFluids()
+                            && recipe.fluidOutputs().size() <= table.outputFluids(),
+                    "selected furnace process fits its executable table: " + recipe.label());
+            check(recipe.duration() * recipe.perTick() == selected.get(recipe.label())
+                            && recipe.perTick() <= machine.energy().perTick(),
+                    "batch heat remains explicit and fits the furnace rating: " + recipe.label());
+            List<FluidRef> expectedInputs = recipe.label().equals("sodium-chromate")
+                    ? List.of(new FluidRef("Oxygen", 3000)) : List.of();
+            List<FluidRef> expectedOutputs = carbonReductions.contains(recipe.label())
+                    ? List.of(new FluidRef("GenGas_CarbonMonoxide", 1000)) : List.of();
+            check(recipe.fluidInputs().equals(expectedInputs) && recipe.fluidOutputs().equals(expectedOutputs),
+                    "the soda roast takes oxygen and the final reductions retain their exhaust: " + recipe.label());
+        }
+        ItemRef chromiumOxide = material("dust", "ChromiumIIIOxide", 1);
+        RecipeDeclaration dichromate = row(rows, "chromium-oxide/dichromate");
+        check(dichromate.itemInputs().equals(List.of(material("dust", "SodiumDichromate", 1), material("dust", "Carbon", 1)))
+                        && dichromate.itemOutputs().equals(List.of(chromiumOxide, material("dust", "SodiumCarbonate", 1))),
+                "the chromite route branches into oxide and returns a share of its soda charge");
+        RecipeDeclaration garnet = row(rows, "chromium-oxide/uvarovite");
+        check(garnet.itemInputs().equals(List.of(material("dust", "Uvarovite", 3)))
+                        && garnet.itemOutputs().equals(List.of(chromiumOxide, material("dust", "Wollastonite", 2))),
+                "the garnet route feeds the shared oxide without a wet or metallic aluminium input");
+        RecipeDeclaration ruby = row(rows, "gt.recipe.bath", "ruby-chromium/Ruby");
+        RecipeDeclaration balasRuby = row(rows, "gt.recipe.bath", "ruby-chromium/BalasRuby");
+        check(row(rows, "gt.recipe.bath", "sodium-dichromate").perTick() == 1
+                        && ruby.perTick() == 1 && balasRuby.perTick() == 1,
+                "the chromium baths accept the single-block bath's automatic time supply");
+        check(ruby.itemInputs().equals(List.of(material("dust", "Ruby", 6), material("dust", "SodiumHydroxide", 4)))
+                        && ruby.itemOutputs().equals(List.of(chromiumOxide, material("dust", "SodiumAluminate", 4)))
+                        && balasRuby.itemInputs().equals(List.of(material("dust", "BalasRuby", 7), material("dust", "SodiumHydroxide", 2)))
+                        && balasRuby.itemOutputs().equals(List.of(chromiumOxide, material("dust", "MagnesiumOxide", 1)))
+                        && ruby.fluidInputs().equals(List.of(new FluidRef("DistW", 1000)))
+                        && balasRuby.fluidInputs().equals(ruby.fluidInputs()),
+                "the two ruby materials preserve their distinct aluminium and magnesium outlets");
+        RecipeDeclaration chromium = row(rows, "chromium");
+        check(chromium.itemInputs().equals(List.of(chromiumOxide, material("dust", "Carbon", 1)))
+                        && chromium.itemOutputs().equals(List.of(material("dust", "Chromium", 2)))
+                        && chromium.perTick() == 48,
+                "all three ore families share a final steel-furnace reduction below its maximum heat input");
+        for (RecipeDeclaration recipe : rows) {
+            if (recipe.source().file().endsWith("RareEarthRecipes.java")
+                    || recipe.source().file().endsWith("NuclearRecipes.java")
+                    || recipe.source().file().endsWith("LithographyRecipes.java")
+                    || recipe.source().file().endsWith("AdvancedSemiconductorRecipes.java")) {
+                check(!recipe.map().equals(table.name()), "later-stage chemistry stays outside the early furnace");
+            }
+        }
     }
 
     private static void moduleOrderAndSourceLocations(Path repo, List<RecipeDeclaration> rows) throws IOException {
@@ -82,7 +164,7 @@ public final class MaterialReportTests {
                 "InvestmentCastingRecipes.java", "OpticsRecipes.java", "PrecisionRecipes.java",
                 "PowderManufacturingRecipes.java", "FiberOpticRecipes.java",
                 "ProcessEnvironmentRecipes.java", "EngineeringMaterialRecipes.java",
-                "UtilityRecipes.java", "RecordRecipes.java", "WindTurbineRecipes.java")),
+                "UtilityRecipes.java", "RecordRecipes.java", "WindTurbineRecipes.java", "ExoticMetallurgyRecipes.java")),
                 "all central recipe modules retain runtime registration order");
     }
 
@@ -394,7 +476,10 @@ public final class MaterialReportTests {
                         Map.entry("ssite.recipe.ion_implanter", 1L), Map.entry("ssite.recipe.electron_beam", 1L),
                         Map.entry("ssite.recipe.powder_bed", 1L), Map.entry("ssite.recipe.gasifier", 2L),
                         Map.entry("ssite.recipe.record_lathe", 1L), Map.entry("gt.recipe.electrolyzer", 1L),
-                        Map.entry("gt.recipe.press", 1L), Map.entry("gt.recipe.laserengraver", 1L))),
+                        Map.entry("gt.recipe.press", 1L), Map.entry("gt.recipe.laserengraver", 1L),
+                        Map.entry("ssite.recipe.pressure_digester", 1L),
+                        Map.entry("ssite.recipe.molten_salt_reactor", 3L),
+                        Map.entry("ssite.recipe.iodide_deposition_furnace", 1L))),
                 "behavior groups and all four track-bearing manufacturing maps retain their exact display-row counts");
         List<RecipeDeclaration> records = rows.stream()
                 .filter(r -> r.displayOnly() && r.label().startsWith("m8-")).toList();
@@ -654,9 +739,14 @@ public final class MaterialReportTests {
 
     private static void contributorCoverage(Path repo) throws Exception {
         MaterialReport.Catalog catalog = MaterialReport.collect(repo, "test");
-        check(catalog.crucibleRecipes().size() == 4, "two iron sources and two nickel sources expand to four crucible declarations");
-        check(catalog.crucibleRecipes().stream().allMatch(r -> r.output().equals("CarburizedStainlessSteel")),
-                "crucible declarations retain coarse steel rather than the removed stainless output");
+        check(catalog.crucibleRecipes().size() == 8,
+                "two iron, nickel and chromium choices expand to eight coarse-steel declarations");
+        check(catalog.crucibleRecipes().stream().allMatch(r -> r.output().equals("CarburizedStainlessSteel")
+                        && r.yield() == 9 && r.parts().stream().mapToLong(part -> part.ratio()).sum() == r.yield()),
+                "all crucible charges produce nine coarse-steel units with conserved recipe quantities");
+        check(catalog.crucibleRecipes().stream().filter(r -> r.parts().stream().anyMatch(part ->
+                        part.material().equals("Chromium") && part.ratio() == 2)).count() == 4,
+                "the pure-chromium steel charge pays back the full chromium from one recovered chromite");
         MaterialReport.MaterialRow ferrochromium = materialRow(catalog.materials(), "Ferrochromium");
         check(ferrochromium.uses().stream().filter(e -> e.category().equals("crucible")).count() == 4,
                 "crucible alloying contributes downstream evidence outside the chemistry DSL");
@@ -678,6 +768,13 @@ public final class MaterialReportTests {
                 "addon crystal prefixes are reported next to host forms");
         check(catalog.craftingRecipes().stream().anyMatch(r -> r.output().equals("ssite:var_furnace")),
                 "repository crafting recipes contribute machine-building evidence");
+        MaterialReport.CraftingRecipe furnace = catalog.craftingRecipes().stream()
+                .filter(r -> r.output().equals("ssite:reduction_furnace")).findFirst().orElseThrow();
+        Set<String> furnaceInputs = furnace.inputs().stream()
+                .flatMap(input -> input.alternatives().stream()).collect(Collectors.toSet());
+        check(furnaceInputs.equals(Set.of("gt6ce:fire_bricks", "gt6ce:plate_steel",
+                        "gt6ce:gear_gt_steel", "gt6ce:casing_machine_steel")),
+                "the furnace is craftable from steel, refractory bricks and basic parts before stainless steel");
         check(catalog.craftingRecipes().stream().anyMatch(r -> r.output().equals("ssite:precision_laser_workstation")),
                 "the P-01 workstation recipe makes the machine reachable without its own workpieces");
         check(catalog.craftingRecipes().stream().anyMatch(r -> r.output().equals("ssite:fiber_drawing_machine")),

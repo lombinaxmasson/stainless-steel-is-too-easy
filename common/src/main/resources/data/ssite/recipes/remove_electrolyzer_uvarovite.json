@@ -1,0 +1,7 @@
+{
+  "_comment": "Uvarovite supplies chromium through the oxide intermediate.",
+  "type": "gt6ce:machine_removal",
+  "map": "gt.recipe.electrolyzer",
+  "item_inputs": [{ "item": "gt6ce:dust_uvarovite" }],
+  "item_outputs": [{ "item": "gt6ce:dust_chromium" }]
+}

@@ -71,6 +71,7 @@ public final class ChemistryRecipes {
             UtilityRecipes.add();
             RecordRecipes.add();
             WindTurbineRecipes.add();
+            ExoticMetallurgyRecipes.add();
             return List.copyOf(declarations);
         } finally {
             if (previous == null) COLLECTOR.remove();

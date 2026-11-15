@@ -1,0 +1,7 @@
+{
+  "_comment": "Balas Ruby processing separates chromium into the oxide intermediate.",
+  "type": "gt6ce:machine_removal",
+  "map": "gt.recipe.electrolyzer",
+  "item_inputs": [{ "item": "gt6ce:dust_balasruby" }],
+  "item_outputs": [{ "item": "gt6ce:dust_chromium" }]
+}

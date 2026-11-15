@@ -1,0 +1,15 @@
+{
+  "_comment": "Unrefined exotic feed enters chemical refining; finished metal recycling remains available.",
+  "type": "gt6ce:machine_removal",
+  "map": "gt.recipe.mortar",
+  "item_inputs": [
+    {
+      "tag": "ssite:exotic_unrefined_feed"
+    }
+  ],
+  "item_outputs": [
+    {
+      "tag": "ssite:exotic_refined_metals"
+    }
+  ]
+}

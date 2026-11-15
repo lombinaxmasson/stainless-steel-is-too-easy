@@ -1,0 +1,497 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#gt6ce:ore/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_raw/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_dense/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_vanillastone/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_small/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:block_raw/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:rock_gt/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_tiny/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified_tiny/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged_tiny/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_raw/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_dense/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_vanillastone/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_small/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:block_raw/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:rock_gt/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_tiny/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified_tiny/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged_tiny/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_raw/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_dense/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_vanillastone/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_small/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:block_raw/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:rock_gt/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_tiny/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified_tiny/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged_tiny/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_raw/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_dense/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_vanillastone/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_small/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:block_raw/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:rock_gt/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_tiny/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified_tiny/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged_tiny/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_raw/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_dense/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_vanillastone/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_small/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:block_raw/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:rock_gt/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_tiny/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified_tiny/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged_tiny/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_raw/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_dense/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_vanillastone/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_small/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:block_raw/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:rock_gt/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_tiny/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified_tiny/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged_tiny/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore/tritanium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_raw/tritanium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_dense/tritanium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_vanillastone/tritanium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_small/tritanium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:block_raw/tritanium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:rock_gt/tritanium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed/tritanium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_tiny/tritanium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified/tritanium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified_tiny/tritanium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged/tritanium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged_tiny/tritanium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore/tritanium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_raw/tritanium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_dense/tritanium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_vanillastone/tritanium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_small/tritanium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:block_raw/tritanium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:rock_gt/tritanium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed/tritanium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_tiny/tritanium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified/tritanium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified_tiny/tritanium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged/tritanium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged_tiny/tritanium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore/tritanium_dioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_raw/tritanium_dioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_dense/tritanium_dioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_vanillastone/tritanium_dioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ore_small/tritanium_dioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:block_raw/tritanium_dioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:rock_gt/tritanium_dioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed/tritanium_dioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_tiny/tritanium_dioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified/tritanium_dioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_purified_tiny/tritanium_dioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged/tritanium_dioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:crushed_centrifuged_tiny/tritanium_dioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:material/diduranium_trioxide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:material/duranium_hexafluoride",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:material/duranium_hexachloride",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:material/duranium_hexabromide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:material/duranium_hexaiodide",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:material/duranium_hexaastatide",
+      "required": false
+    }
+  ]
+}

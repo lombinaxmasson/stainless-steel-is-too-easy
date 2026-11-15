@@ -78,6 +78,8 @@ public final class SsiteMaterials implements AddonMaterialContributor {
                         .displayName("Sodium Chromate").color(0xF0D830).chemicalFormula("Na2CrO4").dust().build(),
                 MaterialDeclaration.builder("SodiumDichromate")
                         .displayName("Sodium Dichromate").color(0xE86818).chemicalFormula("Na2Cr2O7").dust().build(),
+                MaterialDeclaration.builder("ChromiumIIIOxide")
+                        .displayName("Chromium(III) Oxide").color(0x4F7336).chemicalFormula("Cr2O3").dust().build(),
                 MaterialDeclaration.builder("AodSlag")
                         .displayName("AOD Refining Slag").color(0x6E685C).chemicalFormula("CaSiO3·Cr2O3").dust().build(),
                 MaterialDeclaration.builder("ClarifiedWater")
@@ -248,6 +250,7 @@ public final class SsiteMaterials implements AddonMaterialContributor {
                         .meltingPointKelvin(1900).boilingPointKelvin(2500).density(1.80F).dust().build()));
         materials.addAll(PolymerMaterials.MATERIALS);
         materials.addAll(MetallurgyMaterials.MATERIALS);
+        materials.addAll(ExoticMetallurgyMaterials.MATERIALS);
         materials.addAll(RareEarthMaterials.MATERIALS);
         materials.addAll(NuclearMaterials.MATERIALS);
         materials.addAll(BaseMetalMaterials.MATERIALS);
@@ -312,7 +315,8 @@ public final class SsiteMaterials implements AddonMaterialContributor {
                 new SmeltingTargetRemoval("Molybdenite"),
                 new SmeltingTargetRemoval("Cooperite"),
                 new SmeltingTargetRemoval("Sperrylite"),
-                new SmeltingTargetRemoval("Stibnite"));
+                new SmeltingTargetRemoval("Stibnite"),
+                new SmeltingTargetRemoval("Chromite"));
     }
 
     @Override
@@ -332,17 +336,21 @@ public final class SsiteMaterials implements AddonMaterialContributor {
     public List<CrucibleReactionDeclaration> crucibleReactions() {
         var rows = new ArrayList<CrucibleReactionDeclaration>();
         for (String iron : List.of("Iron", "WroughtIron")) {
-            rows.add(coarse(iron, 6, "Nickel", 1));
-            rows.add(coarse(iron, 4, "Invar", 3));
+            rows.add(coarse(iron, 6, "Nickel", 1, "Ferrochromium", 1));
+            rows.add(coarse(iron, 4, "Invar", 3, "Ferrochromium", 1));
+            rows.add(coarse(iron, 5, "Nickel", 1, "Chromium", 2));
+            rows.add(coarse(iron, 3, "Invar", 3, "Chromium", 2));
         }
         return List.copyOf(rows);
     }
 
-    private static CrucibleReactionDeclaration coarse(String iron, long ironRatio, String nickel, long nickelRatio) {
+    /** The pure chromium charge supplies both chromium units recoverable from one batch of air-blown slag. */
+    private static CrucibleReactionDeclaration coarse(String iron, long ironRatio, String nickel, long nickelRatio,
+                                                       String chromium, long chromiumRatio) {
         return new CrucibleReactionDeclaration("CarburizedStainlessSteel", 9, List.of(
                 new CrucibleReactionDeclaration.Part(iron, ironRatio),
                 new CrucibleReactionDeclaration.Part(nickel, nickelRatio),
-                new CrucibleReactionDeclaration.Part("Ferrochromium", 1),
+                new CrucibleReactionDeclaration.Part(chromium, chromiumRatio),
                 new CrucibleReactionDeclaration.Part("Manganese", 1)));
     }
 }

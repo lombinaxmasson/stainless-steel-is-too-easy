@@ -1,0 +1,173 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#gt6ce:dust/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_small/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_tiny/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_div72/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ingot/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:nugget/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:chunk/naquadah",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_small/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_tiny/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_div72/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ingot/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:nugget/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:chunk/naquadah_enriched",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_small/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_tiny/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_div72/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ingot/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:nugget/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:chunk/naquadria",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_small/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_tiny/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_div72/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ingot/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:nugget/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:chunk/trinium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_small/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_tiny/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_div72/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ingot/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:nugget/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:chunk/duranium_elemental",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_small/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_tiny/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:dust_div72/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:ingot/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:nugget/duranium",
+      "required": false
+    },
+    {
+      "id": "#gt6ce:chunk/duranium",
+      "required": false
+    }
+  ]
+}

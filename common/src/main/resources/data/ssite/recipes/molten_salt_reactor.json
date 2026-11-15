@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NXN",
+    "CMC",
+    "PKP"
+  ],
+  "key": {
+    "N": {
+      "item": "gt6ce:plate_nickel"
+    },
+    "X": {
+      "item": "ssite:ceramic_clamp_engineeringceramic"
+    },
+    "C": {
+      "item": "ssite:chip_chipelite"
+    },
+    "M": {
+      "item": "gt6ce:casing_machine_tungstensteel"
+    },
+    "P": {
+      "item": "gt6ce:plate_tungstensteel"
+    },
+    "K": {
+      "item": "ssite:pipe_small_stainless_steel_316l"
+    }
+  },
+  "result": {
+    "item": "ssite:molten_salt_reactor",
+    "count": 1
+  }
+}

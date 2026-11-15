@@ -3,6 +3,7 @@ package com.lombinaxmasson.ssite.chemistry;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.dust;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.row;
 
+import com.lombinaxmasson.ssite.machine.ReductionFurnaceMachines;
 import com.lombinaxmasson.ssite.machine.SsiteMachines;
 
 /** M1 chromium, stainless-steel refining display rows and slag recovery. */
@@ -20,7 +21,7 @@ public final class StainlessSteelRecipes {
 
     private static void ferrochromium() {
         for (String carbon : new String[]{"Carbon", "CoalCoke"}) {
-            row("gt.recipe.calciner", "ferrochromium/" + carbon)
+            row(ReductionFurnaceMachines.MAP, "ferrochromium/" + carbon)
                     .in(dust("Chromite", 1), dust("Quicklime", 1), dust(carbon, 3))
                     .out(dust("Ferrochromium", 1))
                     .fluidOut("GenGas_CarbonMonoxide", 1000)
@@ -28,32 +29,49 @@ public final class StainlessSteelRecipes {
         }
     }
 
-    /**
-     * The roaster has one item slot, so the soda roast uses the calciner.
-     * No chromium-oxide material is registered, and the burner mixer has one item output,
-     * so carbon reduction and the thermite step share one calciner row.
-     */
     private static void chromium() {
-        row("gt.recipe.calciner", "sodium-chromate")
+        row(ReductionFurnaceMachines.MAP, "sodium-chromate")
                 .in(dust("Chromite", 1), dust("SodiumCarbonate", 2))
                 .out(dust("SodiumChromate", 2), dust("Hematite", 1))
                 .fluidIn("Oxygen", 3000)
                 .add(160, 32);
+        // The single-block bath advances on one time unit per tick.
         row("gt.recipe.bath", "sodium-dichromate")
                 .in(dust("SodiumChromate", 2))
                 .out(dust("SodiumDichromate", 1))
                 .fluidIn("GenLiquid_SulfuricAcid", 1000)
-                .add(100, 16);
-        row("gt.recipe.calciner", "chromium")
-                .in(dust("SodiumDichromate", 1), dust("Carbon", 2), dust("Aluminium", 2))
-                .out(dust("Chromium", 2), dust("Alumina", 1), dust("SodiumCarbonate", 1))
+                .add(100, 1);
+        row(ReductionFurnaceMachines.MAP, "chromium-oxide/dichromate")
+                .in(dust("SodiumDichromate", 1), dust("Carbon", 1))
+                .out(dust("ChromiumIIIOxide", 1), dust("SodiumCarbonate", 1))
+                .add(160, 32);
+        row(ReductionFurnaceMachines.MAP, "chromium-oxide/uvarovite")
+                .in(dust("Uvarovite", 3))
+                .out(dust("ChromiumIIIOxide", 1), dust("Wollastonite", 2))
+                .add(128, 32);
+
+        // The aluminate can return three caustic per batch in the host bath.
+        row("gt.recipe.bath", "ruby-chromium/Ruby")
+                .in(dust("Ruby", 6), dust("SodiumHydroxide", 4))
+                .out(dust("ChromiumIIIOxide", 1), dust("SodiumAluminate", 4))
+                .fluidIn("DistW", 1000)
+                .add(120, 1);
+        row("gt.recipe.bath", "ruby-chromium/BalasRuby")
+                .in(dust("BalasRuby", 7), dust("SodiumHydroxide", 2))
+                .out(dust("ChromiumIIIOxide", 1), dust("MagnesiumOxide", 1))
+                .fluidIn("DistW", 1000)
+                .add(120, 1);
+
+        row(ReductionFurnaceMachines.MAP, "chromium")
+                .in(dust("ChromiumIIIOxide", 1), dust("Carbon", 1))
+                .out(dust("Chromium", 2))
                 .fluidOut("GenGas_CarbonMonoxide", 1000)
-                .add(200, 64);
+                .add(160, 48);
     }
 
     private static void ferrosilicon() {
         for (String silica : new String[]{"SiliconDioxide", "Quartzite"}) {
-            row("gt.recipe.calciner", "ferrosilicon/" + silica)
+            row(ReductionFurnaceMachines.MAP, "ferrosilicon/" + silica)
                     .in(dust(silica, 1), dust("Iron", 1), dust("Carbon", 3))
                     .out(dust("Ferrosilicon", 1))
                     .fluidOut("GenGas_CarbonMonoxide", 1000)

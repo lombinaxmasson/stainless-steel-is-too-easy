@@ -1,0 +1,7 @@
+{
+  "_comment": "Ruby supplies chromium through refining while leaving garnet sand separation available.",
+  "type": "gt6ce:machine_removal",
+  "map": "gt.recipe.centrifuge",
+  "item_inputs": [{ "item": "gt6ce:dust_ruby" }],
+  "item_outputs": [{ "item": "gt6ce:dust_chromium" }]
+}

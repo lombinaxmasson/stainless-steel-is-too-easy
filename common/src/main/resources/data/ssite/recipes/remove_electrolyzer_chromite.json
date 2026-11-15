@@ -1,0 +1,7 @@
+{
+  "_comment": "Chromite supplies metallic chromium through refining.",
+  "type": "gt6ce:machine_removal",
+  "map": "gt.recipe.electrolyzer",
+  "item_inputs": [{ "item": "gt6ce:dust_chromite" }],
+  "item_outputs": [{ "item": "gt6ce:dust_chromium" }]
+}

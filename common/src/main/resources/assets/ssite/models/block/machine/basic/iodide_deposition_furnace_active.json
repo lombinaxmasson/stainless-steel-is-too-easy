@@ -1,0 +1,6 @@
+{
+  "parent": "ssite:block/machine/basic/exotic_process_base",
+  "textures": {
+    "front": "gt6ce:block/machines/basicmachines/crystallisationcrucible/overlay_running/front"
+  }
+}

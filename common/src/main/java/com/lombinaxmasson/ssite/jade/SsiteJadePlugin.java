@@ -19,6 +19,7 @@ public final class SsiteJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(PowderBedJadeProvider.INSTANCE, BlockEntity.class);
         registration.registerBlockDataProvider(ProcessEnvironmentJadeProvider.INSTANCE, BlockEntity.class);
         registration.registerBlockDataProvider(ChemicalLoopingJadeProvider.INSTANCE, BlockEntity.class);
+        registration.registerBlockDataProvider(ExoticProcessJadeProvider.INSTANCE, BlockEntity.class);
     }
 
     @Override public void registerClient(IWailaClientRegistration registration) {
@@ -30,5 +31,6 @@ public final class SsiteJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(PowderBedJadeProvider.INSTANCE, Block.class);
         registration.registerBlockComponent(ProcessEnvironmentJadeProvider.INSTANCE, Block.class);
         registration.registerBlockComponent(ChemicalLoopingJadeProvider.INSTANCE, Block.class);
+        registration.registerBlockComponent(ExoticProcessJadeProvider.INSTANCE, Block.class);
     }
 }

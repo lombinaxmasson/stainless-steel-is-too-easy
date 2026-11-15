@@ -85,6 +85,10 @@ public final class SsiteMachines implements AddonMachineContributor {
                         .minimalInputs(1)
                         .build(),
                 CoalGasifierMachines.recipeTable(),
+                ExoticProcessMachines.table(ExoticProcessCatalog.DIGESTER),
+                ExoticProcessMachines.table(ExoticProcessCatalog.SALT),
+                ExoticProcessMachines.table(ExoticProcessCatalog.DEPOSITION),
+                ReductionFurnaceMachines.recipeTable(),
                 PrecisionMachines.recipeTable(),
                 PowderManufacturingMachines.recipeTable(),
                 FiberOpticMachines.recipeTable(),
@@ -110,6 +114,8 @@ public final class SsiteMachines implements AddonMachineContributor {
         machines.addAll(new ProcessEnvironmentMachines().addonMachines());
         machines.addAll(new GasFieldExtractorMachines().addonMachines());
         machines.addAll(new CoalGasifierMachines().addonMachines());
+        machines.addAll(new ExoticProcessMachines().addonMachines());
+        machines.addAll(new ReductionFurnaceMachines().addonMachines());
         machines.addAll(new ChemicalLoopingMachines().addonMachines());
         machines.addAll(new RecordMachines().addonMachines());
         machines.add(windTurbine());
@@ -140,6 +146,8 @@ public final class SsiteMachines implements AddonMachineContributor {
         machines.add(ProcessEnvironmentMachines.THERMOSTAT);
         machines.add(GasFieldExtractorCore.MACHINE_TYPE);
         machines.add(CoalGasifierCore.MACHINE_TYPE);
+        machines.addAll(ExoticProcessCatalog.MACHINES);
+        machines.add(ReductionFurnaceMachines.MACHINE_TYPE);
         machines.add(FuelReactorCore.MACHINE_TYPE);
         machines.add(AirReactorCore.MACHINE_TYPE);
         machines.add(RecordMachines.MACHINE_TYPE);

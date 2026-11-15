@@ -32,6 +32,7 @@ public final class SsiteBehaviorMachines implements BehaviorMachineContributor {
         types.add(HeatTransportMachines.PLATE);
         types.add(GasFieldExtractorCore.MACHINE_TYPE);
         types.add(CoalGasifierCore.MACHINE_TYPE);
+        types.addAll(ExoticProcessCatalog.MACHINES);
         types.add(FuelReactorCore.MACHINE_TYPE);
         types.add(AirReactorCore.MACHINE_TYPE);
         types.add(WindTurbineCore.MACHINE_TYPE);
@@ -40,6 +41,7 @@ public final class SsiteBehaviorMachines implements BehaviorMachineContributor {
 
     @Override
     public MachineBehavior create(String machineType) {
+        if (ExoticProcessCatalog.MACHINES.contains(machineType)) return new ExoticProcessBehavior(machineType);
         if (FluidizedBedCore.MACHINE_TYPE.equals(machineType)) return new FluidizedBedBehavior();
         if (IrradiationReactorCore.MACHINE_TYPE.equals(machineType)) return new IrradiationReactorBehavior();
         if (PowderManufacturingMachines.MACHINE_TYPE.equals(machineType)) return new PowderBedBehavior();

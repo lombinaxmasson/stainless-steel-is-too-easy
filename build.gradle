@@ -18,6 +18,9 @@ tasks.register('compileBoth') {
     dependsOn ':forge:utilityTest', ':neoforge:utilityTest'
     dependsOn ':forge:gasFieldTest', ':neoforge:gasFieldTest'
     dependsOn ':forge:coalGasifierTest', ':neoforge:coalGasifierTest'
+    dependsOn ':forge:exoticProcessTest', ':neoforge:exoticProcessTest'
+    dependsOn ':forge:exoticOreGateTest', ':neoforge:exoticOreGateTest'
+    dependsOn ':forge:exoticMetallurgyTest', ':neoforge:exoticMetallurgyTest'
     dependsOn ':forge:chemicalLoopingTest', ':neoforge:chemicalLoopingTest',
             ':forge:chemicalLoopingRenderTest', ':neoforge:chemicalLoopingRenderTest'
     dependsOn ':forge:windTurbineTest', ':neoforge:windTurbineTest'

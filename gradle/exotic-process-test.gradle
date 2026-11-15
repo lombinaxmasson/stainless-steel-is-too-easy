@@ -1,0 +1,29 @@
+def exoticProcessTest = tasks.register('exoticProcessTest', JavaExec) {
+    description = 'Checks exotic process conditioning, resource pauses and batch conservation.'
+    group = 'verification'
+    dependsOn 'testClasses'
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    classpath = files(sourceSets.test.output, sourceSets.main.output, sourceSets.main.compileClasspath)
+    mainClass = 'com.lombinaxmasson.ssite.machine.ExoticProcessTests'
+    jvmArgs '-ea'
+}
+def exoticOreGateTest = tasks.register('exoticOreGateTest', JavaExec) {
+    description = 'Checks exotic ore bypass restrictions and their tag resources.'
+    group = 'verification'
+    dependsOn 'testClasses'
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    classpath = files(sourceSets.test.output, sourceSets.main.output, sourceSets.main.compileClasspath)
+    mainClass = 'com.lombinaxmasson.ssite.material.ExoticOreGateTests'
+    args rootProject.projectDir.absolutePath
+    jvmArgs '-ea'
+}
+def exoticMetallurgyTest = tasks.register('exoticMetallurgyTest', JavaExec) {
+    description = 'Checks exotic metallurgy reachability, mandatory gates and material balances.'
+    group = 'verification'
+    dependsOn 'testClasses'
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    classpath = files(sourceSets.test.output, sourceSets.main.output, sourceSets.main.compileClasspath)
+    mainClass = 'com.lombinaxmasson.ssite.chemistry.ExoticMetallurgyTests'
+    jvmArgs '-ea'
+}
+tasks.named('check').configure { dependsOn exoticProcessTest, exoticOreGateTest, exoticMetallurgyTest }
