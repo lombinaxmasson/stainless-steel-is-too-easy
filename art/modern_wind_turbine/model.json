@@ -1,0 +1,112 @@
+{
+  "name": "现代三叶风力机 / W-01",
+  "units": "blocks",
+  "up": "+Y",
+  "front": "-Z",
+  "integrated_in_game": false,
+  "stats": {
+    "triangles": 2696,
+    "groups": 18,
+    "bounds": [
+      [
+        -3.91411,
+        0,
+        -1.67
+      ],
+      [
+        3.89411,
+        16.15,
+        2.24
+      ]
+    ],
+    "group_triangles": {
+      "foundation": 24,
+      "anchor_bolts": 352,
+      "tower": 192,
+      "tower_flanges": 128,
+      "access_door": 60,
+      "yaw_bearing": 128,
+      "nacelle_front": 48,
+      "nacelle_joint": 32,
+      "nacelle_generator": 48,
+      "service_panels": 48,
+      "cooling_vents": 168,
+      "roof_hatch": 24,
+      "instruments": 156,
+      "beacon": 80,
+      "rotor_hub": 320,
+      "rotor_blade_1": 296,
+      "rotor_blade_2": 296,
+      "rotor_blade_3": 296
+    },
+    "finite_vertices": true,
+    "unit_normals": true,
+    "nondegenerate_triangles": true,
+    "uv_in_atlas": true,
+    "winding_matches_normals": true
+  },
+  "group_labels": {
+    "foundation": "混凝土基础",
+    "anchor_bolts": "锚栓与底法兰",
+    "tower": "渐缩塔筒",
+    "tower_flanges": "塔筒分段法兰",
+    "access_door": "底部检修门",
+    "yaw_bearing": "塔顶回转支座",
+    "nacelle_front": "风力机头罩壳",
+    "nacelle_joint": "机头与发电机接缝",
+    "nacelle_generator": "后段发电机罩壳",
+    "service_panels": "侧面检修板",
+    "cooling_vents": "后段散热百叶",
+    "roof_hatch": "顶部检修盖",
+    "instruments": "风速仪与风向标",
+    "beacon": "顶部示意航标灯",
+    "rotor_hub": "旋转轮毂与整流罩",
+    "rotor_blade_1": "转子叶片 1",
+    "rotor_blade_2": "转子叶片 2",
+    "rotor_blade_3": "转子叶片 3"
+  },
+  "rotor": {
+    "groups": [
+      "rotor_hub",
+      "rotor_blade_1",
+      "rotor_blade_2",
+      "rotor_blade_3"
+    ],
+    "pivot": [
+      0,
+      11.65,
+      -1.03
+    ],
+    "axis": [
+      0,
+      0,
+      1
+    ],
+    "radius": 4.5,
+    "swept_bounds": [
+      [
+        -4.52,
+        7.13,
+        -1.67
+      ],
+      [
+        4.52,
+        16.17,
+        -0.63
+      ]
+    ]
+  },
+  "texture": {
+    "file": "modern_wind_turbine_atlas.png",
+    "size": [
+      256,
+      256
+    ],
+    "filter": "nearest"
+  },
+  "notes": [
+    "仅用于造型讨论；塔筒高度、占位与接口尚未定义为游戏规则。",
+    "后段为发电机外观占位，未替换任何宿主方块。",
+    "单独转子 OBJ 保留整机坐标；导入后绕 rotor.pivot 旋转。"
+  ]
+}
