@@ -30,6 +30,7 @@
     "controller",
     "nameplate",
     "gauges",
+    "pressure_needle",
     "ku_input",
     "item_out",
     "fluid_out",
@@ -44,7 +45,8 @@
     "crown": "固定密闭封头",
     "crown_bolts": "封头螺栓",
     "controller": "正面控制面板",
-    "gauges": "温压仪表",
+    "gauges": "中央压力表",
+    "pressure_needle": "压力表针",
     "nameplate": "设备铭牌",
     "item_in": "顶部物品入口",
     "fluid_in": "顶部流体入口",
@@ -92,7 +94,17 @@
         1,
         0
       ],
-      "kind": "流体输入"
+      "kind": "流体输入",
+      "mouth_position": [
+        2.5,
+        3.7738956410022415,
+        1.5
+      ],
+      "mouth_normal": [
+        0.5302911570036004,
+        0.8478155983489469,
+        0.0
+      ]
     },
     {
       "id": "ku_input",
@@ -348,8 +360,8 @@
         3.0
       ]
     ],
-    "triangles": 2650,
-    "groups": 16,
+    "triangles": 2355,
+    "groups": 17,
     "texture_size": [
       1024,
       1024
@@ -361,6 +373,23 @@
     "uv_in_atlas": true,
     "texels_per_block": 64,
     "max_uv_gram_error": 0.0051543
+  },
+  "pressure_gauge": {
+    "needle_group": "pressure_needle",
+    "pivot": [
+      1.5,
+      2.52,
+      0.191
+    ],
+    "axis": [
+      0,
+      0,
+      1
+    ],
+    "min_pa": 0,
+    "max_pa": 4000000,
+    "preview_pa": 2000000,
+    "sweep_degrees": 250
   },
   "heat_contact": {
     "group": "heat_contact",
