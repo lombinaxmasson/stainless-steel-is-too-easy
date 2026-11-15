@@ -7,8 +7,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * Deterministic layout of one underground gas field. A field owns a square block region and is
- * generated slice by slice, so every chunk in the region can compute the same cave and spring
- * grid without writing outside its own chunk.
+ * generated slice by slice, so every chunk in the region can compute the same cave and continuous
+ * spring bed without writing outside its own chunk.
  */
 public record GasFieldPlan(long seed, int anchorChunkX, int anchorChunkZ,
                            int centerX, int centerZ, int centerY,
@@ -21,15 +21,14 @@ public record GasFieldPlan(long seed, int anchorChunkX, int anchorChunkZ,
     public static final int RARITY = 12;
     public static final int MIN_RADIUS = 18, MAX_RADIUS = 22;
     public static final int MIN_RADIUS_Y = 8, MAX_RADIUS_Y = 11;
-    public static final int SPRING_STEP = 3;
-    public static final int SPRING_LAYERS = 2;
+    public static final int SPRING_Y = -64;
     public static final int FLUID_PER_BLOCK = 1000;
 
     /** Host {@code FluidSpringRules} natural-gas roll bound; amount is a roll interval, not a tank. */
     public static final int HOST_SPRING_ROLL = 3000;
 
-    /** Bump when the hidden layout or quota formula changes; old worlds keep generating deterministically. */
-    public static final int FORMAT = 1;
+    /** Layout revision only; already generated chunks are not migrated or regenerated. */
+    public static final int FORMAT = 2;
 
     public static GasFieldPlan at(long worldSeed, int chunkX, int chunkZ) {
         int anchorX = anchorChunk(chunkX), anchorZ = anchorChunk(chunkZ);
@@ -43,17 +42,18 @@ public record GasFieldPlan(long seed, int anchorChunkX, int anchorChunkZ,
         int anchorXBlock = anchorX << 4, anchorZBlock = anchorZ << 4;
         int centerX = anchorXBlock + marginX + random.nextInt(REGION_BLOCKS - 2 * marginX);
         int centerZ = anchorZBlock + marginZ + random.nextInt(REGION_BLOCKS - 2 * marginZ);
-        // Keep the whole ellipsoid below the surface and above the world floor.
-        int centerY = -18 - random.nextInt(14);
+        // The widest cavity slice sits directly above the continuous bedrock-level spring bed.
+        int centerY = SPRING_Y + 1;
 
-        int springs = countSprings(radiusX, radiusY, radiusZ);
+        int springs = countSprings(radiusX, radiusZ);
         int quota = Math.max(1, springs * FLUID_PER_BLOCK / HOST_SPRING_ROLL);
         return new GasFieldPlan(worldSeed, anchorX, anchorZ, centerX, centerZ, centerY,
                 radiusX, radiusY, radiusZ, springs, quota);
     }
 
     public static GasFieldPlan at(ServerLevel level, int chunkX, int chunkZ) {
-        return level == null ? null : at(level.getSeed(), chunkX, chunkZ);
+        return level == null || level.getMinBuildHeight() != SPRING_Y
+                ? null : at(level.getSeed(), chunkX, chunkZ);
     }
 
     public static GasFieldPlan at(Level level, BlockPos pos) {
@@ -71,7 +71,7 @@ public record GasFieldPlan(long seed, int anchorChunkX, int anchorChunkZ,
     }
 
     public int minY() {
-        return centerY - radiusY;
+        return SPRING_Y;
     }
 
     public int maxY() {
@@ -101,48 +101,27 @@ public record GasFieldPlan(long seed, int anchorChunkX, int anchorChunkZ,
     }
 
     public boolean contains(int x, int y, int z) {
+        if (y < minY() || y > maxY()) return false;
+        if (y == SPRING_Y) return covers(x, z);
         long dx = x - centerX, dy = y - centerY, dz = z - centerZ;
         long rx = radiusX, ry = radiusY, rz = radiusZ;
         return dx * dx * ry * ry * rz * rz + dy * dy * rx * rx * rz * rz + dz * dz * rx * rx * ry * ry
                 <= rx * rx * ry * ry * rz * rz;
     }
 
-    public int springY(int layer) {
-        return minY() + 1 + layer * SPRING_STEP;
-    }
-
     public boolean isSpring(int x, int y, int z) {
-        int offsetX = x - centerX, offsetZ = z - centerZ;
-        if (offsetX < -radiusX + 1 || offsetX > radiusX - 1) return false;
-        if (offsetZ < -radiusZ + 1 || offsetZ > radiusZ - 1) return false;
-        if (Math.floorMod(offsetX + radiusX - 1, SPRING_STEP) != 0) return false;
-        if (Math.floorMod(offsetZ + radiusZ - 1, SPRING_STEP) != 0) return false;
-        for (int layer = 0; layer < SPRING_LAYERS; layer++) {
-            // The host spring needs replaceable headspace above it; require the same in the plan so
-            // the advertised spring count matches the springs that can actually emit.
-            if (y == springY(layer) && contains(x, y, z) && contains(x, y + 1, z)) return true;
-        }
-        return false;
+        return y == SPRING_Y && covers(x, z);
     }
 
-    private static int countSprings(int radiusX, int radiusY, int radiusZ) {
+    private static int countSprings(int radiusX, int radiusZ) {
         int count = 0;
-        for (int x = -radiusX + 1; x <= radiusX - 1; x += SPRING_STEP) {
-            for (int z = -radiusZ + 1; z <= radiusZ - 1; z += SPRING_STEP) {
-                for (int layer = 0; layer < SPRING_LAYERS; layer++) {
-                    int y = -radiusY + 1 + layer * SPRING_STEP;
-                    if (inside(x, y, z, radiusX, radiusY, radiusZ)
-                            && inside(x, y + 1, z, radiusX, radiusY, radiusZ)) count++;
-                }
+        for (int x = -radiusX; x <= radiusX; x++) {
+            for (int z = -radiusZ; z <= radiusZ; z++) {
+                if ((long) x * x * radiusZ * radiusZ + (long) z * z * radiusX * radiusX
+                        <= (long) radiusX * radiusX * radiusZ * radiusZ) count++;
             }
         }
         return count;
-    }
-
-    private static boolean inside(int x, int y, int z, int rx, int ry, int rz) {
-        long dx = x, dy = y, dz = z;
-        return dx * dx * ry * ry * rz * rz + dy * dy * rx * rx * rz * rz + dz * dz * rx * rx * ry * ry
-                <= (long) rx * rx * ry * ry * rz * rz;
     }
 
     private static long mix(long seed, int anchorX, int anchorZ) {

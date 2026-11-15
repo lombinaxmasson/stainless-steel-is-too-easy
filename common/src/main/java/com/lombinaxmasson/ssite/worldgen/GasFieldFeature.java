@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.level.material.FluidState;
 
 /**
- * Writes one chunk-sized slice of a deterministic underground gas field. The cave, spring grid and
+ * Writes one chunk-sized slice of a deterministic underground gas field. The cave, spring bed and
  * field identity are recomputed from the world seed for every chunk, so no shared worldgen state or
  * neighbour chunk write is needed.
  */
@@ -60,14 +60,13 @@ public final class GasFieldFeature extends Feature<NoneFeatureConfiguration> {
             for (int z = 0; z < 16; z++) {
                 int worldZ = chunkZ + z;
                 if (!plan.covers(worldX, worldZ)) continue;
-                for (int y = plan.minY(); y <= plan.maxY(); y++) {
+                for (int y = plan.minY() + 1; y <= plan.maxY(); y++) {
                     if (!plan.contains(worldX, y, worldZ)) continue;
                     BlockPos pos = new BlockPos(worldX, y, worldZ);
                     BlockState current = level.getBlockState(pos);
-                    // Carve every solid block, not just the base-stone tag: a spring cell that
-                    // lands on an ore would otherwise stay solid and be silently skipped while the
-                    // plan still counts it.
-                    if (!current.isSolid() || current.is(Blocks.BEDROCK)) continue;
+                    // Open the upper bedrock layers too, while leaving the world-floor spring bed
+                    // intact. Existing caves and fluids keep their contents.
+                    if (!current.isSolid() || current.hasBlockEntity()) continue;
                     if (!level.setBlock(pos, gas, 2)) continue;
                     schedule(level, pos, gas);
                     placed = true;
@@ -84,23 +83,16 @@ public final class GasFieldFeature extends Feature<NoneFeatureConfiguration> {
             int worldX = chunkX + x;
             for (int z = 0; z < 16; z++) {
                 int worldZ = chunkZ + z;
-                if (!plan.covers(worldX, worldZ)) continue;
-                for (int layer = 0; layer < GasFieldPlan.SPRING_LAYERS; layer++) {
-                    int y = plan.springY(layer);
-                    if (!plan.isSpring(worldX, y, worldZ)) continue;
-                    BlockPos pos = new BlockPos(worldX, y, worldZ);
-                    BlockState current = level.getBlockState(pos);
-                    if (!current.isAir() && current.getFluidState().isEmpty()) continue;
-                    BlockPos below = pos.below();
-                    // The cavity is gas-filled, so a bottom-layer spring often has gas below it.
-                    // Give it a real floor and an air headspace; otherwise the host spring block
-                    // entity never activates and the advertised spring count is a lie.
-                    if (!level.getBlockState(below).isSolidRender(level, below)) {
-                        level.setBlock(below, Blocks.DEEPSLATE.defaultBlockState(), 2);
-                    }
-                    level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), 2);
-                    if (level.setBlock(pos, spring, 2)) placed = true;
-                }
+                if (!plan.isSpring(worldX, GasFieldPlan.SPRING_Y, worldZ)) continue;
+                BlockPos pos = new BlockPos(worldX, GasFieldPlan.SPRING_Y, worldZ);
+                BlockPos above = pos.above();
+                if (level.getBlockState(pos).hasBlockEntity()
+                        || level.getBlockState(above).hasBlockEntity()) continue;
+                // Bottom-layer host springs need air above but no support outside the world.
+                // Replace bedrock directly instead of building elevated spring pedestals.
+                if (!level.setBlock(pos, spring, 2)) continue;
+                level.setBlock(above, Blocks.AIR.defaultBlockState(), 2);
+                placed = true;
             }
         }
         return placed;
