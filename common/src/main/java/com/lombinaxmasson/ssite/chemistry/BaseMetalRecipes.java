@@ -253,7 +253,7 @@ public final class BaseMetalRecipes {
 
     /** Sphalerite roast leaves zinc calcine and a cadmium-thallium flue dust. */
     private static void zincChain() {
-        row("gt.recipe.calciner", "m7/zinc-roast")
+        row("gt.recipe.roaster", "m7/zinc-roast")
                 .in(dust("Sphalerite", 2))
                 .out(dust("Zincite", 2), dust("CadmiumThalliumFlueDust", 1))
                 .fluidIn("Oxygen", 3000)
