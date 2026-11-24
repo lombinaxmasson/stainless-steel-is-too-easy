@@ -1,7 +1,7 @@
 package com.lombinaxmasson.ssite.jade;
 
 import com.lombinaxmasson.ssite.machine.HeatTransportCore;
-import gregtech.content.blockentity.machine.BehaviorMachineBlockEntity;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBlockEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -16,8 +16,8 @@ public enum HeatTransportJadeProvider implements IBlockComponentProvider, IServe
     private static final ResourceLocation UID = ResourceLocation.tryBuild("ssite", "heat_transport");
     @Override public ResourceLocation getUid() { return UID; }
     @Override public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
-        if (!(accessor.getBlockEntity() instanceof BehaviorMachineBlockEntity machine)
-                || !"ssite".equals(machine.addonId()) || !HeatTransportCore.isTransport(machine.machineType())) return;
+        if (!(accessor.getBlockEntity() instanceof MachineBlockEntity machine)
+                || !HeatTransportCore.isTransport(machine.machineType())) return;
         CompoundTag data = new CompoundTag();
         data.putLong("stored", machine.storedEnergy());
         data.putInt("status", machine.state().getInt(HeatTransportCore.K_STATUS));

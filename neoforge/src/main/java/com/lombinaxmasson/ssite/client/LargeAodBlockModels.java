@@ -3,7 +3,7 @@ package com.lombinaxmasson.ssite.client;
 import com.lombinaxmasson.ssite.machine.LargeAodStructure;
 import com.lombinaxmasson.ssite.machine.ObjMultiblocks;
 import com.lombinaxmasson.ssite.machine.HeatTransportMachines;
-import gregtech.api.addon.platform.BehaviorMachineClientView;
+import com.lombinaxmasson.ssite.machine.runtime.MachineClientView;
 import gregtech.content.blockentity.machine.MultiblockPortBlockEntity;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
@@ -35,6 +35,7 @@ public final class LargeAodBlockModels {
             var id = BuiltInRegistries.BLOCK.getKey(block);
             boolean gasTurbine = id.getNamespace().equals("gt6ce") && LargeGasTurbineRenderer.isModelBlock(block);
             if (!gasTurbine && (!id.getNamespace().equals("ssite") || !(ObjMultiblocks.isPart(id.getPath())
+                    || ObjMultiblocks.isMachine(id.getPath())
                     || HeatTransportMachines.isMachine(id.getPath())))) continue;
             for (var state : block.getStateDefinition().getPossibleStates()) {
                 var key = BlockModelShaper.stateToModelLocation(id, state);
@@ -61,7 +62,7 @@ public final class LargeAodBlockModels {
                 return result.derive().with(FORMED, LargeGasTurbineRenderer.hidesBlock(entity)).build();
             boolean formed = Integer.valueOf(LargeAodStructure.FORMED_DESIGN)
                     .equals(result.get(MultiblockPortBlockEntity.DESIGN));
-            if (entity instanceof BehaviorMachineClientView view)
+            if (entity instanceof MachineClientView view)
                 formed = HeatTransportMachines.isMachine(view.machineType()) || view.getBoolean("structure.formed");
             return result.derive().with(FORMED, formed).build();
         }

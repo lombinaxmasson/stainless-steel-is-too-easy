@@ -1,10 +1,7 @@
 package com.lombinaxmasson.ssite.machine;
 
 import gregtech.api.energy.EnergyType;
-import com.lombinaxmasson.ssite.SsiteAddon;
-import gregtech.api.addon.machine.AddonMachine;
-import gregtech.api.addon.machine.AddonMachineContributor;
-import gregtech.api.addon.machine.BehaviorMachine;
+import com.lombinaxmasson.ssite.machine.runtime.MachineDefinition;
 import gregtech.api.addon.machine.LayoutPart;
 import gregtech.api.energy.EnergyInput;
 import gregtech.api.energy.EnergyOutput;
@@ -15,10 +12,9 @@ import gregtech.api.multiblock.StructureLayout;
 import java.util.List;
 
 /** Declaration helper, aggregated by the addon's single SsiteMachines service provider. */
-public final class FluidizedBedMachines implements AddonMachineContributor {
-    @Override public String addonId() { return SsiteAddon.MOD_ID; }
-    @Override public List<AddonMachine> addonMachines() {
-        return List.of(BehaviorMachine.builder(MachineCasing.builder(FluidizedBedCore.MACHINE_TYPE, "Steel")
+public final class FluidizedBedMachines {
+    public static List<MachineDefinition> machineDefinitions() {
+        return List.of(MachineDefinition.builder(MachineCasing.builder(FluidizedBedCore.MACHINE_TYPE, "Steel")
                         .machineType(FluidizedBedCore.MACHINE_TYPE).tier(3).build())
                 // This buffer stores internally generated HU. The behavior refuses all external HU packets.
                 .energy(EnergyInput.builder(EnergyType.HU, FluidizedBedCore.MAX_OUTPUT).anyPacket()
@@ -27,8 +23,8 @@ public final class FluidizedBedMachines implements AddonMachineContributor {
                         .faces(MachineFace.FRONT, MachineFace.TOP).build())
                 .energyOutput(EnergyOutput.builder(EnergyType.HU, 1, FluidizedBedCore.MAX_OUTPUT).remote().build())
                 .gui("ssite:textures/gui/aod_converter.png")
-                .item(44, 26, BehaviorMachine.SlotRole.INPUT)
-                .item(116, 26, BehaviorMachine.SlotRole.OUTPUT)
+                .item(44, 26, MachineDefinition.SlotRole.INPUT)
+                .item(116, 26, MachineDefinition.SlotRole.OUTPUT)
                 .toggle("ssite.fluidized_bed.enabled", 142, 45, false)
                 .clientState(FluidizedBedCore.K_FORMED, FluidizedBedCore.K_STORED, FluidizedBedCore.K_OUTPUT,
                         FluidizedBedCore.K_GENERATED, FluidizedBedCore.K_LOSS, FluidizedBedCore.K_PENDING,
@@ -38,8 +34,8 @@ public final class FluidizedBedMachines implements AddonMachineContributor {
                         .itemOutputs(MachineFace.BOTTOM).build())
                 .build());
     }
-    @Override public List<StructureLayout> structureLayouts() { return List.of(FluidizedBedStructure.layout()); }
-    @Override public List<LayoutPart> layoutParts() {
+    public List<StructureLayout> structureLayouts() { return List.of(FluidizedBedStructure.layout()); }
+    public List<LayoutPart> layoutParts() {
         return List.of(part(FluidizedBedStructure.CASING), part(FluidizedBedStructure.DUCT),
                 part(FluidizedBedStructure.HEAT_PLATE), part(FluidizedBedStructure.FOUNDATION));
     }

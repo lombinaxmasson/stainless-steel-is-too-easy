@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["GPG", " M "],
+  "key": {
+    "G": {"item": "gt6ce:gear_gt_steel"},
+    "P": {"item": "ssite:plate_precisioncasting"},
+    "M": {"item": "ssite:large_process_reactor_casing"}
+  },
+  "result": {
+    "item": "ssite:large_process_reactor_ku_in",
+    "count": 1
+  }
+}

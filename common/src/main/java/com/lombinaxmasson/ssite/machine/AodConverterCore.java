@@ -4,7 +4,7 @@ import gregtech.api.energy.EnergyType;
 import gregtech.api.addon.material.GregTechMaterials;
 import gregtech.api.addon.platform.AddonItems;
 import gregtech.api.addon.platform.BehaviorState;
-import gregtech.api.addon.platform.MachineBehaviorContext;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;

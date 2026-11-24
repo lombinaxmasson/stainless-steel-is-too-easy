@@ -3,7 +3,7 @@ package com.lombinaxmasson.ssite.machine;
 import gregtech.api.addon.platform.AddonFluids;
 import gregtech.api.addon.platform.AddonItems;
 import gregtech.api.addon.platform.BehaviorState;
-import gregtech.api.addon.platform.MachineBehaviorContext;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import gregtech.api.energy.EnergyType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

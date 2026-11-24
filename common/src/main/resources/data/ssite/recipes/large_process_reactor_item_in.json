@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" H ", "PMP"],
+  "key": {
+    "H": {"item": "minecraft:hopper"},
+    "P": {"item": "ssite:plate_stainlesssteel316l"},
+    "M": {"item": "ssite:large_process_reactor_casing"}
+  },
+  "result": {
+    "item": "ssite:large_process_reactor_item_in",
+    "count": 1
+  }
+}

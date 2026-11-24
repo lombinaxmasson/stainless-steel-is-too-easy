@@ -2,8 +2,8 @@ package com.lombinaxmasson.ssite.machine;
 
 import gregtech.api.energy.EnergyType;
 import gregtech.api.addon.platform.AddonTool;
-import gregtech.api.addon.platform.MachineBehavior;
-import gregtech.api.addon.platform.MachineBehaviorContext;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBehavior;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import gregtech.api.machine.MachineFace;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;

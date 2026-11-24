@@ -3,7 +3,7 @@ package com.lombinaxmasson.ssite.machine;
 import gregtech.api.energy.EnergyType;
 import gregtech.api.addon.machine.AddonMachine;
 import gregtech.api.addon.machine.AddonMachineContributor;
-import gregtech.api.addon.machine.BehaviorMachine;
+import com.lombinaxmasson.ssite.machine.runtime.MachineDefinition;
 import gregtech.api.multiblock.CellMatch;
 import gregtech.api.energy.EnergyInput;
 import gregtech.api.energy.EnergyOutput;
@@ -100,26 +100,32 @@ public final class SsiteMachines implements AddonMachineContributor {
     @Override
     public List<AddonMachine> addonMachines() {
         List<AddonMachine> machines = new ArrayList<>();
+        machines.addAll(new PrecisionMachines().addonMachines());
+        machines.addAll(new FiberOpticMachines().addonMachines());
+        machines.addAll(new ReductionFurnaceMachines().addonMachines());
+        machines.addAll(new RecordMachines().addonMachines());
+        return List.copyOf(machines);
+    }
+
+    public static List<MachineDefinition> machineDefinitions() {
+        List<MachineDefinition> machines = new ArrayList<>();
         for (AodTier tier : AodTier.values()) {
             machines.add(converter(tier));
             machines.add(largeConverter(tier));
         }
         machines.add(varFurnace());
-        machines.addAll(new FluidizedBedMachines().addonMachines());
-        machines.addAll(new IrradiationReactorMachines().addonMachines());
-        machines.addAll(new PrecisionMachines().addonMachines());
-        machines.addAll(new PowderManufacturingMachines().addonMachines());
-        machines.addAll(new FiberOpticMachines().addonMachines());
-        machines.addAll(new AdvancedSemiconductorMachines().addonMachines());
-        machines.addAll(new ProcessEnvironmentMachines().addonMachines());
-        machines.addAll(new GasFieldExtractorMachines().addonMachines());
-        machines.addAll(new CoalGasifierMachines().addonMachines());
-        machines.addAll(new ExoticProcessMachines().addonMachines());
-        machines.addAll(new ReductionFurnaceMachines().addonMachines());
-        machines.addAll(new ChemicalLoopingMachines().addonMachines());
-        machines.addAll(new RecordMachines().addonMachines());
+        machines.addAll(FluidizedBedMachines.machineDefinitions());
+        machines.addAll(IrradiationReactorMachines.machineDefinitions());
+        machines.addAll(PowderManufacturingMachines.machineDefinitions());
+        machines.add(FiberOpticMachines.probe());
+        machines.addAll(AdvancedSemiconductorMachines.machineDefinitions());
+        machines.addAll(ProcessEnvironmentMachines.machineDefinitions());
+        machines.addAll(GasFieldExtractorMachines.machineDefinitions());
+        machines.addAll(CoalGasifierMachines.machineDefinitions());
+        machines.addAll(ExoticProcessMachines.machineDefinitions());
+        machines.addAll(ChemicalLoopingMachines.machineDefinitions());
         machines.add(windTurbine());
-        machines.addAll(HeatTransportMachines.machines());
+        machines.addAll(HeatTransportMachines.machineDefinitions());
         return List.copyOf(machines);
     }
 
@@ -147,6 +153,7 @@ public final class SsiteMachines implements AddonMachineContributor {
         machines.add(GasFieldExtractorCore.MACHINE_TYPE);
         machines.add(CoalGasifierCore.MACHINE_TYPE);
         machines.addAll(ExoticProcessCatalog.MACHINES);
+        machines.add(LargeProcessReactorStructure.MACHINE_TYPE);
         machines.add(ReductionFurnaceMachines.MACHINE_TYPE);
         machines.add(FuelReactorCore.MACHINE_TYPE);
         machines.add(AirReactorCore.MACHINE_TYPE);
@@ -165,20 +172,19 @@ public final class SsiteMachines implements AddonMachineContributor {
         return stacks;
     }
 
-    private static BehaviorMachine windTurbine() {
-        return BehaviorMachine.builder(MachineCasing.builder(WindTurbineCore.MACHINE_TYPE, "StainlessSteel")
+    private static MachineDefinition windTurbine() {
+        return MachineDefinition.builder(MachineCasing.builder(WindTurbineCore.MACHINE_TYPE, "StainlessSteel")
                         .machineType(WindTurbineCore.MACHINE_TYPE).tier(5).build())
                 .energyOutput(EnergyOutput.builder(EnergyType.RU, WindTurbinePower.RATED_RU, 1)
                         .minSize(WindTurbinePower.RATED_RU).faces(MachineFace.BACK).build())
                 .gui("ssite:textures/gui/aod_converter.png")
-                .item(80, 26, BehaviorMachine.SlotRole.INPUT)
+                .item(80, 26, MachineDefinition.SlotRole.INPUT)
                 .progress(8, 62)
                 .clientState(WindTurbineCore.K_ROTOR, WindTurbineCore.K_SPEED)
                 .build();
     }
 
-    @Override
-    public List<StructureLayout> structureLayouts() {
+    public static List<StructureLayout> controllerLayouts() {
         List<StructureLayout> layouts = new ArrayList<>();
         for (AodTier tier : AodTier.values()) {
             layouts.add(LargeAodStructure.layout(tier));
@@ -192,6 +198,7 @@ public final class SsiteMachines implements AddonMachineContributor {
         layouts.addAll(new FluidizedBedMachines().structureLayouts());
         layouts.addAll(new IrradiationReactorMachines().structureLayouts());
         layouts.addAll(new GasFieldExtractorMachines().structureLayouts());
+        layouts.add(LargeProcessReactorStructure.layout());
         return List.copyOf(layouts);
     }
 
@@ -211,6 +218,7 @@ public final class SsiteMachines implements AddonMachineContributor {
         parts.addAll(new GasFieldExtractorMachines().layoutParts());
         parts.addAll(new IrradiationReactorMachines().layoutParts());
         parts.addAll(new ProcessEnvironmentMachines().layoutParts());
+        parts.addAll(LargeProcessReactorStructure.parts());
         return List.copyOf(parts);
     }
 
@@ -228,8 +236,8 @@ public final class SsiteMachines implements AddonMachineContributor {
                 .build();
     }
 
-    private static BehaviorMachine largeConverter(AodTier tier) {
-        return BehaviorMachine.builder(MachineCasing.builder(tier.largeMachineType(), tier.material())
+    private static MachineDefinition largeConverter(AodTier tier) {
+        return MachineDefinition.builder(MachineCasing.builder(tier.largeMachineType(), tier.material())
                         .machineType(tier.largeMachineType()).tier(3).build())
                 // SDK requires one local face. BACK is buried against a mandatory wall; real HU enters via the sole.
                 .energy(EnergyInput.builder(EnergyType.HU, 2304).anyPacket().capacity(9_000_000L).faces(MachineFace.BACK).build())
@@ -237,8 +245,8 @@ public final class SsiteMachines implements AddonMachineContributor {
                 .recipeMaps(LARGE_AOD_MAP)
                 .clientState("structure.formed", MoltenPool.K_TEMP, "pool.amount",
                         MoltenPool.K_SURFACE_MATERIAL, MoltenPool.K_SURFACE_FILL, MoltenPool.K_SURFACE_MOLTEN)
-                .item(44, 26, BehaviorMachine.SlotRole.INPUT)
-                .item(116, 26, BehaviorMachine.SlotRole.OUTPUT)
+                .item(44, 26, MachineDefinition.SlotRole.INPUT)
+                .item(116, 26, MachineDefinition.SlotRole.OUTPUT)
                 .io(MachineIo.builder().build())
                 .build();
     }
@@ -252,8 +260,8 @@ public final class SsiteMachines implements AddonMachineContributor {
                 "stainless_steel_316l", "StainlessSteel316L", 300, true, true, false, false, 0, 0));
     }
 
-    private static BehaviorMachine varFurnace() {
-        return BehaviorMachine.builder(MachineCasing.builder(VarFurnaceCore.MACHINE_TYPE, "Copper")
+    private static MachineDefinition varFurnace() {
+        return MachineDefinition.builder(MachineCasing.builder(VarFurnaceCore.MACHINE_TYPE, "Copper")
                         .machineType(VarFurnaceCore.MACHINE_TYPE)
                         .tier(3)
                         .build())
@@ -263,8 +271,8 @@ public final class SsiteMachines implements AddonMachineContributor {
                 .recipeMaps(VAR_MAP)
                 .clientState(MoltenPool.K_TEMP, MoltenPool.K_SURFACE_MATERIAL,
                         MoltenPool.K_SURFACE_FILL, MoltenPool.K_SURFACE_MOLTEN)
-                .item(44, 26, BehaviorMachine.SlotRole.INPUT)
-                .fluid(8000, 152, 8, BehaviorMachine.SlotRole.INPUT)
+                .item(44, 26, MachineDefinition.SlotRole.INPUT)
+                .fluid(8000, 152, 8, MachineDefinition.SlotRole.INPUT)
                 .io(MachineIo.builder()
                         .itemInputs(MachineFace.TOP)
                         .itemOutputs(MachineFace.BOTTOM, MachineFace.LEFT, MachineFace.RIGHT, MachineFace.BACK)
@@ -273,8 +281,8 @@ public final class SsiteMachines implements AddonMachineContributor {
                 .build();
     }
 
-    private static BehaviorMachine converter(AodTier tier) {
-        return BehaviorMachine.builder(MachineCasing.builder(tier.machineType(), tier.material())
+    private static MachineDefinition converter(AodTier tier) {
+        return MachineDefinition.builder(MachineCasing.builder(tier.machineType(), tier.material())
                         .machineType(tier.machineType())
                         .tier(2)
                         .build())
@@ -286,9 +294,9 @@ public final class SsiteMachines implements AddonMachineContributor {
                 .recipeMaps(AOD_MAP)
                 .clientState(MoltenPool.K_TEMP, MoltenPool.K_SURFACE_MATERIAL,
                         MoltenPool.K_SURFACE_FILL, MoltenPool.K_SURFACE_MOLTEN)
-                .item(44, 26, BehaviorMachine.SlotRole.INPUT)
-                .item(116, 26, BehaviorMachine.SlotRole.OUTPUT)
-                .fluid(8000, 152, 8, BehaviorMachine.SlotRole.INPUT)
+                .item(44, 26, MachineDefinition.SlotRole.INPUT)
+                .item(116, 26, MachineDefinition.SlotRole.OUTPUT)
+                .fluid(8000, 152, 8, MachineDefinition.SlotRole.INPUT)
                 .io(MachineIo.builder()
                         .itemInputs(MachineFace.TOP)
                         .itemOutputs(MachineFace.BOTTOM, MachineFace.LEFT, MachineFace.RIGHT, MachineFace.BACK)

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,satisfied=false": {
+      "model": "ssite:block/machine/parts/large_process_reactor_ku_in"
+    },
+    "facing=north,satisfied=true": {
+      "model": "ssite:block/machine/parts/large_process_reactor_ku_in"
+    },
+    "facing=east,satisfied=false": {
+      "model": "ssite:block/machine/parts/large_process_reactor_ku_in"
+    },
+    "facing=east,satisfied=true": {
+      "model": "ssite:block/machine/parts/large_process_reactor_ku_in"
+    },
+    "facing=south,satisfied=false": {
+      "model": "ssite:block/machine/parts/large_process_reactor_ku_in"
+    },
+    "facing=south,satisfied=true": {
+      "model": "ssite:block/machine/parts/large_process_reactor_ku_in"
+    },
+    "facing=west,satisfied=false": {
+      "model": "ssite:block/machine/parts/large_process_reactor_ku_in"
+    },
+    "facing=west,satisfied=true": {
+      "model": "ssite:block/machine/parts/large_process_reactor_ku_in"
+    }
+  }
+}

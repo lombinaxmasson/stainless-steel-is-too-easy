@@ -1,5 +1,6 @@
 package com.lombinaxmasson.ssite.machine;
 
+import com.lombinaxmasson.ssite.machine.runtime.MachineBlockEntity;
 import gregtech.api.addon.platform.LayoutPartContributor;
 import gregtech.api.addon.platform.PartBehavior;
 import gregtech.api.addon.platform.PartContext;
@@ -59,9 +60,9 @@ public final class SsiteLidPart implements LayoutPartContributor {
         /** Only what the furnace below can melt; an unbound lid takes nothing, so its one slot cannot jam. */
         @Override
         public boolean canInsert(PartContext context, int slot, ItemStack stack) {
-            return slot == 0 && context.state().getBoolean(OPEN)
-                    && context.controller() instanceof MoltenPool.Holder holder
-                    && holder.pool().isCharge(stack);
+            if (slot != 0 || !context.state().getBoolean(OPEN)) return false;
+            MoltenPool.Holder holder = holder(context);
+            return holder != null && holder.pool().isCharge(stack);
         }
 
         @Override
@@ -91,7 +92,8 @@ public final class SsiteLidPart implements LayoutPartContributor {
         private static void absorb(PartContext context) {
             if (context.level().isClientSide || !context.state().getBoolean(OPEN)) return;
             if (context.inventory().slots() < 1 || !context.inventory().snapshot(0).isEmpty()) return;
-            if (!(context.controller() instanceof MoltenPool.Holder holder)) return;
+            MoltenPool.Holder holder = holder(context);
+            if (holder == null) return;
             var pos = context.pos();
             AABB area = new AABB(pos.getX(), pos.getY() - SUCTION_DEPTH, pos.getZ(),
                     pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
@@ -103,6 +105,13 @@ public final class SsiteLidPart implements LayoutPartContributor {
                 entity.discard();
                 return;
             }
+        }
+
+        private static MoltenPool.Holder holder(PartContext context) {
+            var owner = context.controllerPos();
+            return owner != null && context.level().getBlockEntity(owner) instanceof MachineBlockEntity machine
+                    && machine.structureFormed() && machine.behavior() instanceof MoltenPool.Holder holder
+                    ? holder : null;
         }
 
         private static void setOpen(PartContext context, boolean open) {

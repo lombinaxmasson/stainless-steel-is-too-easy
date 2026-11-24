@@ -4,7 +4,7 @@ import com.lombinaxmasson.ssite.machine.WindTurbineCore;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import gregtech.api.addon.platform.BehaviorMachineClientView;
+import com.lombinaxmasson.ssite.machine.runtime.MachineClientView;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -47,7 +47,7 @@ public final class WindTurbineRenderer implements BlockEntityRenderer<BlockEntit
     @Override
     public void render(BlockEntity entity, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
-        if (!(entity instanceof BehaviorMachineClientView view)
+        if (!(entity instanceof MachineClientView view)
                 || !WindTurbineCore.MACHINE_TYPE.equals(view.machineType())) return;
         if (entity.isRemoved() || entity.getLevel() == null || !view.getBoolean(WindTurbineCore.K_ROTOR)) {
             ROTATIONS.remove(entity);

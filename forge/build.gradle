@@ -22,6 +22,7 @@ sourceSets.test {
 }
 
 apply from: rootProject.file('gradle/gt6ce-sdk.gradle')
+apply from: rootProject.file('gradle/machine-runtime.gradle')
 
 def forgeApi = resolveGt6ce("api/common/build/libs/gt6ce-api-${gt6ce_api_version}.jar")
 def forgeSdk = resolveGt6ce("minecraft/versions/1.20.1-forge/build/addon-sdk/gt6ce-addon-sdk-${minecraft_version}-forge-${gt6ce_api_version}.jar")

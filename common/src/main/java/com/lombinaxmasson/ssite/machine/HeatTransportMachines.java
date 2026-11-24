@@ -1,7 +1,6 @@
 package com.lombinaxmasson.ssite.machine;
 
-import gregtech.api.addon.machine.AddonMachine;
-import gregtech.api.addon.machine.BehaviorMachine;
+import com.lombinaxmasson.ssite.machine.runtime.MachineDefinition;
 import gregtech.api.energy.EnergyInput;
 import gregtech.api.energy.EnergyOutput;
 import gregtech.api.energy.EnergyType;
@@ -18,15 +17,15 @@ public final class HeatTransportMachines {
 
     public static boolean isMachine(String type) { return DUCT.equals(type) || PLATE.equals(type); }
 
-    public static List<AddonMachine> machines() {
+    public static List<MachineDefinition> machineDefinitions() {
         return List.of(machine(DUCT, DUCT_RATE, DUCT_CAPACITY, MachineFace.values()),
                 machine(PLATE, PLATE_RATE, PLATE_CAPACITY,
                         new MachineFace[]{MachineFace.FRONT, MachineFace.BACK, MachineFace.LEFT, MachineFace.RIGHT}));
     }
 
-    private static BehaviorMachine machine(String id, long rate, long capacity, MachineFace[] inputs) {
-        return BehaviorMachine.builder(MachineCasing.builder(id, "Steel").machineType(id).tier(3).build())
-                // The host requires a GUI resource even though onUse displays the network status.
+    private static MachineDefinition machine(String id, long rate, long capacity, MachineFace[] inputs) {
+        return MachineDefinition.builder(MachineCasing.builder(id, "Steel").machineType(id).tier(3).build())
+                // The machine declares a GUI texture even though onUse displays the network status.
                 .gui("ssite:textures/gui/aod_converter.png")
                 .energy(EnergyInput.builder(EnergyType.HU, rate).anyPacket().capacity(capacity).faces(inputs).build())
                 .energyOutput(EnergyOutput.builder(EnergyType.HU, 1, DUCT_RATE).remote().build())

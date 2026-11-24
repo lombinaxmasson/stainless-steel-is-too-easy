@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" P ", "PMP", " P "],
+  "key": {
+    "P": {"item": "gt6ce:plate_tungstensteel"},
+    "M": {"item": "gt6ce:casing_machine_tungstensteel"}
+  },
+  "result": {
+    "item": "ssite:large_process_reactor_casing",
+    "count": 4
+  }
+}

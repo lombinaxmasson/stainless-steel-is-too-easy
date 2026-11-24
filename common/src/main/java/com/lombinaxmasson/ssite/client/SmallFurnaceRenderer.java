@@ -7,7 +7,7 @@ import com.lombinaxmasson.ssite.machine.VarFurnaceCore;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import gregtech.api.addon.platform.BehaviorMachineClientView;
+import com.lombinaxmasson.ssite.machine.runtime.MachineClientView;
 import gregtech.api.addon.platform.PartClientView;
 import gregtech.api.material.GTMaterial;
 import gregtech.client.CrucibleContentIcons;
@@ -70,7 +70,7 @@ public final class SmallFurnaceRenderer implements BlockEntityRenderer<BlockEnti
     @Override
     public void render(BlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffers,
                        int packedLight, int packedOverlay) {
-        if (!(blockEntity instanceof BehaviorMachineClientView view)) return;
+        if (!(blockEntity instanceof MachineClientView view)) return;
         FurnaceModel model = FurnaceModel.of(view.machineType());
         if (model == null) return;
         boolean large = model.kind() == Kind.LARGE_AOD;
@@ -128,7 +128,7 @@ public final class SmallFurnaceRenderer implements BlockEntityRenderer<BlockEnti
     }
 
     /** Draws the synced top layer at its fill height, like the GT6 crucible surface. */
-    private void drawSurface(BlockEntity blockEntity, BehaviorMachineClientView view, Kind kind,
+    private void drawSurface(BlockEntity blockEntity, MachineClientView view, Kind kind,
                              PoseStack poseStack, MultiBufferSource buffers, Level level, int packedLight) {
         int fill = view.getInt(MoltenPool.K_SURFACE_FILL);
         String layer = view.getString(MoltenPool.K_SURFACE_MATERIAL);
@@ -335,7 +335,7 @@ public final class SmallFurnaceRenderer implements BlockEntityRenderer<BlockEnti
     }
 
     @Override public boolean shouldRenderOffScreen(BlockEntity entity) {
-        return entity instanceof BehaviorMachineClientView view && LargeAodStructure.tier(view.machineType()) != null;
+        return entity instanceof MachineClientView view && LargeAodStructure.tier(view.machineType()) != null;
     }
 
     /** Client-only easing state; a machine loaded for the first time snaps to its current pose. */

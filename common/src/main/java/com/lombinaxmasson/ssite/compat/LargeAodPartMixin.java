@@ -2,7 +2,7 @@ package com.lombinaxmasson.ssite.compat;
 
 import com.lombinaxmasson.ssite.machine.LargeAodStructure;
 import com.lombinaxmasson.ssite.machine.ObjMultiblocks;
-import gregtech.content.blockentity.machine.BehaviorMachineBlockEntity;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBlockEntity;
 import gregtech.engine.multiblock.MultiblockLayout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,8 +37,8 @@ public abstract class LargeAodPartMixin extends BlockEntity {
         if (level == null || level.isClientSide || !ssite$largePart() || !isBoundTo(owner)) return;
         // The host also binds incomplete shells for tool routing. Binding alone no longer
         // means that the controller's OBJ is visible; the formation hook handles that edge.
-        if (level.getBlockEntity(owner) instanceof BehaviorMachineBlockEntity machine
-                && machine.addonId().equals("ssite") && ObjMultiblocks.isMachine(machine.machineType())
+        if (level.getBlockEntity(owner) instanceof MachineBlockEntity machine
+                && ObjMultiblocks.isMachine(machine.machineType())
                 && machine.structureFormed())
             applyStructureDesign(LargeAodStructure.FORMED_DESIGN);
     }

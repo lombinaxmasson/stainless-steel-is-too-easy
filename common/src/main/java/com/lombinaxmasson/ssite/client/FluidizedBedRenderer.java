@@ -4,7 +4,7 @@ import com.lombinaxmasson.ssite.machine.FluidizedBedCore;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import gregtech.api.addon.platform.BehaviorMachineClientView;
+import com.lombinaxmasson.ssite.machine.runtime.MachineClientView;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -33,7 +33,7 @@ public final class FluidizedBedRenderer implements BlockEntityRenderer<BlockEnti
 
     @Override public void render(BlockEntity entity, float tick, PoseStack pose, MultiBufferSource buffers,
                                  int light, int overlay) {
-        if (!(entity instanceof BehaviorMachineClientView view)
+        if (!(entity instanceof MachineClientView view)
                 || !FluidizedBedCore.MACHINE_TYPE.equals(view.machineType())
                 || !view.getBoolean("structure.formed") || entity.getLevel() == null) return;
         Direction facing = entity.getBlockState().getValue(HorizontalDirectionalBlock.FACING);

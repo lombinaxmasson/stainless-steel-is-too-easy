@@ -3,7 +3,8 @@ package com.lombinaxmasson.ssite.machine;
 import gregtech.api.addon.platform.AddonFluids;
 import gregtech.api.addon.platform.AddonItems;
 import gregtech.api.addon.platform.BehaviorState;
-import gregtech.api.addon.platform.MachineBehaviorContext;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
+import gregtech.api.energy.EnergyType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -19,7 +20,7 @@ public final class ExoticProcessCore {
     public static final String K_STATUS = "exotic.status", K_TEMPERATURE = "exotic.temperature_c",
             K_HOT = "exotic.hot_c", K_PRESSURE = "exotic.pressure_pa", K_PROGRESS = "exotic.progress",
             K_RECIPE = "exotic.recipe", K_DONE = "exotic.done", K_FORMAT = "exotic.format",
-            K_DURATION = "exotic.duration";
+            K_DURATION = "exotic.duration", K_FORMED = "structure.formed";
 
     private ExoticProcessCore() {}
 
@@ -31,7 +32,7 @@ public final class ExoticProcessCore {
 
     public static boolean canInsert(String machine, int slot, ItemStack stack) {
         if (slot < INPUT_0 || slot > INPUT_1) return false;
-        return ExoticProcessCatalog.RECIPES.stream().filter(r -> r.machine().equals(machine))
+        return ExoticProcessCatalog.RECIPES.stream().filter(r -> ExoticProcessCatalog.supports(machine, r))
                 .anyMatch(r -> slot < r.inputs().size() && matches(stack, r.inputs().get(slot)));
     }
 
@@ -46,6 +47,19 @@ public final class ExoticProcessCore {
     public static void tick(String machine, MachineBehaviorContext context) {
         BehaviorState storage = context.state();
         initialize(storage);
+        boolean large = LargeProcessReactorStructure.MACHINE_TYPE.equals(machine);
+        if (large) {
+            boolean formed = context.structure().formed();
+            storage.setBoolean(K_FORMED, formed);
+            if (!formed) {
+                storage.setLong(K_STATUS, ExoticProcessEngine.UNFORMED);
+                storage.setLong(K_TEMPERATURE, ExoticProcessEngine.AMBIENT_C);
+                storage.setLong(K_HOT, ExoticProcessEngine.AMBIENT_C);
+                storage.setLong(K_PRESSURE, ExoticProcessEngine.ATMOSPHERE_PA);
+                context.panel().working(false);
+                return;
+            }
+        }
         ExoticProcessEngine.State state = new ExoticProcessEngine.State();
         state.batch = (int) storage.getLong(K_RECIPE);
         state.progress = (int) Math.max(0, Math.min(Integer.MAX_VALUE, storage.getLong(K_PROGRESS)));
@@ -85,11 +99,13 @@ public final class ExoticProcessCore {
     private static final class ContextAccess implements ExoticProcessEngine.Access {
         private final String machine;
         private final MachineBehaviorContext context;
+        private final boolean large;
         private int startStatus = ExoticProcessEngine.INPUT;
 
         ContextAccess(String machine, MachineBehaviorContext context) {
             this.machine = machine;
             this.context = context;
+            large = LargeProcessReactorStructure.MACHINE_TYPE.equals(machine);
         }
 
         @Override public int startStatus() { return startStatus; }
@@ -97,7 +113,7 @@ public final class ExoticProcessCore {
         @Override public int start() {
             for (int index = 0; index < ExoticProcessCatalog.RECIPES.size(); index++) {
                 ExoticProcessCatalog.Recipe recipe = ExoticProcessCatalog.RECIPES.get(index);
-                if (!recipe.machine().equals(machine) || !inputsMatch(recipe)) continue;
+                if (!ExoticProcessCatalog.supports(machine, recipe) || !inputsMatch(recipe)) continue;
                 if (!outputRoom(recipe)) {
                     startStatus = ExoticProcessEngine.OUTPUT;
                     return 0;
@@ -168,6 +184,13 @@ public final class ExoticProcessCore {
         }
 
         @Override public int utilityStatus(String machine) {
+            if (large) {
+                if (context.energy().auxiliaryStored(EnergyType.HU) < LargeProcessReactorStructure.HEAT_PER_TICK)
+                    return ExoticProcessEngine.NO_HEAT;
+                if (ExoticProcessCatalog.DIGESTER.equals(machine) && context.structure().energyParts().stream()
+                        .noneMatch(part -> part.name().equals(LargeProcessReactorStructure.KU_IN) && part.satisfied()))
+                    return ExoticProcessEngine.NO_KU;
+            }
             if (!ExoticProcessCatalog.DIGESTER.equals(machine)
                     && (!ExoticProcessBehavior.sameFluid(context.fluids().snapshot(ARGON_TANK), "GenGas_Argon")
                     || context.fluids().snapshot(ARGON_TANK).getAmount() < 1)) return ExoticProcessEngine.ARGON;
@@ -179,6 +202,7 @@ public final class ExoticProcessCore {
 
         @Override public boolean consumeEnergy(long amount) { return context.energy().consumeMain(amount); }
         @Override public void consumeUtilities(String machine) {
+            if (large) context.energy().consumeAuxiliary(EnergyType.HU, LargeProcessReactorStructure.HEAT_PER_TICK);
             if (!ExoticProcessCatalog.DIGESTER.equals(machine)) context.fluids().drain(ARGON_TANK, 1, false);
             if (ExoticProcessCatalog.DEPOSITION.equals(machine)) context.fluids().drain(COOLANT_TANK, 2, false);
         }

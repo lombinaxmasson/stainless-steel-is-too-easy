@@ -1,8 +1,8 @@
 package com.lombinaxmasson.ssite.machine;
 
-import gregtech.api.addon.platform.BehaviorMachineClientView;
+import com.lombinaxmasson.ssite.machine.runtime.MachineClientView;
 import gregtech.api.addon.platform.BehaviorState;
-import gregtech.api.addon.platform.MachineBehaviorContext;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -351,7 +351,7 @@ public final class HeatTransportCore {
         @Override public Node node(BlockPos pos) {
             if (!loaded(pos)) return null;
             BlockEntity entity = level.getBlockEntity(pos);
-            if (!(entity instanceof RuntimeAccess access) || !(entity instanceof BehaviorMachineClientView view)
+            if (!(entity instanceof RuntimeAccess access) || !(entity instanceof MachineClientView view)
                     || !"ssite".equals(view.addonId()) || !isTransport(view.machineType())) return null;
             return new RuntimeNode(entity, access, DUCT_TYPE.equals(view.machineType()) ? Kind.DUCT : Kind.PLATE);
         }

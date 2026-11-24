@@ -1,0 +1,7 @@
+{
+  "large_process_reactor/panel": {
+    "texture": "ssite:textures/gui/large_process_reactor_panel.png",
+    "width": 240,
+    "height": 228
+  }
+}

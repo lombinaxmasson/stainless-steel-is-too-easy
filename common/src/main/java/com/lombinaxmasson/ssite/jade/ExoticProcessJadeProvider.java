@@ -3,7 +3,7 @@ package com.lombinaxmasson.ssite.jade;
 import com.lombinaxmasson.ssite.machine.ExoticProcessCore;
 import com.lombinaxmasson.ssite.machine.ExoticProcessCatalog;
 import com.lombinaxmasson.ssite.machine.ExoticProcessEngine;
-import gregtech.content.blockentity.machine.BehaviorMachineBlockEntity;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -24,12 +24,14 @@ public enum ExoticProcessJadeProvider implements IBlockComponentProvider, IServe
     @Override public ResourceLocation getUid() { return UID; }
 
     @Override public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
-        if (!(accessor.getBlockEntity() instanceof BehaviorMachineBlockEntity machine)
-                || !"ssite".equals(machine.addonId())
-                || !ExoticProcessCatalog.MACHINES.contains(machine.machineType())) return;
+        if (!(accessor.getBlockEntity() instanceof MachineBlockEntity machine)
+                || (!ExoticProcessCatalog.MACHINES.contains(machine.machineType())
+                    && !ExoticProcessCatalog.LARGE_REACTOR.equals(machine.machineType()))) return;
         var state = machine.state();
         CompoundTag data = new CompoundTag();
         data.putString("type", machine.machineType());
+        var recipe = ExoticProcessCatalog.recipe((int) state.getLong(ExoticProcessCore.K_RECIPE));
+        if (recipe != null) data.putString("process", recipe.machine());
         data.putLong("status", state.getLong(ExoticProcessCore.K_STATUS));
         data.putLong("temperature", state.getLong(ExoticProcessCore.K_TEMPERATURE));
         data.putLong("hot", state.getLong(ExoticProcessCore.K_HOT));
@@ -44,22 +46,25 @@ public enum ExoticProcessJadeProvider implements IBlockComponentProvider, IServe
         if (data.isEmpty()) return;
         long status = data.getLong("status");
         String type = data.getString("type");
+        boolean large = ExoticProcessCatalog.LARGE_REACTOR.equals(type);
+        String process = large ? data.getString("process") : type;
         tooltip.add(Component.translatable("ssite.exotic.status." + status)
                 .withStyle(status == ExoticProcessEngine.WORKING ? ChatFormatting.GREEN
                         : status == ExoticProcessEngine.OUTPUT || status == ExoticProcessEngine.INVALID
                         ? ChatFormatting.RED : ChatFormatting.YELLOW));
-        if (ExoticProcessCatalog.DEPOSITION.equals(type)) {
+        if (ExoticProcessCatalog.DEPOSITION.equals(process)) {
             tooltip.add(Component.translatable("jade.ssite.exotic.zones",
                     data.getLong("temperature"), data.getLong("hot")));
             tooltip.add(Component.translatable("jade.ssite.exotic.vacuum", data.getLong("pressure")));
         } else {
             tooltip.add(Component.translatable("jade.ssite.exotic.temperature", data.getLong("temperature")));
-            if (ExoticProcessCatalog.DIGESTER.equals(type)) {
+            if (large || ExoticProcessCatalog.DIGESTER.equals(process)) {
                 tooltip.add(Component.translatable("jade.ssite.exotic.pressure", data.getLong("pressure") / 1000));
             }
         }
         tooltip.add(Component.translatable("jade.ssite.exotic.progress",
                 data.getLong("progress"), data.getLong("duration")));
-        tooltip.add(Component.translatable("ssite.exotic.ports").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(large ? "ssite.large_process_reactor.ports" : "ssite.exotic.ports")
+                .withStyle(ChatFormatting.GRAY));
     }
 }

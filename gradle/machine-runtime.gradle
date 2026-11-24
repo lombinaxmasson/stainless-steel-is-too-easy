@@ -1,0 +1,35 @@
+// The machine implementation is shared. Select the loader-specific API calls at compile time.
+def commonJava = rootProject.file('common/src/main/java')
+def machineSources = fileTree(commonJava) {
+    include '**/machine/runtime/*.java', '**/client/Machine*Screen.java'
+}
+def modern = project.name == 'neoforge'
+def output = layout.buildDirectory.dir('generated/sources/ssiteMachines/java')
+def conditional = ~/(?ms)^\h*\/\/\? if (>=|<)1\.21\.1 \{\R(.*?)(?:\/\/\?\} else \{\R(.*?))?(?:^\h*|(?<=\*\/))\/\/\?\}\R/
+
+def generateMachineSources = tasks.register('generateMachineSources', Sync) {
+    inputs.property('modern', modern)
+    from(machineSources)
+    into(output)
+    doLast {
+        fileTree(output).matching { include '**/*.java' }.each { source ->
+            String contents = source.getText('UTF-8')
+            String selected = contents.replaceAll(conditional) { part, comparison, first, second ->
+                boolean firstBranch = comparison == '>=' ? modern : !modern
+                String branch = firstBranch ? first : second ?: ''
+                if (branch.startsWith('/*') && branch.endsWith('*/')) {
+                    branch = branch.substring(2, branch.length() - 2) + '\n'
+                }
+                branch
+            }
+            if (selected.contains('//?'))
+                throw new GradleException("Unmatched machine source conditional in ${source.name}")
+            source.setText(selected, 'UTF-8')
+        }
+    }
+}
+
+sourceSets.main.java {
+    exclude { element -> machineSources.contains(element.file) }
+    srcDir(generateMachineSources)
+}

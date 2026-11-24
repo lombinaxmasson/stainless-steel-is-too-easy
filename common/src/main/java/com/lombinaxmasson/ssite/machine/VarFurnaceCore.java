@@ -1,7 +1,7 @@
 package com.lombinaxmasson.ssite.machine;
 
 import gregtech.api.addon.platform.BehaviorState;
-import gregtech.api.addon.platform.MachineBehaviorContext;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 
 import java.util.List;
 

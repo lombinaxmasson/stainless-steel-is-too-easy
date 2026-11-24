@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["PDP", "SEI", "PMP"],
+  "key": {
+    "P": {"item": "ssite:plate_stainlesssteel316l"},
+    "D": {"item": "ssite:pressure_digester"},
+    "S": {"item": "ssite:molten_salt_reactor"},
+    "E": {"item": "ssite:chip_chipelite"},
+    "I": {"item": "ssite:iodide_deposition_furnace"},
+    "M": {"item": "gt6ce:casing_machine_tungstensteel"}
+  },
+  "result": {
+    "item": "ssite:large_process_reactor",
+    "count": 1
+  }
+}

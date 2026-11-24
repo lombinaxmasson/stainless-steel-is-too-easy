@@ -1,8 +1,8 @@
 package com.lombinaxmasson.ssite.machine;
 
 import gregtech.api.addon.platform.AddonTool;
-import gregtech.api.addon.platform.MachineBehavior;
-import gregtech.api.addon.platform.MachineBehaviorContext;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBehavior;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import gregtech.api.machine.MachineFace;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;

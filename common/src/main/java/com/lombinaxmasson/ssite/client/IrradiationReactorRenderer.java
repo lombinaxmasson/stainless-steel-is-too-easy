@@ -4,7 +4,7 @@ import com.lombinaxmasson.ssite.machine.IrradiationReactorCore;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import gregtech.api.addon.platform.BehaviorMachineClientView;
+import com.lombinaxmasson.ssite.machine.runtime.MachineClientView;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -73,7 +73,7 @@ public final class IrradiationReactorRenderer implements BlockEntityRenderer<Blo
     @Override
     public void render(BlockEntity entity, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
-        if (!(entity instanceof BehaviorMachineClientView view)
+        if (!(entity instanceof MachineClientView view)
                 || !IrradiationReactorCore.MACHINE_TYPE.equals(view.machineType())) return;
         Level level = entity.getLevel();
         if (level == null) return;

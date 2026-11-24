@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "ssite:block/machine/large_process_reactor/controller",
+    "south": "ssite:block/machine/large_process_reactor/casing",
+    "east": "ssite:block/machine/large_process_reactor/casing",
+    "west": "ssite:block/machine/large_process_reactor/casing",
+    "up": "ssite:block/machine/large_process_reactor/casing",
+    "down": "ssite:block/machine/large_process_reactor/casing",
+    "particle": "ssite:block/machine/large_process_reactor/casing"
+  }
+}

@@ -37,7 +37,7 @@ $env:JAVA_HOME = $env:JAVA17_HOME
 
 ## GT6CE SDK
 
-编译期只依赖 GT6CE 的 addon SDK，不依赖其内部实现；SDK 不放进本仓库。默认在 `../GregTech6CommunityEdition/GregTech6` 查找，其他位置用 `-Pgt6ceDir=` 指定。先在 GregTech6 根目录构建 API 与 SDK：
+编译使用 GT6CE addon SDK，结构、能量和工具集成还需要两端对应版本的完整 GT6CE jar。默认在 `../GregTech6CommunityEdition/GregTech6` 查找，其他位置用 `-Pgt6ceDir=` 指定。先在 GregTech6 根目录构建 API 与 SDK：
 
 ```powershell
 .\gradlew.bat :api:assemble :minecraft:1.20.1-forge:addonSdkJar :minecraft:1.21.1-neoforge:addonSdkJar
@@ -128,7 +128,7 @@ Forge 发行 jar 是 SRG，开发运行会用 `fg.deobf` 转回 Mojang 名。在
 
 ## 高端虚构材料精炼
 
-三台新设备均以既有材料制造。顶面输入固体，底面输出固体，左侧输入流体，右侧输出流体，背面输入 EU；右键打开界面，潜行空手右键读取实际温压。Jade 可显示工况、进度和停机原因。
+三台单方块设备均以既有材料制造。顶面输入固体，底面输出固体，左侧输入流体，右侧输出流体，背面输入 EU。右键打开界面，潜行空手右键读取实际温压。Jade 可显示工况、进度和停机原因。
 
 | 设备 | 实际加工门槛 | 公用工程 |
 |---|---|---|
@@ -141,6 +141,10 @@ Forge 发行 jar 是 SRG，开发运行会用 `fg.deobf` 转回 Mojang 名。在
 硅岩线需先合成 TODGA 专用萃取剂；钍瑞铌线需从氟化锂/钠/钾启动干盐净化；特林沉积消耗两根钨杆并回收一份钨粉和碘。TODGA 与载盐各回收 95%，浸出母液净化活化后回收 90%，均需补料。宿主的矿形态直出金属及钍瑞铌化合物直接电解被替换，已有纯金属和成品回炉保留；旧矿处自动化需要改接新链。
 
 `compileBoth` 与两端 `check` 同时运行 `exoticProcessTest`、`exoticOreGateTest`、`exoticMetallurgyTest`，检查工况暂停/恢复、原矿边界和配方物料账。客户端及完整生存节奏仍需实测；本地详细流程见 `docs/exotic-metallurgy.md`。
+
+大型工艺反应器 `ssite:large_process_reactor` 由这三台单方块设备升级，可执行它们的全部配方。结构占地 **3×3**、高 **4 格**，底层为中心外壳和八个 HU 口，上三层各为五格十字。控制器放在第二层前方中央，可用建筑之杖按结构布置其余零件。成型后显示圆拱釜，正面表针随釜内绝对压力转动。
+
+物品与流体从顶部各自进入，同一侧的两层接口分别抽出物品与流体。另一侧直接接 KU 动力源，背面接 EU，底部八个 HU 口从下方接热板。大型釜沿用表中的 EU 和介质消耗，另需 64 HU/t，压力浸出时还需要 16 KU/t 搅拌。接口分布见[大型工艺反应器的结构与模型说明](art/large_process_reactor/README.md)。
 
 ## 天然气田
 
@@ -182,15 +186,18 @@ Forge 发行 jar 是 SRG，开发运行会用 `fg.deobf` 转回 Mojang 名。在
 
 [工业贴图风格参考](art/texture_style_reference/README.md)收录三套草案、UV 重排的具体画法，以及方块面和 OBJ 图集的生成入口。
 
-[大型工艺反应器](art/large_process_reactor/README.md)提供 3×3 占地、4 格高的通用密闭釜 OBJ、图集和离线交互预览，面向压力浸出、熔盐反应与碘化物沉积；目前为美术资产，尚未接入游戏。生成与检查命令见模型说明。
+[大型工艺反应器](art/large_process_reactor/README.md)提供成型釜的 OBJ、图集、离线交互预览和模型生成命令。
 
 ## 扩展点
 
-两端加载器共用 `common/` 里的代码，GT6CE 的类只在编译期使用，不会打进这个 jar。
+两端加载器共用 `common/` 里的代码。附属 jar 只打包本项目的类，GT6CE 由对应平台的宿主模组提供。
 
 - `com.lombinaxmasson.ssite.chemistry.ChemistryRecipes` 是加配方的入口。
-- 新材料用 `AddonMaterialContributor`，新机器用 `AddonMachineContributor`；类要 public、带 public 无参构造，并写进对应加载器的 `META-INF/services`。
+- 新材料经 `SsiteMaterials` 汇总，宿主配方机器、配方表和结构零件经 `SsiteMachines` 的 SPI 汇总。
+- 有独立工艺逻辑的机器在 `SsiteMachines.machineDefinitions()` 汇总 `MachineDefinition`，由 `SsiteBehaviorMachines.create()` 关联工艺回调。SSITE 负责注册、库存、储罐、菜单和客户端渲染，继续使用 GT6CE 的结构、能量与工具接口。
 
 ## 许可
 
 本模组使用 GNU Lesser General Public License 第 3 版或任何更新版本，SPDX 标识为 `LGPL-3.0-or-later`。`LICENSE` 与 `COPYING` 分别是 LGPL-3.0 与 GPL-3.0 原文，也放在 jar 的 `META-INF/licenses/` 下。
+
+SSITE 的自定义机器运行代码改编自同许可的 GregTech 6 Community Edition 与 addon SDK 1.3.0，具体源码版本记录在相应文件的许可标头。

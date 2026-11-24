@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["FCF", " M "],
+  "key": {
+    "F": {"item": "gt6ce:fire_bricks"},
+    "C": {"item": "gt6ce:plate_copper"},
+    "M": {"item": "ssite:large_process_reactor_casing"}
+  },
+  "result": {
+    "item": "ssite:large_process_reactor_hu_in",
+    "count": 1
+  }
+}

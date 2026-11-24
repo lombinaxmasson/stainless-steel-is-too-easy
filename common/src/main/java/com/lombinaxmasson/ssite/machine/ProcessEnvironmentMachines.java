@@ -1,9 +1,7 @@
 package com.lombinaxmasson.ssite.machine;
 
 import com.lombinaxmasson.ssite.SsiteAddon;
-import gregtech.api.addon.machine.AddonMachine;
-import gregtech.api.addon.machine.AddonMachineContributor;
-import gregtech.api.addon.machine.BehaviorMachine;
+import com.lombinaxmasson.ssite.machine.runtime.MachineDefinition;
 import gregtech.api.addon.machine.LayoutPart;
 import gregtech.api.energy.EnergyInput;
 import gregtech.api.energy.EnergyType;
@@ -23,7 +21,7 @@ import java.util.Map;
  * blocks: the casing closes the shell and the mount reduces registered machine vibration. None of
  * these machines is a recipe machine; their display values live in the behaviour cores.</p>
  */
-public final class ProcessEnvironmentMachines implements AddonMachineContributor {
+public final class ProcessEnvironmentMachines {
     public static final String CONTROLLER = "cleanroom_controller";
     public static final String VENT = "cleanroom_filter_vent";
     public static final String THERMOSTAT = "cleanroom_thermostat";
@@ -50,13 +48,7 @@ public final class ProcessEnvironmentMachines implements AddonMachineContributor
         return Map.copyOf(sources);
     }
 
-    @Override
-    public String addonId() {
-        return SsiteAddon.MOD_ID;
-    }
-
-    @Override
-    public List<AddonMachine> addonMachines() {
+    public static List<MachineDefinition> machineDefinitions() {
         return List.of(controller(), vent(), thermostat());
     }
 
@@ -96,8 +88,8 @@ public final class ProcessEnvironmentMachines implements AddonMachineContributor
         return SsiteAddon.MOD_ID + ":" + path;
     }
 
-    private static BehaviorMachine controller() {
-        return BehaviorMachine.builder(MachineCasing.builder(CONTROLLER, "StainlessSteel")
+    private static MachineDefinition controller() {
+        return MachineDefinition.builder(MachineCasing.builder(CONTROLLER, "StainlessSteel")
                         .machineType(CONTROLLER).tier(3).build())
                 // The controller does not gate room service on power; the vent and thermostat do.
                 .energy(EnergyInput.builder(EnergyType.EU, 1).anyPacket().capacity(100_000L).build())
@@ -113,28 +105,28 @@ public final class ProcessEnvironmentMachines implements AddonMachineContributor
                 .build();
     }
 
-    private static BehaviorMachine vent() {
-        return BehaviorMachine.builder(MachineCasing.builder(VENT, "StainlessSteel")
+    private static MachineDefinition vent() {
+        return MachineDefinition.builder(MachineCasing.builder(VENT, "StainlessSteel")
                         .machineType(VENT).tier(2).build())
                 .energy(EnergyInput.builder(EnergyType.EU, (int) CleanroomVentCore.EU_PER_TICK)
                         .anyPacket().capacity(200_000L).build())
                 .gui("ssite:textures/gui/aod_converter.png")
                 .progress(80, 40)
-                .item(44, 26, BehaviorMachine.SlotRole.INPUT)
+                .item(44, 26, MachineDefinition.SlotRole.INPUT)
                 .clientState(CleanroomVentCore.K_STATUS, CleanroomVentCore.K_RUNNING,
                         CleanroomVentCore.K_WEAR, CleanroomVentCore.K_REMAINING)
                 .io(MachineIo.builder().itemInputs(MachineFace.FRONT).build())
                 .build();
     }
 
-    private static BehaviorMachine thermostat() {
-        return BehaviorMachine.builder(MachineCasing.builder(THERMOSTAT, "StainlessSteel")
+    private static MachineDefinition thermostat() {
+        return MachineDefinition.builder(MachineCasing.builder(THERMOSTAT, "StainlessSteel")
                         .machineType(THERMOSTAT).tier(3).build())
                 .energy(EnergyInput.builder(EnergyType.EU, (int) CleanroomThermostatCore.EU_PER_TICK)
                         .anyPacket().capacity(200_000L).build())
                 .gui("ssite:textures/gui/aod_converter.png")
                 .progress(80, 40)
-                .fluid(8000, 152, 8, BehaviorMachine.SlotRole.INPUT)
+                .fluid(8000, 152, 8, MachineDefinition.SlotRole.INPUT)
                 .clientState(CleanroomThermostatCore.K_STATUS,
                         CleanroomThermostatCore.K_RUNNING, CleanroomThermostatCore.K_COOLANT)
                 .io(MachineIo.builder().fluidInputs(MachineFace.FRONT).build())

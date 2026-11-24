@@ -4,7 +4,7 @@ import com.lombinaxmasson.ssite.machine.CleanroomControllerCore;
 import com.lombinaxmasson.ssite.machine.CleanroomThermostatCore;
 import com.lombinaxmasson.ssite.machine.CleanroomVentCore;
 import com.lombinaxmasson.ssite.machine.ProcessEnvironmentMachines;
-import gregtech.content.blockentity.machine.BehaviorMachineBlockEntity;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -25,7 +25,7 @@ public enum ProcessEnvironmentJadeProvider implements IBlockComponentProvider, I
 
     @Override public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
         var entity = accessor.getBlockEntity();
-        if (!(entity instanceof BehaviorMachineBlockEntity machine) || !"ssite".equals(machine.addonId())) return;
+        if (!(entity instanceof MachineBlockEntity machine)) return;
         String type = machine.machineType();
         var state = machine.state();
         CompoundTag data = new CompoundTag();

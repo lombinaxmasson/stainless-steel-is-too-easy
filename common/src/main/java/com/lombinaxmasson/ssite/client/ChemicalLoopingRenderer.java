@@ -5,7 +5,7 @@ import com.lombinaxmasson.ssite.machine.FuelReactorCore;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import gregtech.api.addon.platform.BehaviorMachineClientView;
+import com.lombinaxmasson.ssite.machine.runtime.MachineClientView;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -47,7 +47,7 @@ public final class ChemicalLoopingRenderer implements BlockEntityRenderer<BlockE
 
     @Override public void render(BlockEntity entity, float tick, PoseStack pose, MultiBufferSource buffers,
                                  int light, int overlay) {
-        if (!(entity instanceof BehaviorMachineClientView view) || entity.getLevel() == null) return;
+        if (!(entity instanceof MachineClientView view) || entity.getLevel() == null) return;
         String type = view.machineType();
         boolean fuel = FuelReactorCore.MACHINE_TYPE.equals(type);
         if (!fuel && !AirReactorCore.MACHINE_TYPE.equals(type)) return;

@@ -3,7 +3,8 @@ package com.lombinaxmasson.ssite.machine;
 /** Deterministic chamber conditioning and reservation lifecycle, independent of Minecraft. */
 public final class ExoticProcessEngine {
     public static final int IDLE = 0, WORKING = 1, NO_ENERGY = 2, INPUT = 3, OUTPUT = 4,
-            HEATING = 5, PRESSURE = 6, ARGON = 7, COOLANT = 8, DONE = 9, FROZEN = 10, INVALID = 11;
+            HEATING = 5, PRESSURE = 6, ARGON = 7, COOLANT = 8, DONE = 9, FROZEN = 10, INVALID = 11,
+            NO_HEAT = 12, NO_KU = 13, UNFORMED = 14;
     public static final int AMBIENT_C = 20, ATMOSPHERE_PA = 101_325;
 
     public static final class State {
@@ -33,10 +34,11 @@ public final class ExoticProcessEngine {
             state.done = false;
         }
         ExoticProcessCatalog.Recipe recipe = ExoticProcessCatalog.recipe(state.batch);
-        if (recipe == null || !recipe.machine().equals(machine)) {
+        if (recipe == null || !ExoticProcessCatalog.supports(machine, recipe)) {
             coast(state);
             return INVALID;
         }
+        String process = recipe.machine();
         if (state.done) {
             coast(state);
             if (!access.commit(recipe)) return OUTPUT;
@@ -45,7 +47,7 @@ public final class ExoticProcessEngine {
             state.done = false;
             return DONE;
         }
-        int utility = access.utilityStatus(machine);
+        int utility = access.utilityStatus(process);
         if (utility != IDLE) {
             coast(state);
             return utility;
@@ -54,9 +56,9 @@ public final class ExoticProcessEngine {
             coast(state);
             return NO_ENERGY;
         }
-        access.consumeUtilities(machine);
-        condition(machine, state);
-        int gate = gate(machine, state);
+        access.consumeUtilities(process);
+        condition(process, state);
+        int gate = gate(process, state);
         if (gate != WORKING) return gate;
         if (++state.progress >= recipe.ticks()) state.done = true;
         return WORKING;

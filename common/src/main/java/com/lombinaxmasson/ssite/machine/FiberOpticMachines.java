@@ -2,7 +2,7 @@ package com.lombinaxmasson.ssite.machine;
 
 import gregtech.api.addon.machine.AddonMachine;
 import gregtech.api.addon.machine.AddonMachineContributor;
-import gregtech.api.addon.machine.BehaviorMachine;
+import com.lombinaxmasson.ssite.machine.runtime.MachineDefinition;
 import gregtech.api.addon.recipe.RecipeMachine;
 import gregtech.api.addon.recipe.RecipeTable;
 import gregtech.api.energy.EnergyInput;
@@ -16,9 +16,8 @@ import java.util.List;
  * P-02 fiber drawing machine and read-only status probe.
  *
  * <p>Drawing, coating and spooling are batch rows on one declarative recipe machine. The probe is
- * a behavior machine because it must remember a completion edge and expose a GT signal; the host
- * provides the block, menu and signal-wire source. The probe's small EU inlet is the minimum legal
- * behavior declaration; it does not gate the read-only snapshot.</p>
+ * a custom machine because it must remember a completion edge and expose a GT signal. Its small
+ * EU inlet fulfills the energy declaration without gating the read-only snapshot.</p>
  */
 public final class FiberOpticMachines implements AddonMachineContributor {
     public static final String MAP = "ssite.recipe.fiber_drawing";
@@ -37,17 +36,20 @@ public final class FiberOpticMachines implements AddonMachineContributor {
                                 .machineType(MACHINE_TYPE).tier(2).build())
                         .energy(EnergyInput.builder(EnergyType.EU, 128).build())
                         .recipeMap(MAP)
-                        .build(),
-                BehaviorMachine.builder(MachineCasing.builder(PROBE_TYPE, "StainlessSteel")
-                                .machineType(PROBE_TYPE).tier(2).build())
-                        .energy(EnergyInput.builder(EnergyType.EU, 1).build())
-                        .gui("ssite:textures/gui/aod_converter.png")
-                        .progress(80, 40)
-                        .signalOutput(true)
-                        .clientState(FiberProbeCore.K_STATE, FiberProbeCore.K_SIGNAL,
-                                FiberProbeCore.K_PROGRESS, FiberProbeCore.K_MAX,
-                                FiberProbeCore.K_PULSE, FiberProbeCore.K_TARGET)
                         .build());
+    }
+
+    static MachineDefinition probe() {
+        return MachineDefinition.builder(MachineCasing.builder(PROBE_TYPE, "StainlessSteel")
+                        .machineType(PROBE_TYPE).tier(2).build())
+                .energy(EnergyInput.builder(EnergyType.EU, 1).build())
+                .gui("ssite:textures/gui/aod_converter.png")
+                .progress(80, 40)
+                .signalOutput(true)
+                .clientState(FiberProbeCore.K_STATE, FiberProbeCore.K_SIGNAL,
+                        FiberProbeCore.K_PROGRESS, FiberProbeCore.K_MAX,
+                        FiberProbeCore.K_PULSE, FiberProbeCore.K_TARGET)
+                .build();
     }
 
     public static RecipeTable recipeTable() {

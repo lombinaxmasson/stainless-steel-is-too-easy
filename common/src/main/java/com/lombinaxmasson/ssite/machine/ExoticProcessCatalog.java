@@ -7,6 +7,7 @@ public final class ExoticProcessCatalog {
     public static final String DIGESTER = "pressure_digester";
     public static final String SALT = "molten_salt_reactor";
     public static final String DEPOSITION = "iodide_deposition_furnace";
+    public static final String LARGE_REACTOR = "large_process_reactor";
     public static final List<String> MACHINES = List.of(DIGESTER, SALT, DEPOSITION);
 
     public record Solid(String prefix, String material, int count) {
@@ -63,6 +64,9 @@ public final class ExoticProcessCatalog {
                     List.of(new Fluid("GenGas_Iodine", 1000)), 600, 512));
 
     public static String map(String machine) { return "ssite.recipe." + machine; }
+    public static boolean supports(String machine, Recipe recipe) {
+        return LARGE_REACTOR.equals(machine) || recipe.machine().equals(machine);
+    }
     public static Recipe recipe(int batch) {
         return batch > 0 && batch <= RECIPES.size() ? RECIPES.get(batch - 1) : null;
     }

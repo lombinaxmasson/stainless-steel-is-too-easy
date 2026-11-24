@@ -125,10 +125,9 @@ public final class MoltenPoolTests {
             check(SsiteLidPart.LidBehavior.redstoneOpen(1, signal, manual) == signal, "high signal opens");
             check(SsiteLidPart.LidBehavior.redstoneOpen(2, signal, manual) != signal, "low signal opens");
         }
-        for (var machine : new SsiteMachines().addonMachines())
-            if (machine instanceof gregtech.api.addon.machine.BehaviorMachine behavior
-                    && !behavior.casing().machineType().equals(FluidizedBedCore.MACHINE_TYPE))
-                check(behavior.toggles().isEmpty(), "furnaces have no processing enable switch");
+        for (var machine : SsiteMachines.machineDefinitions())
+            if (!machine.casing().machineType().equals(FluidizedBedCore.MACHINE_TYPE))
+                check(machine.toggles().isEmpty(), "furnaces have no processing enable switch");
     }
 
     private static void largeGasNeedsOxygen() {

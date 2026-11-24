@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "ssite:block/machine/parts/large_process_reactor_item_out"
+    }
+  }
+}

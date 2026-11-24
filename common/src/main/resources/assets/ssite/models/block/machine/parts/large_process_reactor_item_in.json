@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "ssite:block/machine/large_process_reactor/item_in"
+  }
+}

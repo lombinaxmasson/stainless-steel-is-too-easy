@@ -1,7 +1,7 @@
 package com.lombinaxmasson.ssite.jade;
 
 import com.lombinaxmasson.ssite.machine.PowderBedCore;
-import gregtech.content.blockentity.machine.BehaviorMachineBlockEntity;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -22,8 +22,7 @@ public enum PowderBedJadeProvider implements IBlockComponentProvider, IServerDat
 
     @Override public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
         var entity = accessor.getBlockEntity();
-        if (!(entity instanceof BehaviorMachineBlockEntity machine) || !"ssite".equals(machine.addonId()))
-            return;
+        if (!(entity instanceof MachineBlockEntity machine)) return;
         if (!PowderBedCore.MACHINE_TYPE.equals(machine.machineType())) return;
         var state = machine.state();
         CompoundTag data = new CompoundTag();

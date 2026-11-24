@@ -3,7 +3,7 @@ package com.lombinaxmasson.ssite.client;
 import com.lombinaxmasson.ssite.machine.HeatTransportConnections;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import gregtech.api.addon.platform.BehaviorMachineClientView;
+import com.lombinaxmasson.ssite.machine.runtime.MachineClientView;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -23,7 +23,7 @@ public final class HeatTransportRenderer implements BlockEntityRenderer<BlockEnt
 
     @Override public void render(BlockEntity entity, float tick, PoseStack pose, MultiBufferSource buffers,
                                  int light, int overlay) {
-        if (!(entity instanceof BehaviorMachineClientView view) || !"ssite".equals(view.addonId())
+        if (!(entity instanceof MachineClientView view)
                 || !HeatTransportConnections.isMachine(view.machineType()) || entity.getLevel() == null) return;
         boolean duct = "heat_duct".equals(view.machineType());
         int mask = duct ? HeatTransportConnections.mask(entity.getLevel(), entity.getBlockPos()) : 0;

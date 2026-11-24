@@ -14,7 +14,7 @@
     4,
     3
   ],
-  "integrated_in_game": false,
+  "integrated_in_game": true,
   "source_generator": "scripts/models/build_process_reactor.py",
   "material_generator": "scripts/models/process_reactor_materials.py",
   "groups": [
@@ -50,9 +50,9 @@
     "nameplate": "设备铭牌",
     "item_in": "顶部物品入口",
     "fluid_in": "顶部流体入口",
-    "ku_input": "左侧 KU 机械输入",
-    "item_out": "右侧物品出口",
-    "fluid_out": "右侧流体出口",
+    "ku_input": "KU 机械输入",
+    "item_out": "侧面物品出口",
+    "fluid_out": "侧面流体出口",
     "energy_in": "背面 EU 接线端子"
   },
   "ports": [
@@ -458,8 +458,8 @@
   "sealed": true,
   "opening_animation": false,
   "notes": [
-    "美术模型；接口为预留设计，尚未接入 Java 结构、碰撞或工艺逻辑。",
+    "本包为裸釜预览。游戏资产另含流体入口短接，控制器在成型后绘制釜体和压力表针。",
     "固定密闭釜体，无开盖、检修门、内构、剖视、爬梯、基座或检修平台。",
-    "顶部输入物品和流体；右侧输出物品和流体；左侧 KU；背面 EU；釜底外圈 HU。"
+    "顶部输入物品和流体，两侧分别布置输出口和 KU，背面 EU，釜底外圈 HU。"
   ]
 }

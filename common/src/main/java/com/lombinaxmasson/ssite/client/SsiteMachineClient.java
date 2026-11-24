@@ -1,6 +1,5 @@
 package com.lombinaxmasson.ssite.client;
 
-import com.lombinaxmasson.ssite.SsiteAddon;
 import com.lombinaxmasson.ssite.machine.AodTier;
 import com.lombinaxmasson.ssite.machine.VarFurnaceCore;
 import com.lombinaxmasson.ssite.machine.FluidizedBedCore;
@@ -8,75 +7,74 @@ import com.lombinaxmasson.ssite.machine.FuelReactorCore;
 import com.lombinaxmasson.ssite.machine.AirReactorCore;
 import com.lombinaxmasson.ssite.machine.HeatTransportMachines;
 import com.lombinaxmasson.ssite.machine.IrradiationReactorCore;
+import com.lombinaxmasson.ssite.machine.LargeProcessReactorStructure;
 import com.lombinaxmasson.ssite.machine.WindTurbineCore;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBlockEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import gregtech.api.addon.platform.BehaviorMachineClient;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
-import java.util.LinkedHashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.ServiceLoader;
-import java.util.Set;
 
-/** Client entry point: GregTech loads this from META-INF/services on the client only. */
-public final class SsiteMachineClient implements BehaviorMachineClient {
-    private static final Set<String> TYPES;
+/** Dispatches OBJ renderers for the addon's machine block entities. */
+public final class SsiteMachineClient implements BlockEntityRenderer<MachineBlockEntity> {
+    private static final Map<String, BlockEntityRenderer<BlockEntity>> RENDERERS = renderers();
 
-    static {
-        Set<String> types = new LinkedHashSet<>();
-        for (AodTier tier : AodTier.values()) { types.add(tier.machineType()); types.add(tier.largeMachineType()); }
-        types.add(VarFurnaceCore.MACHINE_TYPE);
-        types.add(FluidizedBedCore.MACHINE_TYPE);
-        types.add(HeatTransportMachines.DUCT);
-        types.add(HeatTransportMachines.PLATE);
-        types.add(IrradiationReactorCore.MACHINE_TYPE);
-        types.add(FuelReactorCore.MACHINE_TYPE);
-        types.add(AirReactorCore.MACHINE_TYPE);
-        types.add(WindTurbineCore.MACHINE_TYPE);
-        TYPES = Set.copyOf(types);
+    public SsiteMachineClient(BlockEntityRendererProvider.Context context) {}
+
+    @Override
+    public void render(MachineBlockEntity entity, float partialTick, PoseStack pose, MultiBufferSource buffer,
+                       int light, int overlay) {
+        BlockEntityRenderer<BlockEntity> delegate = RENDERERS.get(entity.machineType());
+        if (delegate != null) delegate.render(entity, partialTick, pose, buffer, light, overlay);
     }
 
-    private final SmallFurnaceRenderer renderer;
-    private final FluidizedBedRenderer fluidizedBedRenderer;
-    private final HeatTransportRenderer heatTransportRenderer;
-    private final IrradiationReactorRenderer irradiationReactorRenderer;
-    private final ChemicalLoopingRenderer chemicalLoopingRenderer;
-    private final WindTurbineRenderer windTurbineRenderer;
+    @Override
+    public boolean shouldRender(MachineBlockEntity entity, Vec3 camera) {
+        BlockEntityRenderer<BlockEntity> delegate = RENDERERS.get(entity.machineType());
+        return delegate != null && (!WindTurbineCore.MACHINE_TYPE.equals(entity.machineType())
+                || delegate.shouldRender(entity, camera));
+    }
 
-    public SsiteMachineClient() {
-        MeshSink sink = null;
-        for (MeshSink found : ServiceLoader.load(MeshSink.class)) {
-            sink = found;
-            break;
-        }
-        if (sink == null) throw new IllegalStateException("ssite: no MeshSink service for this loader");
+    @Override
+    public boolean shouldRenderOffScreen(MachineBlockEntity entity) {
+        BlockEntityRenderer<BlockEntity> delegate = RENDERERS.get(entity.machineType());
+        return delegate != null && delegate.shouldRenderOffScreen(entity);
+    }
+
+    public AABB getRenderBoundingBox(MachineBlockEntity entity) {
+        AABB bounds = MachineRenderBounds.of(entity, null);
+        return bounds == null ? new AABB(entity.getBlockPos()) : bounds;
+    }
+
+    private static Map<String, BlockEntityRenderer<BlockEntity>> renderers() {
+        MeshSink sink = ServiceLoader.load(MeshSink.class).findFirst()
+                .orElseThrow(() -> new IllegalStateException("ssite: no MeshSink service for this loader"));
         LogUtils.getLogger().info("[ssite] OBJ machine renderer using {}", sink.getClass().getName());
-        renderer = new SmallFurnaceRenderer(sink);
-        fluidizedBedRenderer = new FluidizedBedRenderer(sink);
-        heatTransportRenderer = new HeatTransportRenderer(sink);
-        irradiationReactorRenderer = new IrradiationReactorRenderer(sink);
-        chemicalLoopingRenderer = new ChemicalLoopingRenderer(sink);
-        windTurbineRenderer = new WindTurbineRenderer(sink);
-    }
-
-    @Override
-    public String addonId() {
-        return SsiteAddon.MOD_ID;
-    }
-
-    @Override
-    public Set<String> machineTypes() {
-        return TYPES;
-    }
-
-    @Override
-    public BlockEntityRenderer<BlockEntity> renderer(String machineType) {
-        if (WindTurbineCore.MACHINE_TYPE.equals(machineType)) return windTurbineRenderer;
-        if (FluidizedBedCore.MACHINE_TYPE.equals(machineType)) return fluidizedBedRenderer;
-        if (HeatTransportMachines.isMachine(machineType)) return heatTransportRenderer;
-        if (IrradiationReactorCore.MACHINE_TYPE.equals(machineType)) return irradiationReactorRenderer;
-        if (FuelReactorCore.MACHINE_TYPE.equals(machineType) || AirReactorCore.MACHINE_TYPE.equals(machineType))
-            return chemicalLoopingRenderer;
-        return TYPES.contains(machineType) ? renderer : null;
+        Map<String, BlockEntityRenderer<BlockEntity>> renderers = new HashMap<>();
+        var furnace = new SmallFurnaceRenderer(sink);
+        for (AodTier tier : AodTier.values()) {
+            renderers.put(tier.machineType(), furnace);
+            renderers.put(tier.largeMachineType(), furnace);
+        }
+        renderers.put(VarFurnaceCore.MACHINE_TYPE, furnace);
+        renderers.put(FluidizedBedCore.MACHINE_TYPE, new FluidizedBedRenderer(sink));
+        var heatTransport = new HeatTransportRenderer(sink);
+        renderers.put(HeatTransportMachines.DUCT, heatTransport);
+        renderers.put(HeatTransportMachines.PLATE, heatTransport);
+        renderers.put(IrradiationReactorCore.MACHINE_TYPE, new IrradiationReactorRenderer(sink));
+        renderers.put(LargeProcessReactorStructure.MACHINE_TYPE, new LargeProcessReactorRenderer(sink));
+        var chemicalLooping = new ChemicalLoopingRenderer(sink);
+        renderers.put(FuelReactorCore.MACHINE_TYPE, chemicalLooping);
+        renderers.put(AirReactorCore.MACHINE_TYPE, chemicalLooping);
+        renderers.put(WindTurbineCore.MACHINE_TYPE, new WindTurbineRenderer(sink));
+        return Map.copyOf(renderers);
     }
 }

@@ -3,7 +3,7 @@ package com.lombinaxmasson.ssite.compat;
 import com.lombinaxmasson.ssite.machine.AodTier;
 import com.lombinaxmasson.ssite.machine.LargeAodStructure;
 import com.lombinaxmasson.ssite.machine.VarFurnaceCore;
-import gregtech.api.addon.platform.BehaviorMachineClientView;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -29,8 +29,8 @@ public abstract class CrucibleFaucetSignalMixin extends BlockEntity {
     private void ssite$incomingPower(CallbackInfoReturnable<Boolean> result) {
         if (level == null || !getBlockState().hasProperty(HorizontalDirectionalBlock.FACING)) return;
         BlockPos input = worldPosition.relative(getBlockState().getValue(HorizontalDirectionalBlock.FACING));
-        if (!(level.getBlockEntity(input) instanceof BehaviorMachineClientView view) || !view.addonId().equals("ssite")) return;
-        String type = view.machineType();
+        if (!(level.getBlockEntity(input) instanceof MachineBlockEntity machine)) return;
+        String type = machine.machineType();
         if (LargeAodStructure.tier(type) != null || AodTier.byMachineType(type) != null || VarFurnaceCore.MACHINE_TYPE.equals(type))
             result.setReturnValue(level.hasNeighborSignal(worldPosition));
     }

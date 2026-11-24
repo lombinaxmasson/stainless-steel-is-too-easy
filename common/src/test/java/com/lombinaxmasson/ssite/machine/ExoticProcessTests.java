@@ -1,7 +1,5 @@
 package com.lombinaxmasson.ssite.machine;
 
-import gregtech.api.addon.machine.BehaviorMachine;
-
 import java.util.HashSet;
 
 /** Exercises the production chamber engine with deterministic resource and storage boundaries. */
@@ -10,7 +8,10 @@ public final class ExoticProcessTests {
 
     public static void main(String[] args) {
         machineDeclarations();
-        for (int recipe = 1; recipe <= ExoticProcessCatalog.RECIPES.size(); recipe++) completeRecipe(recipe);
+        for (int batch = 1; batch <= ExoticProcessCatalog.RECIPES.size(); batch++) {
+            completeRecipe(new Rig(batch));
+            completeRecipe(new Rig(batch, ExoticProcessCatalog.LARGE_REACTOR));
+        }
         pressureWindow();
         saltFreezeAndResume();
         depositionUtilitiesAndVacuum();
@@ -22,23 +23,30 @@ public final class ExoticProcessTests {
     }
 
     private static void machineDeclarations() {
-        var machines = new ExoticProcessMachines().addonMachines();
-        check(machines.size() == 3, "all controlled chambers can be constructed by the host API");
-        for (var declaration : machines) {
-            BehaviorMachine machine = (BehaviorMachine) declaration;
+        var machines = ExoticProcessMachines.machineDefinitions();
+        check(machines.size() == 4, "the three chambers and the large reactor have machine definitions");
+        for (var machine : machines) {
             check(machine.items().size() == 4 && machine.fluids().size() == 6,
                     "the declared storage matches the batch adapter's slot indices");
-            check(machine.guiWidth() == 176 && machine.guiHeight() == 166,
-                    "the chamber uses the standard background and player inventory geometry");
-            check(ExoticProcessMachines.table(machine.casing().machineType()) != null,
-                    "each process browser table passes declaration validation");
+            if (ExoticProcessCatalog.LARGE_REACTOR.equals(machine.casing().machineType())) {
+                check(machine.guiWidth() == LargeProcessReactorPanel.WIDTH
+                                && machine.guiHeight() == LargeProcessReactorPanel.HEIGHT,
+                        "the large reactor reserves its panel and inventory space");
+                check(machine.recipeMaps().equals(ExoticProcessCatalog.MACHINES.stream()
+                                .map(ExoticProcessCatalog::map).toList()),
+                        "the large reactor exposes all three recipe tables");
+            } else {
+                check(machine.guiWidth() == 176 && machine.guiHeight() == 166,
+                        "the single chamber uses the standard inventory geometry");
+                check(ExoticProcessMachines.table(machine.casing().machineType()) != null,
+                        "each process browser table passes declaration validation");
+            }
         }
     }
 
-    private static void completeRecipe(int batch) {
-        Rig rig = new Rig(batch);
+    private static void completeRecipe(Rig rig) {
         rig.step();
-        check(rig.starts == 1 && rig.state.batch == batch, "one charge is reserved before conditioning");
+        check(rig.starts == 1 && rig.state.batch == rig.batch, "one charge is reserved before conditioning");
         check(rig.state.progress == 0 && rig.commits == 0, "cold chambers cannot produce output");
         rig.untilDone();
         check(rig.commits == 1 && rig.starts == 1, "the reserved recipe commits exactly once");
@@ -200,12 +208,18 @@ public final class ExoticProcessTests {
     private static final class Rig implements ExoticProcessEngine.Access {
         final int batch;
         final ExoticProcessCatalog.Recipe recipe;
+        final String machine;
         ExoticProcessEngine.State state = new ExoticProcessEngine.State();
         boolean input = true, output = true, energy = true, argon = true, coolant = true;
         int starts, commits, paidTicks, utilityTicks, workTicks, status;
-        Rig(int batch) { this.batch = batch; recipe = ExoticProcessCatalog.recipe(batch); }
+        Rig(int batch) { this(batch, ExoticProcessCatalog.recipe(batch).machine()); }
+        Rig(int batch, String machine) {
+            this.batch = batch;
+            this.machine = machine;
+            recipe = ExoticProcessCatalog.recipe(batch);
+        }
         void step() {
-            status = ExoticProcessEngine.tick(recipe.machine(), state, this);
+            status = ExoticProcessEngine.tick(machine, state, this);
             if (status == ExoticProcessEngine.WORKING) workTicks++;
         }
         void run(int ticks) { for (int i = 0; i < ticks; i++) step(); }

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" N ", "PMP"],
+  "key": {
+    "N": {"item": "gt6ce:plate_nickel"},
+    "P": {"item": "ssite:pipe_small_stainless_steel_316l"},
+    "M": {"item": "ssite:large_process_reactor_casing"}
+  },
+  "result": {
+    "item": "ssite:large_process_reactor_fluid_out",
+    "count": 1
+  }
+}

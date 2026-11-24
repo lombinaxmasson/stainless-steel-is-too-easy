@@ -2,7 +2,7 @@ package com.lombinaxmasson.ssite.jade;
 
 import com.lombinaxmasson.ssite.machine.AirReactorCore;
 import com.lombinaxmasson.ssite.machine.FuelReactorCore;
-import gregtech.content.blockentity.machine.BehaviorMachineBlockEntity;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -23,7 +23,7 @@ public enum ChemicalLoopingJadeProvider implements IBlockComponentProvider, ISer
 
     @Override public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
         var entity = accessor.getBlockEntity();
-        if (!(entity instanceof BehaviorMachineBlockEntity machine) || !"ssite".equals(machine.addonId())) return;
+        if (!(entity instanceof MachineBlockEntity machine)) return;
         String type = machine.machineType();
         CompoundTag data = new CompoundTag();
         data.putString("type", type);

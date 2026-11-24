@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["CIC", " M "],
+  "key": {
+    "C": {"item": "gt6ce:cable_01_copper"},
+    "I": {"item": "ssite:ceramic_clamp_engineeringceramic"},
+    "M": {"item": "ssite:large_process_reactor_casing"}
+  },
+  "result": {
+    "item": "ssite:large_process_reactor_eu_in",
+    "count": 1
+  }
+}

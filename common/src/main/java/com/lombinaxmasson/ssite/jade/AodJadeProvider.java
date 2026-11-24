@@ -5,11 +5,11 @@ import com.lombinaxmasson.ssite.machine.AodTier;
 import com.lombinaxmasson.ssite.machine.LargeAodStructure;
 import com.lombinaxmasson.ssite.machine.MoltenPool;
 import com.lombinaxmasson.ssite.machine.VarFurnaceCore;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBlockEntity;
 import gregtech.api.addon.material.GregTechMaterials;
 import gregtech.api.addon.platform.BehaviorState;
 import gregtech.api.addon.platform.PartClientView;
 import gregtech.api.material.GTValues;
-import gregtech.content.blockentity.machine.BehaviorMachineBlockEntity;
 import gregtech.content.blockentity.machine.MultiblockPortBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -55,7 +55,7 @@ public enum AodJadeProvider implements IBlockComponentProvider, IServerDataProvi
     }
 
     @Override public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
-        BehaviorMachineBlockEntity machine = machine(accessor.getBlockEntity());
+        MachineBlockEntity machine = machine(accessor.getBlockEntity());
         if (machine == null) return;
         MoltenPool pool = machine.behavior() instanceof MoltenPool.Holder holder ? holder.pool() : null;
         if (pool == null) return;
@@ -117,16 +117,15 @@ public enum AodJadeProvider implements IBlockComponentProvider, IServerDataProvi
     }
 
     /** The controller behind a clicked part, when that controller is one of the addon's furnaces. */
-    private static BehaviorMachineBlockEntity machine(BlockEntity entity) {
+    private static MachineBlockEntity machine(BlockEntity entity) {
         if (entity instanceof MultiblockPortBlockEntity port) entity = port.sensorTarget();
-        if (!(entity instanceof BehaviorMachineBlockEntity machine)) return null;
-        if (!SsiteAddon.MOD_ID.equals(machine.addonId())) return null;
+        if (!(entity instanceof MachineBlockEntity machine)) return null;
         String type = machine.machineType();
         return LargeAodStructure.tier(type) != null || AodTier.byMachineType(type) != null
                 || VarFurnaceCore.MACHINE_TYPE.equals(type) ? machine : null;
     }
 
-    private static boolean lidOpen(BehaviorMachineBlockEntity machine) {
+    private static boolean lidOpen(MachineBlockEntity machine) {
         var level = machine.getLevel();
         if (level == null) return false;
         BlockPos pos = machine.getBlockPos();

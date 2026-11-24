@@ -1,7 +1,7 @@
 package com.lombinaxmasson.ssite.jade;
 
 import com.lombinaxmasson.ssite.machine.FluidizedBedCore;
-import gregtech.content.blockentity.machine.BehaviorMachineBlockEntity;
+import com.lombinaxmasson.ssite.machine.runtime.MachineBlockEntity;
 import gregtech.content.blockentity.machine.MultiblockPortBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -24,7 +24,7 @@ public enum FluidizedBedJadeProvider implements IBlockComponentProvider, IServer
     @Override public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
         var entity = accessor.getBlockEntity();
         if (entity instanceof MultiblockPortBlockEntity part) entity = part.sensorTarget();
-        if (!(entity instanceof BehaviorMachineBlockEntity machine) || !"ssite".equals(machine.addonId())
+        if (!(entity instanceof MachineBlockEntity machine)
                 || !FluidizedBedCore.MACHINE_TYPE.equals(machine.machineType())) return;
         var state = machine.state();
         CompoundTag data = new CompoundTag();
