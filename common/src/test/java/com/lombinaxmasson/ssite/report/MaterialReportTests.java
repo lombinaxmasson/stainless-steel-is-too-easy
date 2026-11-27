@@ -1,6 +1,10 @@
 package com.lombinaxmasson.ssite.report;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
 import com.lombinaxmasson.ssite.chemistry.ChemistryRecipes;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.DistinctFluids;
@@ -14,6 +18,7 @@ import gregtech.api.addon.recipe.RecipeMachine;
 import gregtech.api.energy.EnergyType;
 
 import java.io.IOException;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,7 +36,8 @@ public final class MaterialReportTests {
     private MaterialReportTests() {}
 
     public static void main(String[] args) throws Exception {
-        Path repo = (args.length == 0 ? Path.of("") : Path.of(args[0])).toAbsolutePath().normalize();
+        check(args.length == 2, "expected repository path and loader name");
+        Path repo = Path.of(args[0]).toAbsolutePath().normalize();
         List<RecipeDeclaration> rows = ChemistryRecipes.declarations();
         moduleOrderAndSourceLocations(repo, rows);
         reductionFurnaceBoundary(rows);
@@ -56,13 +62,14 @@ public final class MaterialReportTests {
         advancedSemiconductorChain(rows);
         craftingInputsAndRemovalRules();
         shapelessAlternativesAndUnsupportedTypes();
+        processedRecipesMatchSources(repo, args[1]);
         optionalNotesAndUnknownTargets();
         malformedNotesFail();
         contributorCoverage(repo);
         recipeAuditRules();
         recipeAuditCatalog(repo);
         renderingAndDeterministicOutput(repo);
-        System.out.println("MaterialReportTests: all 28 checks passed.");
+        System.out.println("MaterialReportTests: all checks passed.");
     }
 
     private static void reductionFurnaceBoundary(List<RecipeDeclaration> rows) {
@@ -717,6 +724,68 @@ public final class MaterialReportTests {
                     "alternative ingredients remain one choice rather than two mandatory inputs");
             check(diagnostics.stream().anyMatch(d -> d.contains("example:future_processing")), "unknown recipe type has an explicit coverage diagnostic");
         });
+    }
+
+    private static void processedRecipesMatchSources(Path repo, String loader) throws IOException {
+        check(loader.equals("forge") || loader.equals("neoforge"), "unknown recipe loader: " + loader);
+        boolean modern = loader.equals("neoforge");
+        String resourceRoot = "/data/ssite/";
+        String expectedDirectory = modern ? "recipe/" : "recipes/";
+        String otherDirectory = modern ? "recipes/" : "recipe/";
+        Path sources = repo.resolve("common/src/main/resources/data/ssite/recipes");
+        try (var files = Files.walk(sources)) {
+            for (Path file : files.filter(path -> path.toString().endsWith(".json")).sorted().toList()) {
+                String relative = sources.relativize(file).toString().replace('\\', '/');
+                String resource = resourceRoot + expectedDirectory + relative;
+                String otherResource = resourceRoot + otherDirectory + relative;
+                check(MaterialReportTests.class.getResource(otherResource) == null,
+                        "recipe copied to the wrong directory on " + loader + ": " + otherResource);
+
+                JsonObject expected = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                String type = expected.get("type").getAsString();
+                if (modern && (type.equals("minecraft:crafting_shaped") || type.equals("minecraft:crafting_shapeless"))) {
+                    JsonObject result = expected.getAsJsonObject("result");
+                    if (result.has("item")) result.add("id", result.remove("item"));
+                    if (!result.has("count")) result.addProperty("count", 1);
+                }
+
+                try (var input = MaterialReportTests.class.getResourceAsStream(resource)) {
+                    check(input != null, "missing processed recipe on " + loader + ": " + resource);
+                    String json = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+                    checkUniqueRecipeResultKeys(json, resource);
+                    check(expected.equals(JsonParser.parseString(json)),
+                            "processed recipe differs from expected JSON on " + loader + ": " + resource);
+                }
+            }
+        }
+    }
+
+    private static void checkUniqueRecipeResultKeys(String json, String resource) throws IOException {
+        try (var reader = new JsonReader(new StringReader(json))) {
+            boolean seenResult = false;
+            reader.beginObject();
+            while (reader.hasNext()) {
+                if (!reader.nextName().equals("result")) {
+                    reader.skipValue();
+                    continue;
+                }
+                check(!seenResult, "duplicate result in " + resource);
+                seenResult = true;
+                if (reader.peek() != JsonToken.BEGIN_OBJECT) {
+                    reader.skipValue();
+                    continue;
+                }
+                Set<String> keys = new LinkedHashSet<>();
+                reader.beginObject();
+                while (reader.hasNext()) {
+                    String key = reader.nextName();
+                    check(keys.add(key), "duplicate result key '" + key + "' in " + resource);
+                    reader.skipValue();
+                }
+                reader.endObject();
+            }
+            reader.endObject();
+        }
     }
 
     private static void optionalNotesAndUnknownTargets() throws Exception {

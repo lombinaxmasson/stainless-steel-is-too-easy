@@ -46,13 +46,13 @@ def recipeAudit = tasks.register('recipeAudit', JavaExec) {
 }
 
 def materialReportTest = tasks.register('materialReportTest', JavaExec) {
-    description = 'Checks declaration capture and material-use report coverage and classification.'
+    description = 'Checks declaration capture, material-use reporting and processed recipe resources.'
     group = 'verification'
     dependsOn 'testClasses', 'materialReportClasses'
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
     classpath = files(sourceSets.test.output, sourceSets.materialReport.runtimeClasspath)
     mainClass = 'com.lombinaxmasson.ssite.report.MaterialReportTests'
-    args rootProject.projectDir.absolutePath
+    args rootProject.projectDir.absolutePath, project.name
     jvmArgs '-ea'
 }
 

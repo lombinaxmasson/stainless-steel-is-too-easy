@@ -1,3 +1,6 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
 plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.142'
@@ -143,6 +146,8 @@ tasks.configureEach {
 
 tasks.named('processResources', ProcessResources).configure {
     filteringCharset = 'UTF-8'
+    // Copy filters declared here must invalidate the previous resource output when edited.
+    inputs.file(project.buildFile).withPathSensitivity(PathSensitivity.RELATIVE)
     def replaceProperties = [
             mod_id             : mod_id,
             mod_name           : mod_name,
@@ -156,13 +161,9 @@ tasks.named('processResources', ProcessResources).configure {
         expand replaceProperties
     }
     // 1.21 moved data/<ns>/recipes/ to data/<ns>/recipe/ and crafting result.item to result.id.
-    filesMatching(['data/ssite/recipes/*.json']) {
-        path = path.replace('data/ssite/recipes/', 'data/ssite/recipe/')
-        filter { String line ->
-            // Only the four-space result line becomes "id"; ingredient entries stay "item".
-            line.replace('"result": {', '"result": { "count": 1,')
-                .replaceAll('^    "item": "(ssite|gt6ce):', '    "id": "$1:')
-        }
+    filesMatching('data/ssite/recipes/**/*.json') {
+        path = path.replaceFirst('^data/ssite/recipes/', 'data/ssite/recipe/')
+        filter(CraftingRecipeReader)
     }
     // 1.21 moved data/<ns>/tags/items/ to data/<ns>/tags/item/.
     filesMatching(['data/*/tags/items/**']) {
@@ -172,4 +173,20 @@ tasks.named('processResources', ProcessResources).configure {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+class CraftingRecipeReader extends FilterReader {
+    CraftingRecipeReader(Reader source) {
+        super(new StringReader(CraftingRecipeReader.convert(source.text)))
+    }
+
+    private static String convert(String source) {
+        def recipe = new JsonSlurper().parseText(source)
+        if (!(recipe.type in ['minecraft:crafting_shaped', 'minecraft:crafting_shapeless'])) return source
+
+        def result = recipe.result
+        if (result.containsKey('item')) result.id = result.remove('item')
+        if (!result.containsKey('count')) result.count = 1
+        return JsonOutput.prettyPrint(JsonOutput.toJson(recipe)) + '\n'
+    }
 }

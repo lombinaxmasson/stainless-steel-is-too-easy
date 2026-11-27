@@ -59,17 +59,17 @@ IDE 里可以把 `core/src/api/java` 和 `multiversion/src/api/java` 挂到 SDK 
 .\scripts\build.ps1 :neoforge:build
 ```
 
-`compileBoth` 会编译两端并运行共用的 JVM 检查，覆盖熔池反应、流化床、HU 运输、批次照射、光纤探头、高级晶圆工艺、粉末床、超净间、工程材料、天然气、气田、煤气化与化学链双床，以及不启动图形窗口的 OBJ 渲染顶点检查。
+`compileBoth` 会编译两端并运行 `:forge:check` 与 `:neoforge:check`。共用的 JVM 检查覆盖熔池反应、流化床、HU 运输、批次照射、光纤探头、高级晶圆工艺、粉末床、超净间、工程材料、天然气、气田、煤气化与化学链双床，以及不启动图形窗口的 OBJ 渲染顶点检查。
 
 `gasTurbineRenderTest` 检查大型燃气涡轮的六向定位、包围盒、顶点流、转动分组、机壳材质和启停插值，也检查燃气涡轮与照射反应堆的 VBO 合批，已接入两端 `check` 与 `compileBoth`。
 
-流化床燃烧室、大型 AOD、燃料床和再生床也使用 VBO。对应的 `fluidizedBedRenderTest`、`furnaceRenderTest` 和 `chemicalLoopingRenderTest` 覆盖合批，并接入两端 `check`。
+流化床燃烧室、大型 AOD、燃料床和再生床也使用 VBO。对应的 `fluidizedBedRenderTest`、`furnaceRenderTest` 和 `chemicalLoopingRenderTest` 覆盖合批，并通过两端 `check` 接入 `compileBoth`。
 
 两端的 `windTurbineTest` 检查出力曲线、风暴刹车、风场连续性、风轮重叠和四个朝向的渲染，已接入 `check` 与 `compileBoth`。
 
 唱片的 `recordIndustryTest`、`recordDynamicRecipeTest`、`recordMediaTest`、`recordPlaybackTest` 也接入两端 `check` 与 `compileBoth`，分别检查制造链、曲目选择、音频协议/持久化和 PCM 播放游标。它们不替代真实音频与双客户端联机验收。
 
-`compileBoth` 和两端的 `build` 还会生成材料用途报告和配方覆盖审计，并运行 `materialReportTest`。只更新材料报告可以执行：
+`compileBoth` 和两端的 `build` 还会生成材料用途报告和配方覆盖审计，并运行 `materialReportTest`。该测试也核对两端打包前的配方资源，包括 NeoForge 转换后的结果 ID、数量与重复键。只更新材料报告可以执行以下命令。
 
 ```powershell
 .\scripts\build.ps1 materialReport
