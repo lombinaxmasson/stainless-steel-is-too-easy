@@ -24,6 +24,15 @@ public final class RecordAudio {
         }
     }
 
+    static void verify(RecordTrack track, byte[] bytes) throws IOException {
+        if (bytes.length != track.bytes() || !id(bytes).equals(track.id())) {
+            throw new IOException("Music content hash mismatch: " + track.id());
+        }
+        if (inspect(bytes).durationTicks() != track.durationTicks()) {
+            throw new IOException("Music duration mismatch: " + track.id());
+        }
+    }
+
     public static Info inspect(byte[] bytes) throws IOException {
         if (bytes.length < 58 || bytes.length > MAX_BYTES) throw new IOException("Invalid OGG size");
         int offset = 0, serial = 0, sequence = 0, packets = 0, sampleRate = 0, channels = 0;

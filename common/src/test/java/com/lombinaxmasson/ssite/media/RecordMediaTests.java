@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 
 /** Pure JVM wire, transfer and persistence checks. Synthetic OGG pages test structure, not decoding. */
 public final class RecordMediaTests {
@@ -22,11 +23,13 @@ public final class RecordMediaTests {
         audioValidationRejectsDamageAndDiscontinuity();
         audioContinuationIsTrackedAcrossPages();
         orderedTransferChecksOffsetsAndIntegrity();
+        competingUploadsPreservePendingCompletion();
         packetRoundTripsAndBoundsAreEnforced();
+        libraryValidatesBeforePublication();
         libraryPersistsCanonicalTracksAndDeletion();
         libraryIgnoresUncommittedFiles();
         libraryRejectsCommittedDamage();
-        System.out.println("RecordMediaTests: all 9 checks passed (synthetic structure; no audio decoding).");
+        System.out.println("RecordMediaTests: all 11 checks passed (synthetic structure; no audio decoding).");
     }
 
     private static void trackLimitsRejectInvalidMetadata() throws Exception {
@@ -126,6 +129,39 @@ public final class RecordMediaTests {
         rejects(IOException.class, badDuration::finish);
     }
 
+    private static void competingUploadsPreservePendingCompletion() throws Exception {
+        byte[] audio = audio(8000, 1, 8000);
+        RecordTrack first = track("First", audio);
+        RecordTrack second = track("Second", audio(8000, 1, 16000));
+        UUID player = UUID.randomUUID();
+        long ready = RecordServer.UPLOAD_COOLDOWN_TICKS;
+        RecordPacket next = uploadPacket(RecordPacket.UPLOAD_BEGIN, second, new byte[0]);
+        RecordPacket chunk = uploadPacket(RecordPacket.UPLOAD_CHUNK, first, audio);
+        RecordServer.beginUpload(player, 0, uploadPacket(RecordPacket.UPLOAD_BEGIN, first, new byte[0]));
+        rejects(IOException.class, () -> RecordServer.appendChunk(player,
+                uploadPacket(RecordPacket.UPLOAD_CHUNK, second, audio)));
+        var pending = RecordServer.appendChunk(player, chunk);
+        withDirectory(directory -> {
+            RecordLibrary library = new RecordLibrary(directory);
+            // Let the cooldown expire while the completed upload waits for the I/O worker.
+            rejects(IOException.class, () -> RecordServer.beginUpload(player, ready, next));
+            rejects(IOException.class, () -> RecordServer.appendChunk(player, chunk));
+            check(first.equals(library.add(pending.transfer, () -> pending.cancelled)), "first track can still publish");
+            rejects(IOException.class, () -> RecordServer.beginUpload(player, ready, next));
+            check(pending.release(player) && !pending.release(player), "only one completion can bind the first track");
+        });
+        RecordServer.beginUpload(player, ready, next);
+        rejects(IOException.class, () -> RecordServer.appendChunk(player,
+                uploadPacket(RecordPacket.UPLOAD_CHUNK, second, new byte[0])));
+        RecordServer.beginUpload(player, ready * 2, next);
+        check(RecordServer.appendChunk(player, uploadPacket(RecordPacket.UPLOAD_CHUNK, second, new byte[]{1}))
+                .release(player), "bad matching fragments free the upload slot");
+    }
+
+    private static RecordPacket uploadPacket(int kind, RecordTrack track, byte[] data) {
+        return new RecordPacket(kind, track.id(), track.title(), track.durationTicks(), track.bytes(), 0, 0, 0, data);
+    }
+
     private static void packetRoundTripsAndBoundsAreEnforced() throws Exception {
         byte[] data = new byte[RecordPacket.MAX_CHUNK];
         data[0] = 42;
@@ -155,6 +191,27 @@ public final class RecordMediaTests {
             out.writeInt(-1);
         }
         rejects(IOException.class, () -> RecordPacket.decode(malformed.toByteArray()));
+    }
+
+    private static void libraryValidatesBeforePublication() throws Exception {
+        withDirectory(directory -> {
+            RecordLibrary library = new RecordLibrary(directory);
+            byte[] audio = audio(8000, 1, 8000);
+            RecordTrack track = track("Valid", audio);
+            byte[] corrupt = audio.clone();
+            corrupt[corrupt.length - 1] ^= 1;
+            RecordTrack broken = new RecordTrack(RecordAudio.id(corrupt), "Bad CRC", 20, corrupt.length);
+            rejects(IOException.class, () -> library.add(broken, corrupt));
+            rejects(IOException.class, () -> library.add(track, corrupt));
+            RecordTrack wrongDuration = new RecordTrack(track.id(), "Wrong duration", 21, audio.length);
+            rejects(IOException.class, () -> library.add(wrongDuration, audio));
+            RecordTransfer transfer = new RecordTransfer(track);
+            transfer.append(0, audio);
+            check(library.add(transfer, () -> true) == null && library.tracks().isEmpty(),
+                    "cancelled and invalid uploads never publish");
+            library.add(track, audio);
+            rejects(IOException.class, () -> library.add(track, corrupt));
+        });
     }
 
     private static void libraryPersistsCanonicalTracksAndDeletion() throws Exception {

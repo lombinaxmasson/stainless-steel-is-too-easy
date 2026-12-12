@@ -36,6 +36,7 @@ import java.util.concurrent.TimeUnit;
 /** Authoritative world library, bounded transfers and jukebox playback clocks. */
 public final class RecordServer {
     private static final Logger LOGGER = LogUtils.getLogger();
+    static final int UPLOAD_COOLDOWN_TICKS = 200;
     private static final int RANGE = 64;
     private static final byte[] EMPTY = new byte[0];
     private static volatile MinecraftServer current;
@@ -51,12 +52,12 @@ public final class RecordServer {
 
     private record Location(ServerLevel level, BlockPos pos) {}
     private record Playing(RecordTrack track, long startTick) {}
-    private static final class Upload {
+    static final class Upload {
         final RecordTransfer transfer;
         final long started;
-        boolean processing;
         volatile boolean cancelled;
         Upload(RecordTransfer transfer, long started) { this.transfer = transfer; this.started = started; }
+        boolean release(UUID player) { return UPLOADS.remove(player, this); }
     }
     private static final class Download implements AutoCloseable {
         final RecordTrack track;
@@ -107,71 +108,69 @@ public final class RecordServer {
         }
         try {
             switch (packet.kind()) {
-                case RecordPacket.UPLOAD_BEGIN -> beginUpload(player, packet);
-                case RecordPacket.UPLOAD_CHUNK -> uploadChunk(player, packet);
+                case RecordPacket.UPLOAD_BEGIN -> beginUpload(player.getUUID(), server.overworld().getGameTime(), packet);
+                case RecordPacket.UPLOAD_CHUNK -> {
+                    UUID id = player.getUUID();
+                    Upload upload = appendChunk(id, packet);
+                    if (upload.transfer.complete()) queueUpload(server, id, upload);
+                }
                 case RecordPacket.DOWNLOAD_REQUEST -> requestDownload(player, packet.id());
                 default -> throw new IOException("Wrong music packet direction");
             }
         } catch (IOException | IllegalArgumentException e) {
-            if (packet.kind() == RecordPacket.UPLOAD_BEGIN || packet.kind() == RecordPacket.UPLOAD_CHUNK) {
-                Upload upload = UPLOADS.remove(player.getUUID());
-                if (upload != null) upload.cancelled = true;
-            }
             notice(player, packet.id(), packet.kind());
         }
     }
 
-    private static void beginUpload(ServerPlayer player, RecordPacket packet) throws IOException {
-        long now = player.getServer().overworld().getGameTime();
-        UUID uuid = player.getUUID();
+    static void beginUpload(UUID uuid, long now, RecordPacket packet) throws IOException {
         if (packet.data().length != 0 || packet.offset() != 0 || UPLOADS.containsKey(uuid)
                 || UPLOADS.size() >= 4 || now < UPLOAD_COOLDOWN.getOrDefault(uuid, Long.MIN_VALUE)) {
             throw new IOException("Music upload busy");
         }
         RecordTrack track = packet.track();
-        UPLOAD_COOLDOWN.put(uuid, now + 200);
+        UPLOAD_COOLDOWN.put(uuid, now + UPLOAD_COOLDOWN_TICKS);
         UPLOADS.put(uuid, new Upload(new RecordTransfer(track), now));
     }
 
-    private static void uploadChunk(ServerPlayer player, RecordPacket packet) throws IOException {
-        Upload upload = UPLOADS.get(player.getUUID());
-        if (upload == null || upload.processing || !upload.transfer.track().id().equals(packet.id())) {
+    static Upload appendChunk(UUID id, RecordPacket packet) throws IOException {
+        Upload upload = UPLOADS.get(id);
+        if (upload == null || upload.transfer.complete() || !upload.transfer.track().id().equals(packet.id())) {
             throw new IOException("Unknown upload");
         }
-        upload.transfer.append(packet.offset(), packet.data());
-        if (upload.transfer.complete()) {
-            upload.processing = true;
-            MinecraftServer server = player.getServer();
-            RecordLibrary target = library;
-            try {
-                io.execute(() -> {
-                    try {
-                        if (upload.cancelled || current != server) return;
-                        byte[] data = upload.transfer.finish();
-                        RecordTrack track;
-                        synchronized (target) {
-                            if (upload.cancelled || current != server) return;
-                            track = target.add(upload.transfer.track(), data);
-                        }
-                        server.execute(() -> completeUpload(server, player.getUUID(), upload, track));
-                    } catch (IOException | IllegalArgumentException e) {
-                        LOGGER.warn("Rejected invalid or unpersistable SSITE music upload: {}", e.getMessage());
-                        server.execute(() -> {
-                            if (current == server && UPLOADS.remove(player.getUUID(), upload)
-                                    && server.getPlayerList().getPlayer(player.getUUID()) != null) {
-                                notice(player, upload.transfer.track().id(), RecordPacket.UPLOAD_CHUNK);
-                            }
-                        });
-                    }
-                });
-            } catch (RejectedExecutionException e) {
-                throw new IOException("Music validation queue full", e);
-            }
+        try {
+            upload.transfer.append(packet.offset(), packet.data());
+            return upload;
+        } catch (IOException e) {
+            upload.release(id);
+            throw e;
+        }
+    }
+
+    private static void queueUpload(MinecraftServer server, UUID id, Upload upload) throws IOException {
+        RecordLibrary target = library;
+        try {
+            io.execute(() -> {
+                try {
+                    if (upload.cancelled || current != server) return;
+                    RecordTrack track = target.add(upload.transfer, () -> upload.cancelled || current != server);
+                    if (track != null) server.execute(() -> completeUpload(server, id, upload, track));
+                } catch (IOException | IllegalArgumentException e) {
+                    LOGGER.warn("Rejected invalid or unpersistable SSITE music upload: {}", e.getMessage());
+                    server.execute(() -> {
+                        if (current != server || !upload.release(id)) return;
+                        ServerPlayer player = server.getPlayerList().getPlayer(id);
+                        if (player != null) notice(player, upload.transfer.track().id(), RecordPacket.UPLOAD_CHUNK);
+                    });
+                }
+            });
+        } catch (RejectedExecutionException e) {
+            upload.release(id);
+            throw new IOException("Music validation queue full", e);
         }
     }
 
     private static void completeUpload(MinecraftServer server, UUID id, Upload upload, RecordTrack track) {
-        if (current != server || !UPLOADS.remove(id, upload)) return;
+        if (current != server || !upload.release(id)) return;
         ServerPlayer player = server.getPlayerList().getPlayer(id);
         if (player == null) return;
         ItemStack held = player.getMainHandItem();
@@ -250,8 +249,12 @@ public final class RecordServer {
     public static void changed(Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel serverLevel) || !ensure(serverLevel.getServer())) return;
         Location location = new Location(serverLevel, pos.immutable());
+        if (!serverLevel.hasChunkAt(pos)) {
+            PLAYING.remove(location);
+            return;
+        }
         RecordTrack track = null;
-        if (serverLevel.hasChunkAt(pos) && serverLevel.getBlockEntity(pos) instanceof JukeboxBlockEntity jukebox) {
+        if (serverLevel.getBlockEntity(pos) instanceof JukeboxBlockEntity jukebox) {
             ItemStack stack = jukebox.getItem(0);
             if (RecordData.isRecord(stack)) {
                 RecordTrack data = RecordData.get(stack);

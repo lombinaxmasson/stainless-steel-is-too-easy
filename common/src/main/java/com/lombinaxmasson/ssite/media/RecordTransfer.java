@@ -25,11 +25,9 @@ public final class RecordTransfer {
     }
 
     public byte[] finish() throws IOException {
+        if (!complete()) throw new IOException("Incomplete music transfer");
         byte[] result = bytes.toByteArray();
-        if (!complete() || !RecordAudio.id(result).equals(track.id())
-                || RecordAudio.inspect(result).durationTicks() != track.durationTicks()) {
-            throw new IOException("Music hash or duration mismatch");
-        }
+        RecordAudio.verify(track, result);
         return result;
     }
 }

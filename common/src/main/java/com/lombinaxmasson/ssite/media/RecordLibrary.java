@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
 
 /** World-local content-addressed library. A metadata file is the commit marker for each track. */
 public final class RecordLibrary {
@@ -42,11 +43,7 @@ public final class RecordLibrary {
                             || totalBytes + track.bytes() > MAX_LIBRARY_BYTES) {
                         throw new IOException("Missing or oversized audio in music library: " + id);
                     }
-                    byte[] data = Files.readAllBytes(audio);
-                    if (!RecordAudio.id(data).equals(id)
-                            || RecordAudio.inspect(data).durationTicks() != track.durationTicks()) {
-                        throw new IOException("Damaged audio in music library: " + id);
-                    }
+                    RecordAudio.verify(track, Files.readAllBytes(audio));
                     tracks.put(id, track);
                     totalBytes += track.bytes();
                 } catch (IllegalArgumentException e) {
@@ -59,13 +56,20 @@ public final class RecordLibrary {
     public RecordTrack get(String id) { return tracks.get(id); }
     public List<RecordTrack> tracks() { return new ArrayList<>(tracks.values()); }
 
-    public synchronized RecordTrack add(RecordTrack track, byte[] bytes) throws IOException {
+    public RecordTrack add(RecordTrack track, byte[] bytes) throws IOException {
+        RecordAudio.verify(track, bytes);
+        return commit(track, bytes, () -> false);
+    }
+
+    RecordTrack add(RecordTransfer transfer, BooleanSupplier cancelled) throws IOException {
+        return commit(transfer.track(), transfer.finish(), cancelled);
+    }
+
+    // Verify outside the lock, then serialize the cancellation check and publication with removal.
+    private synchronized RecordTrack commit(RecordTrack track, byte[] bytes, BooleanSupplier cancelled) throws IOException {
+        if (cancelled.getAsBoolean()) return null;
         RecordTrack existing = tracks.get(track.id());
         if (existing != null) return existing;
-        if (bytes.length != track.bytes() || !RecordAudio.id(bytes).equals(track.id())
-                || RecordAudio.inspect(bytes).durationTicks() != track.durationTicks()) {
-            throw new IOException("Invalid music upload");
-        }
         if (totalBytes + bytes.length > MAX_LIBRARY_BYTES) throw new IOException("Music library is full");
         Path audioTemp = directory.resolve(track.id() + ".ogg.part");
         Path metadataTemp = directory.resolve(track.id() + ".properties.part");

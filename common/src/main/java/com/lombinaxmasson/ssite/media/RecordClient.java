@@ -112,7 +112,6 @@ public final class RecordClient {
                 }
                 byte[] bytes = readBounded(file);
                 RecordAudio.Info info = RecordAudio.inspect(bytes);
-                if (info.channels() != 1) throw new IOException("Spatial record audio must be mono");
                 String title = filename.substring(0, filename.length() - 4).strip();
                 if (title.isEmpty()) title = "Untitled";
                 if (title.length() > 96) title = title.substring(0, 96);
@@ -269,7 +268,7 @@ public final class RecordClient {
             boolean valid = false;
             try {
                 if (Files.isRegularFile(file)) {
-                    verify(track, readBounded(file));
+                    RecordAudio.verify(track, readBounded(file));
                     valid = true;
                     Files.setLastModifiedTime(file, java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis()));
                 }
@@ -303,13 +302,14 @@ public final class RecordClient {
     private static void downloadChunk(RecordPacket packet) throws IOException {
         Download download = DOWNLOADS.get(packet.id());
         Requested request = REQUESTS.get(packet.id());
+        byte[] data = packet.data();
         if (download == null || request == null || !request.track.equals(packet.track())
-                || packet.offset() != download.offset || packet.data().length == 0
-                || packet.data().length > download.bytes.length - download.offset) {
+                || packet.offset() != download.offset || data.length == 0
+                || data.length > download.bytes.length - download.offset) {
             throw new IOException("Discontinuous music download");
         }
-        System.arraycopy(packet.data(), 0, download.bytes, download.offset, packet.data().length);
-        download.offset += packet.data().length;
+        System.arraycopy(data, 0, download.bytes, download.offset, data.length);
+        download.offset += data.length;
         request.lastActivity = ticks;
         if (download.offset != download.bytes.length) return;
         DOWNLOADS.remove(packet.id());
@@ -317,7 +317,7 @@ public final class RecordClient {
         Path file = cacheDirectory().resolve(packet.id() + ".ogg");
         IO.execute(() -> {
             try {
-                verify(request.track, download.bytes);
+                RecordAudio.verify(request.track, download.bytes);
                 synchronized (CACHE_LOCK) {
                     Files.createDirectories(file.getParent());
                     writeCache(file, download.bytes);
@@ -337,16 +337,6 @@ public final class RecordClient {
                 });
             }
         });
-    }
-
-    private static void verify(RecordTrack track, byte[] bytes) throws IOException {
-        if (bytes.length != track.bytes() || !RecordAudio.id(bytes).equals(track.id())) {
-            throw new IOException("Music content hash mismatch");
-        }
-        RecordAudio.Info info = RecordAudio.inspect(bytes);
-        if (info.channels() != 1 || info.durationTicks() != track.durationTicks()) {
-            throw new IOException("Music metadata mismatch");
-        }
     }
 
     private static void writeCache(Path file, byte[] bytes) throws IOException {
