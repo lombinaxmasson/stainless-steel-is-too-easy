@@ -190,8 +190,7 @@ public final class CleanroomEnvironment implements ProcessEnvironmentService.Pro
         }
 
         synchronized boolean claim(BlockPos controller, String roomId, long now) {
-            if (roomId == null || roomId.isEmpty()) return false;
-            return claims.claim(roomId, controller.immutable(), now, STALE_TICKS);
+            return claims.claim(roomId, controller, now, STALE_TICKS);
         }
 
         synchronized void publish(BlockPos controller, CleanroomRoom.Scan scan,

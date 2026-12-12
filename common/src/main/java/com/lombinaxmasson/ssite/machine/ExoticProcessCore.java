@@ -5,6 +5,7 @@ import gregtech.api.addon.platform.AddonItems;
 import gregtech.api.addon.platform.BehaviorState;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import gregtech.api.energy.EnergyType;
+import gregtech.engine.stack.StackCompat;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -27,7 +28,7 @@ public final class ExoticProcessCore {
     public static boolean matches(ItemStack stack, ExoticProcessCatalog.Solid solid) {
         ItemStack expected = AddonItems.stack(solid.prefix(), solid.material(), solid.count());
         return stack != null && !stack.isEmpty() && !expected.isEmpty()
-                && ExoticProcessBehavior.sameStack(stack, expected);
+                && StackCompat.sameItem(stack, expected);
     }
 
     public static boolean canInsert(String machine, int slot, ItemStack stack) {
@@ -141,8 +142,7 @@ public final class ExoticProcessCore {
             }
             for (int tank = 0; tank < recipe.fluidInputs().size(); tank++) {
                 ExoticProcessCatalog.Fluid input = recipe.fluidInputs().get(tank);
-                if (!ExoticProcessBehavior.sameFluid(context.fluids().snapshot(tank), input.name())
-                        || context.fluids().snapshot(tank).getAmount() < input.amount()) return false;
+                if (MachineFluids.amount(context.fluids(), tank, input.name()) < input.amount()) return false;
             }
             return true;
         }
@@ -153,7 +153,7 @@ public final class ExoticProcessCore {
                 ItemStack expected = AddonItems.stack(output.prefix(), output.material(), output.count());
                 if (expected.isEmpty()) return false;
                 ItemStack existing = context.inventory().snapshot(OUTPUT_0 + slot);
-                if (!existing.isEmpty() && (!ExoticProcessBehavior.sameStack(existing, expected)
+                if (!existing.isEmpty() && (!StackCompat.sameItem(existing, expected)
                         || existing.getCount() + expected.getCount() > existing.getMaxStackSize())) return false;
             }
             for (int tank = 0; tank < recipe.fluidOutputs().size(); tank++) {
@@ -192,11 +192,11 @@ public final class ExoticProcessCore {
                     return ExoticProcessEngine.NO_KU;
             }
             if (!ExoticProcessCatalog.DIGESTER.equals(machine)
-                    && (!ExoticProcessBehavior.sameFluid(context.fluids().snapshot(ARGON_TANK), "GenGas_Argon")
-                    || context.fluids().snapshot(ARGON_TANK).getAmount() < 1)) return ExoticProcessEngine.ARGON;
+                    && MachineFluids.amount(context.fluids(), ARGON_TANK, "GenGas_Argon") < 1)
+                return ExoticProcessEngine.ARGON;
             if (ExoticProcessCatalog.DEPOSITION.equals(machine)
-                    && (!ExoticProcessBehavior.sameFluid(context.fluids().snapshot(COOLANT_TANK), "DistW")
-                    || context.fluids().snapshot(COOLANT_TANK).getAmount() < 2)) return ExoticProcessEngine.COOLANT;
+                    && MachineFluids.amount(context.fluids(), COOLANT_TANK, "DistW") < 2)
+                return ExoticProcessEngine.COOLANT;
             return ExoticProcessEngine.IDLE;
         }
 

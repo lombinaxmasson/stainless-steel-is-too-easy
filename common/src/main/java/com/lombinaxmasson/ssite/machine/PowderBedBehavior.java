@@ -1,15 +1,13 @@
 package com.lombinaxmasson.ssite.machine;
 
 import com.lombinaxmasson.ssite.material.PowderManufacturingMaterials;
-import gregtech.api.addon.platform.AddonFluids;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehavior;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.world.level.material.Fluid;
 
-/** NeoForge shell for the shared powder-bed ledger. */
 public final class PowderBedBehavior implements MachineBehavior {
     @Override
     public void tick(MachineBehaviorContext context) {
@@ -34,18 +32,12 @@ public final class PowderBedBehavior implements MachineBehavior {
     }
 
     @Override
-    public boolean canFill(MachineBehaviorContext context, int tank, FluidStack stack) {
-        return tank == PowderBedCore.ARGON_TANK && isArgon(stack);
+    public boolean canFill(MachineBehaviorContext context, int tank, Fluid fluid) {
+        return tank == PowderBedCore.ARGON_TANK && MachineFluids.matches(fluid, "GenGas_Argon");
     }
 
     @Override
     public boolean onUse(MachineBehaviorContext context, Player player, InteractionHand hand) {
         return PowderBedCore.onUse(context, player, hand);
-    }
-
-    private static boolean isArgon(FluidStack stack) {
-        FluidStack expected = AddonFluids.still("GenGas_Argon", 1);
-        return stack != null && !stack.isEmpty() && expected != null && !expected.isEmpty()
-                && stack.getFluid() == expected.getFluid();
     }
 }

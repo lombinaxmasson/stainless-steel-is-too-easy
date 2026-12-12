@@ -35,8 +35,8 @@ public final class SsiteLidPart implements LayoutPartContributor {
 
     @Override
     public PartBehavior create(String partName) {
-        if (LargeAodStructure.ARGON.equals(partName) || LargeAodStructure.OXYGEN.equals(partName))
-            return ArgonCrucibleBehavior.gasPort(partName);
+        if (LargeAodStructure.ARGON.equals(partName)) return new AodGasPort("GenGas_Argon");
+        if (LargeAodStructure.OXYGEN.equals(partName)) return new AodGasPort("Oxygen");
         if (!MoltenPool.LID_PART.equals(partName) && !LargeAodStructure.LID.equals(partName)) {
             throw new IllegalArgumentException("Unknown AOD part: " + partName);
         }

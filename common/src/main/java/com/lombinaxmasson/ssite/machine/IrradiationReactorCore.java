@@ -3,6 +3,7 @@ package com.lombinaxmasson.ssite.machine;
 import gregtech.api.addon.platform.BehaviorState;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import gregtech.api.energy.EnergyType;
+import gregtech.engine.stack.StackCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -199,7 +200,7 @@ public final class IrradiationReactorCore {
                 one.setCount(1);
                 ItemStack existing = context.inventory().snapshot(TARGET_SLOT);
                 if (existing.isEmpty()) context.inventory().set(TARGET_SLOT, one);
-                else if (sameStack(existing, one)) {
+                else if (StackCompat.sameItem(existing, one)) {
                     ItemStack merged = existing.copy();
                     merged.grow(1);
                     context.inventory().set(TARGET_SLOT, merged);
@@ -232,10 +233,6 @@ public final class IrradiationReactorCore {
         return matches(stack, TARGET_ID);
     }
 
-    static boolean sameStack(ItemStack first, ItemStack second) {
-        return IrradiationReactorBehavior.sameStack(first, second);
-    }
-
     private static boolean matches(ItemStack stack, ResourceLocation id) {
         return stack != null && !stack.isEmpty() && id != null
                 && id.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()));
@@ -247,7 +244,7 @@ public final class IrradiationReactorCore {
     }
 
     static boolean grow(ItemStack existing, ItemStack addition) {
-        return existing.isEmpty() || sameStack(existing, addition)
+        return existing.isEmpty() || StackCompat.sameItem(existing, addition)
                 && existing.getCount() + addition.getCount() <= existing.getMaxStackSize();
     }
 

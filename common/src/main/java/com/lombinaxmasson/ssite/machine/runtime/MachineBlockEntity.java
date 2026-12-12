@@ -1031,7 +1031,7 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
     }
 
     @Override public IFluidHandler portFluids(MultiblockLayout.Role role, MachineFace face) {
-        return ioPorts.portFluids(role, face);
+        return ioPorts.portFluids(role);
     }
 
     @Override public IFluidHandler portFluidTank(MultiblockLayout.Role role, int tank) {
@@ -1039,7 +1039,7 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
     }
 
     @Override public IFluidHandler portFluidTank(MultiblockLayout.Role role, int tank, MachineFace face) {
-        return ioPorts.portFluidTank(role, tank, face);
+        return ioPorts.portFluidTank(role, tank);
     }
 
     @Override public java.util.Collection<GregTechTags.Tag> portEnergyTypes(MultiblockLayout.Role role) {

@@ -2,7 +2,7 @@ package com.lombinaxmasson.ssite.machine;
 
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehavior;
 
-/** Creates the behavior for a placed addon machine; platform classes hold the loader-specific fluid stacks. */
+/** Creates the behavior for a placed addon machine. */
 public final class SsiteBehaviorMachines {
     private SsiteBehaviorMachines() {}
 

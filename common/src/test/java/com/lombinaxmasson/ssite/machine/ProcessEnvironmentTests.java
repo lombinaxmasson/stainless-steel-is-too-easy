@@ -14,10 +14,11 @@ public final class ProcessEnvironmentTests {
         sealedRoomIsMeasured(); openPassageIsLeak(); unloadedBoundaryRejects();
         blockedControllerFaceRejects(); oversizedSpanRejects(); oversizedVolumeRejects();
         solidObstacleIsNotALeak(); separateControllersShareRoomId();
-        claimsDetectOverlapAndExpire(); publishedRoomsFollowRebuilds(); bandsFollowVentsThermostatsAndMounts();
+        claimsDetectOverlapAndExpire(); reloadedControllerScansImmediately(); publishedRoomsFollowRebuilds();
+        bandsFollowVentsThermostatsAndMounts();
         advancedProcessGate(); ventInstallsWearsAndReplaces(); ventPausesWithoutEnergy();
         thermostatNeedsCoolantAndEnergy(); revisionSignatureChanges();
-        System.out.println("ProcessEnvironmentTests: all 16 checks passed.");
+        System.out.println("ProcessEnvironmentTests: all checks passed.");
     }
 
     private static void sealedRoomIsMeasured() {
@@ -53,6 +54,9 @@ public final class ProcessEnvironmentTests {
         CleanroomRoom.Scan scan = scan(room, 0, 0, 0, Direction.NORTH);
         check(!scan.valid() && scan.reason().equals(ProcessEnvironmentSnapshot.REASON_INVALID),
                 "a controller whose front is blocked owns no room");
+        var level = new CleanroomEnvironment.LevelState();
+        level.claim(BlockPos.ZERO, scan.roomId(), 0);
+        check(!level.claim(BlockPos.ZERO.east(), scan.roomId(), 0), "blocked controllers cannot overlap");
     }
 
     private static void oversizedSpanRejects() {
@@ -97,6 +101,15 @@ public final class ProcessEnvironmentTests {
         claims.release("room", a);
         check(claims.liveOwners("room", 10, 200) == 1, "removing a controller releases its claim");
         check(!claims.claim("room", a, 500, 200), "an expired claim no longer causes overlap");
+    }
+
+    private static void reloadedControllerScansImmediately() {
+        var controller = new CleanroomControllerCore();
+        check(controller.beginScan(0), "a fresh controller scans at world start");
+        check(!controller.beginScan(1), "the same controller waits between scans");
+        check(new CleanroomControllerCore().beginScan(1), "a reloaded controller rebuilds the level index immediately");
+        check(controller.beginScan(CleanroomControllerCore.SCAN_INTERVAL), "the next scan runs on schedule");
+        check(controller.beginScan(0), "a clock rollback triggers a fresh scan");
     }
 
     private static void publishedRoomsFollowRebuilds() {

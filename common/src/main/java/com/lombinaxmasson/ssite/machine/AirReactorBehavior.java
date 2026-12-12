@@ -8,9 +8,7 @@ import gregtech.api.machine.MachineFace;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fluids.FluidStack;
 
-/** Forge half of the chemical-looping air bed; the regeneration ledger is shared across loaders. */
 public final class AirReactorBehavior implements MachineBehavior {
     @Override public void tick(MachineBehaviorContext context) { AirReactorCore.tick(context); }
 
@@ -28,8 +26,6 @@ public final class AirReactorBehavior implements MachineBehavior {
     @Override public boolean canInsert(MachineBehaviorContext context, int slot, ItemStack stack) {
         return slot == AirReactorCore.INPUT_SLOT && ChemicalLoopingCore.isMagnetite(stack);
     }
-
-    @Override public boolean canFill(MachineBehaviorContext context, int tank, FluidStack stack) { return false; }
 
     @Override public boolean acceptsEnergy(MachineBehaviorContext context, EnergyType type, MachineFace face,
                                            long size, long amount) {

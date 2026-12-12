@@ -6,9 +6,7 @@ import gregtech.api.signal.GtSignalCarrier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
 
-/** NeoForge shell for the shared fiber probe snapshot engine. */
 public final class FiberProbeBehavior implements MachineBehavior {
     @Override
     public void tick(MachineBehaviorContext context) {
@@ -22,11 +20,6 @@ public final class FiberProbeBehavior implements MachineBehavior {
 
     @Override
     public boolean canInsert(MachineBehaviorContext context, int slot, ItemStack stack) {
-        return false;
-    }
-
-    @Override
-    public boolean canFill(MachineBehaviorContext context, int tank, FluidStack stack) {
         return false;
     }
 

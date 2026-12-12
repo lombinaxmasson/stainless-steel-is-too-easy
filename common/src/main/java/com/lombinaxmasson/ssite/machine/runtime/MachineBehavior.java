@@ -13,18 +13,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-//? if >=1.21.1 {
-/*import net.neoforged.neoforge.fluids.FluidStack;
-*///?} else {
-import net.minecraftforge.fluids.FluidStack;
-//?}
+import net.minecraft.world.level.material.Fluid;
 import javax.annotation.Nullable;
 
-/**
- * What one placed behavior machine does. The machine block creates a new instance for every block entity.
- * {@link #acceptFluid} is the pipe and player fill path; override it when a fluid should be
- * stored as a different fluid, such as a concentrate.
- */
+/** What one placed behavior machine does. The machine block creates a new instance for every block entity. */
 public interface MachineBehavior {
     void tick(MachineBehaviorContext context);
 
@@ -59,21 +51,8 @@ public interface MachineBehavior {
         return canInsert(context, slot, stack);
     }
 
-    /**
-     * Fluids this tank may hold. This is the machine-wide policy; implement it even when
-     * {@link #canFill(MachineBehaviorContext, int, FluidStack, MachineFace)} is overridden.
-     */
-    boolean canFill(MachineBehaviorContext context, int tank, FluidStack stack);
-
-    /**
-     * Same check, plus the face the pipe or container used. The default calls {@link #canFill} without a face.
-     * A null face is the menu or an unsided handler. Override this when a face changes the answer;
-     * the no-face method still has to return the machine-wide policy.
-     */
-    default boolean canFill(MachineBehaviorContext context, int tank, FluidStack stack,
-                            @Nullable MachineFace face) {
-        return canFill(context, tank, stack);
-    }
+    /** Input fluid policy for one tank. The port checks direction and tank role before calling it. */
+    default boolean canFill(MachineBehaviorContext context, int tank, Fluid fluid) { return false; }
 
     /**
      * Whether this pushed packet may enter. The machine asks from {@code doInject} after the face
@@ -84,15 +63,6 @@ public interface MachineBehavior {
     default boolean acceptsEnergy(MachineBehaviorContext context, EnergyType type, @Nullable MachineFace face,
                                   long size, long amount) {
         return true;
-    }
-
-    /**
-     * How much of {@code stack} the tank takes. The default stores that fluid when {@link #canFill}
-     * allows it and the tank is empty or already holds it.
-     */
-    default int acceptFluid(MachineBehaviorContext context, int tank, FluidStack stack, boolean simulate) {
-        if (stack == null || stack.isEmpty() || !canFill(context, tank, stack)) return 0;
-        return context.fluids().fill(tank, stack, simulate);
     }
 
     /**

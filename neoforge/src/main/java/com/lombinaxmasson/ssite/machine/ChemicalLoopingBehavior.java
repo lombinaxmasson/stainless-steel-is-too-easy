@@ -3,18 +3,13 @@ package com.lombinaxmasson.ssite.machine;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
-/** NeoForge half of the shared item comparison and the fuel bed's real fluid outlet. */
+/** The fuel bed uses the loader's block fluid capability on its right side. */
 public final class ChemicalLoopingBehavior {
     private ChemicalLoopingBehavior() {}
-
-    public static boolean sameStack(ItemStack a, ItemStack b) {
-        return ItemStack.isSameItemSameComponents(a, b);
-    }
 
     static boolean hasFluidReceiver(MachineBehaviorContext context) {
         return receiver(context) != null;

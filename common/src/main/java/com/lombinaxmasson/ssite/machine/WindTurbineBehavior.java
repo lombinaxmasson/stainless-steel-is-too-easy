@@ -7,7 +7,6 @@ import gregtech.api.machine.MachineFace;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fluids.FluidStack;
 
 public final class WindTurbineBehavior implements MachineBehavior {
     private final WindTurbineCore core = new WindTurbineCore();
@@ -22,5 +21,4 @@ public final class WindTurbineBehavior implements MachineBehavior {
     }
     @Override public void beforeBreak(MachineBehaviorContext context) { core.beforeBreak(); }
     @Override public boolean canInsert(MachineBehaviorContext context, int slot, ItemStack stack) { return false; }
-    @Override public boolean canFill(MachineBehaviorContext context, int tank, FluidStack stack) { return false; }
 }

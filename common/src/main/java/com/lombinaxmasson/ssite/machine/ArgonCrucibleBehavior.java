@@ -6,7 +6,6 @@ import gregtech.api.machine.MachineFace;
 import gregtech.api.addon.platform.AddonFluids;
 import gregtech.api.addon.platform.AddonTool;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehavior;
-import gregtech.api.addon.platform.PartBehavior;
 import gregtech.api.addon.platform.PartContext;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import net.minecraft.core.Direction;
@@ -14,9 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.fluids.FluidStack;
 
-/** Forge half of an argon-fed crucible: the argon tank is the only loader-specific piece. */
 public final class ArgonCrucibleBehavior implements MachineBehavior, MoltenPool.Holder {
     private final MoltenPool pool;
     private Fluid argon;
@@ -53,31 +50,16 @@ public final class ArgonCrucibleBehavior implements MachineBehavior, MoltenPool.
         return new MoltenPool.ArgonTank() {
             public int availableMillibuckets() {
                 if (large && port == null) return 0;
-                FluidStack stack = port == null ? context.fluids().snapshot(0) : port.fluids().snapshot(0);
-                return matches(stack, fluidName) ? stack.getAmount() : 0;
+                return MachineFluids.amount(port == null ? context.fluids() : port.fluids(), 0, fluidName);
             }
             public boolean drainMillibuckets(int amount) {
                 if (amount <= 0 || availableMillibuckets() < amount) return false;
-                FluidStack drained = port == null ? context.fluids().drain(0, amount, false) : port.fluids().drain(0, amount, false);
-                return matches(drained, fluidName) && drained.getAmount() == amount;
+                var tanks = port == null ? context.fluids() : port.fluids();
+                var drained = tanks.drain(0, amount, false);
+                return drained != null && !drained.isEmpty() && drained.getAmount() == amount
+                        && MachineFluids.matches(drained.getFluid(), fluidName);
             }
         };
-    }
-
-    public static PartBehavior gasPort(String name) {
-        String gas = LargeAodStructure.ARGON.equals(name) ? "GenGas_Argon" : "Oxygen";
-        return new PartBehavior() {
-            @Override public boolean canFill(PartContext context, int tank, FluidStack stack) {
-                return tank == 0 && matches(stack, gas);
-            }
-            @Override public boolean canDrain(PartContext context, int tank) { return false; }
-        };
-    }
-
-    private static boolean matches(FluidStack stack, String fluidName) {
-        FluidStack expected = AddonFluids.still(fluidName, 1);
-        return stack != null && !stack.isEmpty() && expected != null && !expected.isEmpty()
-                && stack.getFluid() == expected.getFluid();
     }
 
     @Override
@@ -94,8 +76,8 @@ public final class ArgonCrucibleBehavior implements MachineBehavior, MoltenPool.
     }
 
     @Override
-    public boolean canFill(MachineBehaviorContext context, int tank, FluidStack stack) {
-        return pool.canFill(context, tank) && isArgon(stack);
+    public boolean canFill(MachineBehaviorContext context, int tank, Fluid fluid) {
+        return pool.canFill(context, tank) && fluid != null && fluid == argon();
     }
 
     @Override
@@ -119,14 +101,9 @@ public final class ArgonCrucibleBehavior implements MachineBehavior, MoltenPool.
         return pool.pour(context, mold, moldSide.ordinal());
     }
 
-    private boolean isArgon(FluidStack stack) {
-        Fluid expected = argon();
-        return stack != null && !stack.isEmpty() && expected != null && stack.getFluid() == expected;
-    }
-
     private Fluid argon() {
         if (argon == null) {
-            FluidStack stack = AddonFluids.still("GenGas_Argon", 1);
+            var stack = AddonFluids.still("GenGas_Argon", 1);
             if (stack != null && !stack.isEmpty()) argon = stack.getFluid();
         }
         return argon;

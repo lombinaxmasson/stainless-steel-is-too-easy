@@ -9,19 +9,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
 
-/** NeoForge item comparison; fuel values and the conserved process are shared across loaders. */
 public final class FluidizedBedBehavior implements MachineBehavior {
-    private static FluidizedBedCore.Fuel resolve(ItemStack stack) {
-        return FluidizedBedCore.fuel(stack);
-    }
-    public static boolean sameStack(ItemStack a, ItemStack b) { return ItemStack.isSameItemSameComponents(a, b); }
-    @Override public void tick(MachineBehaviorContext context) { FluidizedBedCore.tick(context, FluidizedBedBehavior::resolve); }
+    @Override public void tick(MachineBehaviorContext context) { FluidizedBedCore.tick(context, FluidizedBedCore::fuel); }
     @Override public boolean canInsert(MachineBehaviorContext context, int slot, ItemStack stack) {
-        return slot == FluidizedBedCore.FUEL_SLOT && resolve(stack) != null;
+        return slot == FluidizedBedCore.FUEL_SLOT && FluidizedBedCore.fuel(stack) != null;
     }
-    @Override public boolean canFill(MachineBehaviorContext context, int tank, FluidStack stack) { return false; }
     @Override public boolean acceptsEnergy(MachineBehaviorContext context, EnergyType type, MachineFace face, long size, long amount) {
         return EnergyType.KU.equals(type) && size > 0 && amount > 0;
     }

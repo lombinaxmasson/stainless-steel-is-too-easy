@@ -5,6 +5,7 @@ import gregtech.api.addon.platform.AddonItems;
 import gregtech.api.addon.platform.BehaviorState;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import gregtech.api.material.GTValues;
+import gregtech.engine.stack.StackCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -145,7 +146,8 @@ public final class FluidizedBedCore {
         ItemStack ash = context.inventory().snapshot(ASH_SLOT).copy();
         ItemStack product = fuel.ash();
         // Products are generated plain material items; require exact item plus no custom data on the destination.
-        if (!ash.isEmpty() && (!sameStack(ash, product) || ash.getCount() + product.getCount() > ash.getMaxStackSize())) return -1;
+        if (!ash.isEmpty() && (!StackCompat.sameItem(ash, product)
+                || ash.getCount() + product.getCount() > ash.getMaxStackSize())) return -1;
         ItemStack merged = ash.isEmpty() ? product.copy() : ash;
         if (!ash.isEmpty()) merged.grow(product.getCount());
         if (merged.getCount() > merged.getMaxStackSize()) return -1;
@@ -154,9 +156,6 @@ public final class FluidizedBedCore {
         context.inventory().set(FUEL_SLOT, input);
         return fuel.heat();
     }
-
-    /** Platform wrapper supplies the version-specific component comparison. */
-    public static boolean sameStack(ItemStack a, ItemStack b) { return FluidizedBedBehavior.sameStack(a, b); }
 
     /** Only solid coal-family material forms are admitted; no wooden machines, containers or item recursion. */
     public static boolean acceptedFuel(ItemStack stack) {

@@ -184,7 +184,7 @@ public final class FuelReactorCore {
         state.setLong(K_KU, context.energy().auxiliaryStored(EnergyType.KU));
         state.setLong(K_CO2, context.fluids().snapshot(CO2_TANK).getAmount());
         state.setLong(K_WATER, context.fluids().snapshot(WATER_TANK).getAmount());
-        state.setBoolean(K_RECEIVER, FuelReactorBehavior.hasFluidReceiver(context));
+        state.setBoolean(K_RECEIVER, ChemicalLoopingBehavior.hasFluidReceiver(context));
         context.panel().setProgress(Math.min(1F, state.getLong(K_PROGRESS) / (float) BATCH_TICKS));
         context.panel().working(result.generated() > 0 || result.emitted() > 0);
     }
@@ -292,10 +292,10 @@ public final class FuelReactorCore {
             return context.fluids().fill(tank, AddonFluids.still(tank == CO2_TANK ? "CarbonDioxide" : "DistW", amount), false);
         }
         @Override public int pushTank(int tank, int amount) {
-            return FuelReactorBehavior.pushTank(context, tank, amount);
+            return ChemicalLoopingBehavior.pushTank(context, tank, amount);
         }
         @Override public void ventTank(int tank, int amount) { context.fluids().drain(tank, amount, false); }
-        @Override public boolean hasReceiver() { return FuelReactorBehavior.hasFluidReceiver(context); }
+        @Override public boolean hasReceiver() { return ChemicalLoopingBehavior.hasFluidReceiver(context); }
 
         @Override public int startBatch() {
             if (!lit()) return 5;

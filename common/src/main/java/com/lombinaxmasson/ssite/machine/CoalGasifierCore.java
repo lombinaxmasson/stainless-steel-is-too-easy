@@ -5,6 +5,7 @@ import gregtech.api.addon.platform.BehaviorState;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import gregtech.api.addon.platform.AddonFluids;
 import gregtech.api.addon.material.GregTechMaterials;
+import gregtech.engine.stack.StackCompat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -168,8 +169,7 @@ public final class CoalGasifierCore {
             int batch = batchFor(input);
             if (batch == BATCH_NONE) return 1;
             long steam = steamFor(batch);
-            if (!CoalGasifierBehavior.isSteam(context.fluids().snapshot(MEDIUM_TANK))
-                    || context.fluids().snapshot(MEDIUM_TANK).getAmount() < steam) return 2;
+            if (MachineFluids.amount(context.fluids(), MEDIUM_TANK, "Steam") < steam) return 2;
             if (rawRoom() < RAW_GAS) return 3;
             if (!acceptsResidue()) return 4;
             ItemStack consumed = input.copy();
@@ -206,7 +206,7 @@ public final class CoalGasifierCore {
             if (residue.isEmpty()) return false;
             ItemStack existing = context.inventory().snapshot(RESIDUE_SLOT);
             return existing.isEmpty()
-                    || CoalGasifierBehavior.sameStack(existing, residue)
+                    || StackCompat.sameItem(existing, residue)
                     && existing.getCount() + residue.getCount() <= existing.getMaxStackSize();
         }
     }

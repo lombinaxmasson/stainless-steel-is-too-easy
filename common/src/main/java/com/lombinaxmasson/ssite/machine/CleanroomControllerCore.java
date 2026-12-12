@@ -26,8 +26,7 @@ public final class CleanroomControllerCore {
 
     public static final int ST_NO_ROOM = 0, ST_VALID = 1, ST_INVALID = 2;
 
-    public static final String K_FORMAT = "cleanroom.format", K_LAST_SCAN = "cleanroom.last_scan",
-            K_PUBLISHED = "cleanroom.published", K_SIGNATURE = "cleanroom.signature",
+    public static final String K_FORMAT = "cleanroom.format", K_SIGNATURE = "cleanroom.signature",
             K_STATUS = "cleanroom.status", K_VALID = "cleanroom.valid",
             K_REASON = "cleanroom.reason", K_REVISION = "cleanroom.revision",
             K_CLEAN = "cleanroom.clean", K_TEMPERATURE = "cleanroom.temperature",
@@ -35,13 +34,12 @@ public final class CleanroomControllerCore {
             K_VENTS = "cleanroom.vents", K_LEAKS = "cleanroom.leaks",
             K_FILTER = "cleanroom.filter";
 
-    private CleanroomControllerCore() {}
+    // The room index belongs to the live level. Rebuild it on the first tick after loading.
+    private long lastScan = -SCAN_INTERVAL;
 
     public static void initialize(BehaviorState state) {
         if (state.getLong(K_FORMAT) != 0) return;
         state.setLong(K_FORMAT, FORMAT);
-        state.setLong(K_LAST_SCAN, 0);
-        state.setLong(K_PUBLISHED, 0);
         state.setString(K_SIGNATURE, "");
         state.setLong(K_STATUS, ST_NO_ROOM);
         state.setLong(K_VALID, 0);
@@ -56,20 +54,20 @@ public final class CleanroomControllerCore {
         state.setLong(K_FILTER, 0);
     }
 
-    public static void tick(MachineBehaviorContext context) {
+    boolean beginScan(long now) {
+        if (now >= lastScan && now - lastScan < SCAN_INTERVAL) return false;
+        lastScan = now;
+        return true;
+    }
+
+    void tick(MachineBehaviorContext context) {
         if (context.level().isClientSide) return;
         BehaviorState state = context.state();
         initialize(state);
         Level level = context.level();
-        BlockPos pos = context.pos().immutable();
-        long now = level.getGameTime();
-        long lastScan = state.getLong(K_LAST_SCAN);
-        boolean due = state.getLong(K_PUBLISHED) == 0 || now < lastScan
-                || now - lastScan >= SCAN_INTERVAL;
-        if (due) {
+        BlockPos pos = context.pos();
+        if (beginScan(level.getGameTime())) {
             rescan(context, state, level, pos);
-            state.setLong(K_LAST_SCAN, now);
-            state.setLong(K_PUBLISHED, 1);
         } else {
             CleanroomEnvironment.touch(level, pos);
         }
@@ -111,8 +109,7 @@ public final class CleanroomControllerCore {
                     amplitude, ProcessEnvironmentRules.distance(pos, source)));
         }
 
-        boolean overlap = !scan.interior().isEmpty()
-                && CleanroomEnvironment.claim(level, pos, scan.roomId());
+        boolean overlap = CleanroomEnvironment.claim(level, pos, scan.roomId());
         long revision = state.getLong(K_REVISION);
         ProcessEnvironmentSnapshot provisional = ProcessEnvironmentRules.evaluate(scan.roomId(),
                 revision, scan, runningVents, runningThermostats, rawVibration, overlap);

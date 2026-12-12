@@ -8,13 +8,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fluids.FluidStack;
 
 /** HU-only duct/plate behavior. Network accounting is common to both loaders. */
 public final class HeatTransportBehavior implements MachineBehavior {
     @Override public void tick(MachineBehaviorContext context) { HeatTransportCore.tick(context); }
     @Override public boolean canInsert(MachineBehaviorContext context, int slot, ItemStack stack) { return false; }
-    @Override public boolean canFill(MachineBehaviorContext context, int tank, FluidStack stack) { return false; }
     @Override public boolean acceptsEnergy(MachineBehaviorContext context, EnergyType type, MachineFace face,
                                            long size, long amount) {
         return EnergyType.HU.equals(type) && size > 0 && amount > 0

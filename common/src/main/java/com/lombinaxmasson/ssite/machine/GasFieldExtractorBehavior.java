@@ -4,9 +4,7 @@ import com.lombinaxmasson.ssite.machine.runtime.MachineBehavior;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import gregtech.api.energy.EnergyType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fluids.FluidStack;
 
-/** Forge half of the KU drilling rig; the field budget and plan are loader-neutral. */
 public final class GasFieldExtractorBehavior implements MachineBehavior {
     @Override
     public void tick(MachineBehaviorContext context) {
@@ -15,11 +13,6 @@ public final class GasFieldExtractorBehavior implements MachineBehavior {
 
     @Override
     public boolean canInsert(MachineBehaviorContext context, int slot, ItemStack stack) {
-        return false;
-    }
-
-    @Override
-    public boolean canFill(MachineBehaviorContext context, int tank, FluidStack stack) {
         return false;
     }
 

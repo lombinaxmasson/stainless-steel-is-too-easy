@@ -3,6 +3,7 @@ package com.lombinaxmasson.ssite.machine;
 import gregtech.api.addon.material.GregTechMaterials;
 import gregtech.api.addon.platform.AddonItems;
 import gregtech.api.material.GTValues;
+import gregtech.engine.stack.StackCompat;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -90,12 +91,8 @@ public final class ChemicalLoopingCore {
         return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
     }
 
-    static boolean sameStack(ItemStack first, ItemStack second) {
-        return ChemicalLoopingBehavior.sameStack(first, second);
-    }
-
     static boolean grow(ItemStack existing, ItemStack addition) {
-        return existing.isEmpty() || sameStack(existing, addition)
+        return existing.isEmpty() || StackCompat.sameItem(existing, addition)
                 && existing.getCount() + addition.getCount() <= existing.getMaxStackSize();
     }
 
