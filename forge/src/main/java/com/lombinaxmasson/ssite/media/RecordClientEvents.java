@@ -33,7 +33,7 @@ public final class RecordClientEvents {
 
     @SubscribeEvent
     public static void soundLoaded(SoundEngineLoadEvent event) {
-        Minecraft.getInstance().execute(RecordClient::disconnect);
+        Minecraft.getInstance().execute(RecordClient::resetPlayback);
     }
 
     private static void tick(TickEvent.ClientTickEvent event) {

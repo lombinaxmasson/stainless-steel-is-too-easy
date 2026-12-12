@@ -87,7 +87,6 @@ public final class RecordClient {
             error("message.ssite.record.not_connected");
             return;
         }
-        attachWorld(client.level);
         if (importing || upload != null) {
             error("message.ssite.record.import_busy");
             return;
@@ -135,10 +134,7 @@ public final class RecordClient {
     /** One bounded upload chunk per client tick; downloading is paced by the server. */
     public static void tick() {
         Minecraft client = Minecraft.getInstance();
-        if (client.level == null || client.getConnection() == null) {
-            if (world != null || importing || upload != null) disconnect();
-            return;
-        }
+        if (client.level == null || client.getConnection() == null) return;
         attachWorld(client.level);
         ticks++;
         if (upload != null) {
@@ -180,11 +176,15 @@ public final class RecordClient {
         RETRY_AFTER.entrySet().removeIf(entry -> entry.getValue() < ticks);
     }
 
-    /** Also used on sound reload: playback state is discarded, verified files remain on disk. */
-    public static void disconnect() {
-        generation++;
+    /** Transfers belong to the connection and survive dimension changes and sound reloads. */
+    static void resetPlayback() {
         PLAYBACKS.values().forEach(RecordClient::stopSound);
         PLAYBACKS.clear();
+    }
+
+    public static void disconnect() {
+        generation++;
+        resetPlayback();
         REQUESTS.clear();
         DOWNLOADS.clear();
         READY.clear();
@@ -207,7 +207,7 @@ public final class RecordClient {
 
     private static void attachWorld(ClientLevel level) {
         if (world != level) {
-            disconnect();
+            resetPlayback();
             world = level;
         }
     }
