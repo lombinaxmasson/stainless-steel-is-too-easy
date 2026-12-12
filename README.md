@@ -69,7 +69,7 @@ IDE 里可以把 `core/src/api/java` 和 `multiversion/src/api/java` 挂到 SDK 
 
 `compileBoth` 会编译两端并运行 `:forge:check` 与 `:neoforge:check`。共用的 JVM 检查覆盖熔池反应、流化床、HU 运输、批次照射、光纤探头、高级晶圆工艺、粉末床、超净间、工程材料、天然气、气田、煤气化与化学链双床，以及不启动图形窗口的 OBJ 渲染顶点检查。
 
-`machineRuntimeTest` 检查机器菜单字段的传输布局和有符号短整数往返，已接入两端 `check`。
+`machineRuntimeTest` 检查机器状态变更、菜单字段布局和有符号短整数往返，已接入两端 `check`。
 
 `gasTurbineRenderTest` 检查大型燃气涡轮的六向定位、包围盒、顶点流、转动分组、机壳材质和启停插值，也检查燃气涡轮与照射反应堆的 VBO 合批，已接入两端 `check` 与 `compileBoth`。
 

@@ -255,7 +255,6 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
         if (index < 0 || index >= declaration.toggles().size()) return false;
         panel.setToggle(index, !panel.toggle(index));
         behavior.onToggle(context, index);
-        setChanged();
         return true;
     }
 
@@ -285,7 +284,11 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
         powered = stored > 0;
         panel.working(false);
         behavior.tick(context);
-        stored = BehaviorEnergyRules.finishTick(stored, capacity, energyInMax);
+        long remaining = BehaviorEnergyRules.finishTick(stored, capacity, energyInMax);
+        if (stored != remaining) {
+            stored = remaining;
+            setChanged();
+        }
         BlockState state = getBlockState();
         boolean working = panel.working();
         if (state.getValue(MachineBlock.RUNNING) != powered || state.getValue(MachineBlock.LIT) != working)
@@ -315,10 +318,8 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
                 long extracted = source.doEnergyExtraction(tag, side.getOpposite(), size, requested, true);
                 if (extracted > 0) {
                     stored = BasicMachineEnergy.add(stored, bufferCapacity(), size, extracted);
-                    if (declaration.energy().dynamic() && dynamicEnergy == null) {
-                        dynamicEnergy = tag.getShortName();
-                        setChanged();
-                    }
+                    if (declaration.energy().dynamic() && dynamicEnergy == null) dynamicEnergy = tag.getShortName();
+                    setChanged();
                     break;
                 }
             }
@@ -340,7 +341,10 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
             long requested = BasicMachineEnergy.accepted(auxiliaryStored, cap, size, offered);
             if (requested <= 0) continue;
             long extracted = source.doEnergyExtraction(auxiliaryTag, side.getOpposite(), size, requested, true);
-            if (extracted > 0) auxiliaryStored = BasicMachineEnergy.add(auxiliaryStored, cap, size, extracted);
+            if (extracted > 0) {
+                auxiliaryStored = BasicMachineEnergy.add(auxiliaryStored, cap, size, extracted);
+                setChanged();
+            }
         }
     }
 

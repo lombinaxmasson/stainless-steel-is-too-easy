@@ -27,6 +27,7 @@ final class MachinePanelState implements MachinePanel {
     @Override
     public void setToggle(int index, boolean on) {
         if (index < 0 || index >= toggleCount) throw new IllegalArgumentException("toggle " + index);
+        if (toggle(index) == on) return;
         toggles = on ? toggles | (1 << index) : toggles & ~(1 << index);
         markChanged.run();
     }

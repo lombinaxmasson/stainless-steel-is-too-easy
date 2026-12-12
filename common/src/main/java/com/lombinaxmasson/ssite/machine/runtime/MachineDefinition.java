@@ -57,7 +57,7 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
                                 MachineIo io, MachineFace gasValve, boolean signalOutput,
                                 List<String> clientState) {
     private static final Pattern BLOCK_ENTITY_PATH = Pattern.compile("[a-z0-9_./-]{1,64}");
-    private static final Pattern STATE_KEY = Pattern.compile("[a-z0-9_.]{1,64}");
+    static final Pattern STATE_KEY = Pattern.compile("[a-z0-9_.]{1,64}");
     private static final Pattern TRANSLATION_KEY = Pattern.compile("[a-z0-9_.]+");
     private static final int MIN_GUI_WIDTH = 176;
     private static final int MAX_GUI_WIDTH = 256;

@@ -39,8 +39,7 @@ final class MachineState implements BehaviorState {
     public void setInt(String key, int value) {
         String checked = check(key);
         Integer previous = ints.put(checked, value);
-        if (previous == null || previous != value) clientChanged(checked);
-        markChanged.run();
+        if (previous == null || previous != value) changed(checked);
     }
 
     @Override
@@ -52,8 +51,7 @@ final class MachineState implements BehaviorState {
     public void setLong(String key, long value) {
         String checked = check(key);
         Long previous = longs.put(checked, value);
-        if (previous == null || previous != value) clientChanged(checked);
-        markChanged.run();
+        if (previous == null || previous != value) changed(checked);
     }
 
     @Override
@@ -65,8 +63,7 @@ final class MachineState implements BehaviorState {
     public void setBoolean(String key, boolean value) {
         String checked = check(key);
         Boolean previous = bools.put(checked, value);
-        if (previous == null || previous != value) clientChanged(checked);
-        markChanged.run();
+        if (previous == null || previous != value) changed(checked);
     }
 
     @Override
@@ -79,8 +76,7 @@ final class MachineState implements BehaviorState {
         if (value == null) throw new IllegalArgumentException("null behavior string");
         if (value.length() > 256) throw new IllegalArgumentException("behavior string is too long");
         String checked = check(key);
-        if (!value.equals(strings.put(checked, value))) clientChanged(checked);
-        markChanged.run();
+        if (!value.equals(strings.put(checked, value))) changed(checked);
     }
 
     @Override
@@ -190,12 +186,13 @@ final class MachineState implements BehaviorState {
             if (clientKeys.contains(key)) strings.put(key, stringTag.getString(key));
     }
 
-    private void clientChanged(String key) {
+    private void changed(String key) {
+        markChanged.run();
         if (clientKeys.contains(key)) clientDirty = true;
     }
 
     private static String check(String key) {
-        if (key == null || !key.matches("[a-z0-9_.]{1,64}"))
+        if (key == null || !MachineDefinition.STATE_KEY.matcher(key).matches())
             throw new IllegalArgumentException("Invalid behavior state key: " + key);
         return key;
     }
