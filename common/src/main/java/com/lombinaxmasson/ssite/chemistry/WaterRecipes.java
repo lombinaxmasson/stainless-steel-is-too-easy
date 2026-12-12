@@ -29,7 +29,7 @@ public final class WaterRecipes {
                 .in(dust("Alunite", 2))
                 .out(dust("Alum", 2), dust("SiliconDioxide", 1))
                 .fluidIn("GenLiquid_SulfuricAcid", 1000)
-                .add(100, 16);
+                .add(100, 1);
     }
 
     private static void celluloseAcetate() {
@@ -81,7 +81,7 @@ public final class WaterRecipes {
                         .in(dust(flocculant, 1))
                         .fluidIn(source, 4000)
                         .fluidOut("GenLiquid_ClarifiedWater", 3600, "GenLiquid_Sludge", 400)
-                        .add(100, 16);
+                        .add(100, 1);
             }
         }
     }
@@ -107,7 +107,7 @@ public final class WaterRecipes {
                 .fluidIn("GenLiquid_ClarifiedWater", 4000)
                 .fluidOut("GenLiquid_DemineralizedWater", 3800)
                 .keep(0)
-                .add(120, 16);
+                .add(120, 1);
         row("gt.recipe.distillery", "demineralized/distill")
                 .in(circuit(1))
                 .fluidIn("GenLiquid_DemineralizedWater", 1000)
@@ -121,7 +121,7 @@ public final class WaterRecipes {
                 .fluidIn("GenLiquid_DemineralizedWater", 4000)
                 .fluidOut("GenLiquid_DeionizedWater", 3800, "Saltwater", 200)
                 .keep(0)
-                .add(120, 30);
+                .add(120, 1);
     }
 
     private static void filteredWater() {
@@ -132,7 +132,7 @@ public final class WaterRecipes {
                 .fluidOut("GenLiquid_FilteredWater", 3600)
                 .chances(1000)
                 .keep(0, 1)
-                .add(160, 64);
+                .add(160, 1);
     }
 
     private static void ultrapureWater() {
@@ -173,19 +173,19 @@ public final class WaterRecipes {
                 .in(dust("Quicklime", 1))
                 .out(dust("CalciumHydroxide", 1))
                 .fluidIn("Water", 1000)
-                .add(40, 8);
+                .add(40, 1);
         row("gt.recipe.bath", "brine/remove-mg-ca")
                 .in(dust("CalciumHydroxide", 1), dust("SodiumCarbonate", 1))
                 .out(dust("MagnesiumHydroxide", 1), dust("Calcite", 1))
                 .fluidIn("GenLiquid_Brine", 4000)
                 .fluidOut("GenLiquid_DecalcifiedBrine", 3600)
-                .add(120, 24);
+                .add(120, 1);
         row("gt.recipe.bath", "brine/magnesium-chloride")
                 .in(dust("MagnesiumHydroxide", 1))
                 .out(dust("MagnesiumChloride", 1))
                 .fluidIn("GenGas_HydrochloricAcid", 2000)
                 .fluidOut("DistW", 2000)
-                .add(80, 16);
+                .add(80, 1);
     }
 
     private static void blowBromine() {
@@ -211,13 +211,13 @@ public final class WaterRecipes {
                 .out(dust("LithiumCarbonate", 1), dust("Salt", 2))
                 .fluidIn("GenLiquid_LithiumRichBrine", 3000)
                 .fluidOut("DistW", 2000)
-                .add(140, 30);
+                .add(140, 1);
         row("gt.recipe.bath", "brine/lithium-chloride")
                 .in(dust("LithiumCarbonate", 1))
                 .out(dust("LithiumChloride", 2))
                 .fluidIn("GenGas_HydrochloricAcid", 2000)
                 .fluidOut("CarbonDioxide", 1000, "DistW", 1000)
-                .add(100, 24);
+                .add(100, 1);
         // LiCl molten-salt electrolysis already exists in GT6CE; no separate row.
     }
 

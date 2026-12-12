@@ -38,7 +38,7 @@ public final class TextileRecipes {
                 .out(item("wireFine", "Nomex", 4))
                 .fluidIn("GenLiquid_SulfuricAcid", 1000)
                 .fluidOut("GenLiquid_SulfuricAcid", 950)
-                .add(200, 64);
+                .add(200, 1);
         row("gt.recipe.loom", "m9-08/nomex-cloth")
                 .in(item("wireFine", "Nomex", 8))
                 .out(item("plate", "Nomex", 1))
@@ -73,13 +73,13 @@ public final class TextileRecipes {
                 .in(item("foil", "CarbonFiber", 1))
                 .fluidIn("GenLiquid_EpoxyResin", 500)
                 .out(item("foil", "CarbonFiberPrepreg", 1))
-                .add(160, 32);
+                .add(160, 1);
         row("gt.recipe.autoclave", "m9-08/carbon-fiber-composite")
                 .in(item("foil", "CarbonFiberPrepreg", 4), circuit(1))
                 .keep(1)
                 .fluidIn("GenGas_Argon", 1000)
                 .out(item("plate", "CarbonFiberComposite", 1))
-                .add(600, 64);
+                .add(600, 1);
     }
 
     /** Tube stock is extruded as slab stock here and braided with stainless wire on the loom. */

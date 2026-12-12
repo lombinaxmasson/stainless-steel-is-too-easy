@@ -179,7 +179,7 @@ public final class PolymerRecipes {
                 .out(dust("Salt", 1))
                 .fluidIn("GenLiquid_Dichloropropanol", 1000)
                 .fluidOut("GenLiquid_Epichlorohydrin", 1000, "DistW", 1000)
-                .add(120, 32);
+                .add(120, 1);
     }
 
     private static void hydrogenCyanideAcrylonitrile() {
@@ -341,14 +341,14 @@ public final class PolymerRecipes {
                 .out(dust("PolyvinylAlcohol", 1))
                 .fluidIn("BioEthanol", 1000)
                 .fluidOut("GenLiquid_EthylAcetate", 1000)
-                .add(160, 32);
+                .add(160, 1);
         row("gt.recipe.bath", "c3/pva-pure")
                 .requiresDistinctFluids("GenLiquid_Ethanol", "BioEthanol")
                 .in(dust("PolyvinylAcetate", 1), item("dustTiny", "SodiumHydroxide", 1))
                 .out(dust("PolyvinylAlcohol", 1))
                 .fluidIn("GenLiquid_Ethanol", 1000)
                 .fluidOut("GenLiquid_EthylAcetate", 1000)
-                .add(160, 32);
+                .add(160, 1);
     }
 
     private static void pvb() {
@@ -357,7 +357,7 @@ public final class PolymerRecipes {
                 .out(dust("PolyvinylButyral", 2))
                 .fluidIn("GenLiquid_Butyraldehyde", 1000)
                 .fluidOut("DistW", 1000)
-                .add(200, 32);
+                .add(200, 1);
     }
 
     /** Press/rollingmill (and wiremill for {@code wires}) shaping shared by every M4 polymer. */
@@ -445,7 +445,7 @@ public final class PolymerRecipes {
                 .out(dust("CationExchangeResin", 1))
                 .fluidIn("GenLiquid_SulfuricAcid", 1000)
                 .fluidOut("DistW", 1000)
-                .add(200, 32);
+                .add(200, 1);
     }
 
     private static void anionResin() {
@@ -469,7 +469,7 @@ public final class PolymerRecipes {
                 .fluidIn("GenLiquid_DemineralizedWater", 4000)
                 .fluidOut("GenLiquid_DeionizedWater", 3950, "Saltwater", 50)
                 .keep(0, 1)
-                .add(120, 30);
+                .add(120, 1);
     }
 
     private static void resinBisphenolA() {
@@ -597,12 +597,12 @@ public final class PolymerRecipes {
         row("gt.recipe.coagulator", "c6/bakelite")
                 .out(dust("Bakelite", 1))
                 .fluidIn("GenLiquid_PhenolicResin", 1000)
-                .add(200, 16);
+                .add(200, 1);
         row("gt.recipe.bath", "c6/bakelite-paper")
                 .in(item("plateTiny", "Paper", 1))
                 .out(item("plate", "Bakelite", 1))
                 .fluidIn("GenLiquid_PhenolicResin", 250)
-                .add(100, 16);
+                .add(100, 1);
     }
 
     private static void glassFiber() {
@@ -631,7 +631,7 @@ public final class PolymerRecipes {
                 .in(item("wireFine", "GlassFiber", 8), dust("PhthalicAnhydride", 1))
                 .out(item("plate", "FiberReinforcedEpoxy", 2))
                 .fluidIn("GenLiquid_EpoxyResin", 1000)
-                .add(200, 48);
+                .add(200, 1);
     }
 
     private static void brominatedEpoxy() {
@@ -650,7 +650,7 @@ public final class PolymerRecipes {
                 .in(item("wireFine", "GlassFiber", 8), dust("PhthalicAnhydride", 1))
                 .out(item("plate", "FlameRetardantLaminate", 2))
                 .fluidIn("GenLiquid_FlameRetardantEpoxyResin", 1000)
-                .add(200, 64);
+                .add(200, 1);
     }
 
     private static void cresolNovolac() {
@@ -841,7 +841,7 @@ public final class PolymerRecipes {
                 .out(dust("Salt", 1))
                 .fluidIn("GenLiquid_Dichlorobutene", 1000)
                 .fluidOut("GenLiquid_Chloroprene", 1000, "DistW", 1000)
-                .add(120, 32);
+                .add(120, 1);
         row("gt.recipe.mixer", "c8/raw-neoprene")
                 .out(dust("RawNeoprene", 1))
                 .fluidIn("GenLiquid_Chloroprene", 1000, "GenLiquid_DeionizedWater", 1000, "GenLiquid_CumeneHydroperoxide", 10)
@@ -1015,7 +1015,7 @@ public final class PolymerRecipes {
                 .out(dust("ParaNitroaniline", 1))
                 .fluidIn("GenGas_Ammonia", 2000)
                 .keep(0)
-                .add(200, 48);
+                .add(200, 1);
         row("gt.recipe.mixer", "c10/para-phenylenediamine")
                 .in(dust("Nickel", 1), dust("ParaNitroaniline", 1))
                 .out(dust("ParaPhenylenediamine", 1))
@@ -1067,7 +1067,7 @@ public final class PolymerRecipes {
                 .out(item("wireFine", "Kevlar", 4))
                 .fluidIn("GenLiquid_SulfuricAcid", 1000)
                 .fluidOut("GenLiquid_SulfuricAcid", 950)
-                .add(200, 64);
+                .add(200, 1);
         row("gt.recipe.loom", "c10/kevlar-cloth")
                 .in(item("wireFine", "Kevlar", 8))
                 .out(item("plate", "Kevlar", 1))

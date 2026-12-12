@@ -81,6 +81,6 @@ public final class OpticsRecipes {
                 .fluidIn("GenLiquid_UltrapureWater", 1000)
                 .fluidOut("GenLiquid_DirtyWater", 800)
                 .out(item(output, "NeodymiumYAG", 1))
-                .add(120, 32);
+                .add(120, 1);
     }
 }

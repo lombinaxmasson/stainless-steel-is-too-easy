@@ -124,6 +124,6 @@ public final class ElectrochemistryRecipes {
                 .in(dust("VanadiumPentoxide", 1))
                 .fluidIn("GenLiquid_SulfuricAcid", 2000)
                 .fluidOut("GenLiquid_VanadiumElectrolyte", 2000)
-                .add(300, 64);
+                .add(300, 1);
     }
 }

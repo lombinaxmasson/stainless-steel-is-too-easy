@@ -96,13 +96,13 @@ public final class LithographyRecipes {
                 .fluidIn("GenGas_Ammonia", 1000)
                 .out(item("wafer", ALKALINE_CLEANED, 1))
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(200, 32);
+                .add(200, 1);
         row("gt.recipe.bath", "m9-05/clean/sc2")
                 .in(item("wafer", ALKALINE_CLEANED, 1))
                 .fluidIn("GenGas_HydrochloricAcid", 1000)
                 .out(item("wafer", CLEANED, 1))
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(200, 32);
+                .add(200, 1);
     }
 
     private static void oxidize() {
@@ -124,7 +124,7 @@ public final class LithographyRecipes {
                 .in(item("wafer", OXIDIZED, 1))
                 .fluidIn("GenLiquid_Photoresist", 1000)
                 .out(item("wafer", COATED, 1))
-                .add(200, 32);
+                .add(200, 1);
     }
 
     /** The laser engraver has exactly two item slots, so the mask occupies the kept second slot. */
@@ -142,7 +142,7 @@ public final class LithographyRecipes {
                 .fluidIn("GenLiquid_PhotoresistDeveloper", 1000)
                 .out(item("wafer", DEVELOPED, 1))
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(200, 32);
+                .add(200, 1);
     }
 
     private static void etch() {
@@ -151,13 +151,13 @@ public final class LithographyRecipes {
                 .fluidIn("GenLiquid_BufferedHydrofluoricAcid", 1000)
                 .out(item("wafer", ETCHED, 1))
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(300, 48);
+                .add(300, 1);
         row("gt.recipe.bath", "m9-05/etch/silicon")
                 .in(item("wafer", DEVELOPED, 1))
                 .fluidIn("GenLiquid_PotassiumHydroxideSolution", 1000)
                 .out(item("wafer", ETCHED, 1))
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(600, 48);
+                .add(600, 1);
     }
 
     private static void strip() {
@@ -166,7 +166,7 @@ public final class LithographyRecipes {
                 .fluidIn("GenLiquid_SulfuricAcid", 1000)
                 .out(item("wafer", STRIPPED, 1))
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(300, 48);
+                .add(300, 1);
     }
 
     private static void dope() {

@@ -45,7 +45,7 @@ public final class AdvancedSemiconductorRecipes {
                 .fluidIn("GenGas_Ozone", 1000)
                 .out(item(WAFER, AdvancedSemiconductorMaterials.CLEANED, 1))
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(200, 32);
+                .add(200, 1);
         row("gt.recipe.calciner", "p03/oxidize")
                 .in(item(WAFER, AdvancedSemiconductorMaterials.CLEANED, 1))
                 .fluidIn("Oxygen", 1000, "Nitrogen", 1000)
@@ -55,7 +55,7 @@ public final class AdvancedSemiconductorRecipes {
                 .in(item(WAFER, AdvancedSemiconductorMaterials.OXIDIZED, 1))
                 .fluidIn("GenLiquid_Photoresist", 1000)
                 .out(item(WAFER, AdvancedSemiconductorMaterials.COATED, 1))
-                .add(200, 32);
+                .add(200, 1);
         // The physical mask is a kept tool, matching the M9-05 exposure row.
         row("gt.recipe.laserengraver", "p03/expose-mask")
                 .in(item(WAFER, AdvancedSemiconductorMaterials.COATED, 1),
@@ -68,25 +68,25 @@ public final class AdvancedSemiconductorRecipes {
                 .fluidIn("GenLiquid_PhotoresistDeveloper", 1000)
                 .out(item(WAFER, AdvancedSemiconductorMaterials.DEVELOPED, 1))
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(200, 32);
+                .add(200, 1);
         row("gt.recipe.bath", "p03/develop-ebeam")
                 .in(item(WAFER, AdvancedSemiconductorMaterials.EBEAM_EXPOSED, 1))
                 .fluidIn("GenLiquid_PhotoresistDeveloper", 1000)
                 .out(item(WAFER, AdvancedSemiconductorMaterials.DEVELOPED, 1))
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(200, 32);
+                .add(200, 1);
         row("gt.recipe.bath", "p03/etch")
                 .in(item(WAFER, AdvancedSemiconductorMaterials.DEVELOPED, 1))
                 .fluidIn("GenLiquid_BufferedHydrofluoricAcid", 1000)
                 .out(item(WAFER, AdvancedSemiconductorMaterials.ETCHED, 1))
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(300, 48);
+                .add(300, 1);
         row("gt.recipe.bath", "p03/strip")
                 .in(item(WAFER, AdvancedSemiconductorMaterials.ETCHED, 1))
                 .fluidIn("GenLiquid_SulfuricAcid", 1000)
                 .out(item(WAFER, AdvancedSemiconductorMaterials.STRIPPED, 1))
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(300, 48);
+                .add(300, 1);
     }
 
     private static void implant() {

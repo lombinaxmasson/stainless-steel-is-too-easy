@@ -53,7 +53,7 @@ public final class PetrochemRecipes {
                 .in(dust("Wood", 4))
                 .fluidIn("GenLiquid_SulfuricAcid", 250)
                 .fluidOut("GenLiquid_Furfural", 500, "GenLiquid_DirtyWater", 500)
-                .add(160, 24);
+                .add(160, 1);
         furfuralExtract("pygas", "GenLiquid_PyrolysisGasoline", 2200, 800);
         furfuralExtract("reformate", "GenLiquid_Reformate", 2400, 600);
         row("gt.recipe.distillery", "furfural/strip")
@@ -176,7 +176,7 @@ public final class PetrochemRecipes {
                 .in(dust("Zeolite", 1), dust("SiliconDioxide", 2))
                 .out(dust("ZSM5", 2))
                 .fluidIn("DistW", 1000)
-                .add(400, 64);
+                .add(400, 1);
         row("gt.recipe.distillationtower", "xylene/ortho")
                 .fluidIn("GenLiquid_Xylene", 1000)
                 .fluidOut("GenLiquid_OrthoXylene", 200, "GenLiquid_MetaParaXylene", 800)

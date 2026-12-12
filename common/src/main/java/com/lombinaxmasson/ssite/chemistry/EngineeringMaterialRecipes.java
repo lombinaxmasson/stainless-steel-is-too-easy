@@ -95,14 +95,14 @@ public final class EngineeringMaterialRecipes {
                 .in(item("foil", "CarbonFiber", 4))
                 .fluidIn("GenLiquid_PhenolicResin", 1000)
                 .out(item("ablativeBillet", ABLATIVE, 1))
-                .add(200, 48);
+                .add(200, 1);
         // The autoclave table requires two item inputs; the kept circuit is the cure program.
         row("gt.recipe.autoclave", "p06c/cure")
                 .in(item("ablativeBillet", ABLATIVE, 1), circuit(2))
                 .keep(1)
                 .fluidIn("Nitrogen", 1000)
                 .out(item("ablativeBackingBlank", ABLATIVE, 1))
-                .add(400, 64);
+                .add(400, 1);
         row("gt.recipe.cutter", "p06c/machine")
                 .in(item("ablativeBackingBlank", ABLATIVE, 1))
                 .fluidIn("DistW", 100)

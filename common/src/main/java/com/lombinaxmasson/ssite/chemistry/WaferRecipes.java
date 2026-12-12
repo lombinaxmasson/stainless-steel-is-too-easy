@@ -63,12 +63,12 @@ public final class WaferRecipes {
                 .in(dust("Gallium", 1), dust("Arsenic", 1))
                 .fluidIn("GenGas_Argon", 1000)
                 .out(dust("GalliumArsenide", 1))
-                .add(300, 64);
+                .add(300, 1);
         row("gt.recipe.autoclave", "m9-04/indium-phosphide")
                 .in(dust("Indium", 1), dust("Phosphorus", 1))
                 .fluidIn("GenGas_Argon", 1000)
                 .out(dust("IndiumPhosphide", 1))
-                .add(300, 64);
+                .add(300, 1);
         for (String compound : new String[]{"GalliumArsenide", "IndiumPhosphide"}) {
             row("gt.recipe.crystallisationcrucible", "m9-04/boule/" + compound.toLowerCase(Locale.ROOT))
                     .in(dust(compound, 1))
@@ -97,7 +97,7 @@ public final class WaferRecipes {
                     .fluidIn("GenLiquid_UltrapureWater", 1000)
                     .fluidOut("GenLiquid_DirtyWater", 800)
                     .out(item("wafer", material, 1))
-                    .add(120, 32);
+                    .add(120, 1);
         }
     }
 }

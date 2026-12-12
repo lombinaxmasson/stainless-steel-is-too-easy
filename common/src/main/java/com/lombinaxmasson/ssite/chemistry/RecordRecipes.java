@@ -74,7 +74,7 @@ public final class RecordRecipes {
                 .fluidIn("GenLiquid_Acetone", 500)
                 .fluidOut("GenLiquid_Acetone", 400)
                 .out(item("recordLacquer", "Aluminium", 1))
-                .add(200, 24);
+                .add(200, 1);
         // The executable row copies the bound track; this row documents the material ledger.
         row(RecordMachines.MAP, "m8-01/cut-master")
                 .in(item("recordLacquer", "Aluminium", 1),
@@ -117,7 +117,7 @@ public final class RecordRecipes {
                 .fluidIn("GenLiquid_Acetone", 500)
                 .fluidOut("GenLiquid_Acetone", 400)
                 .out(item("discCoated", "DyeCoatedDisc", 1))
-                .add(200, 24);
+                .add(200, 1);
         row("gt.recipe.press", "m8-02/silver-reflector")
                 .in(item("discCoated", "DyeCoatedDisc", 1), item("foil", "Silver", 1))
                 .out(item("discReflective", "ReflectiveDisc", 1))
@@ -131,7 +131,7 @@ public final class RecordRecipes {
                 .fluidIn("GenLiquid_Acetone", 500)
                 .fluidOut("GenLiquid_Acetone", 400)
                 .out(item("discBlank", "CDR", 1))
-                .add(200, 24);
+                .add(200, 1);
         // A bare disc base cannot match here; the row names the blank CD-R explicitly.
         row("gt.recipe.laserengraver", "m8-02/record-cdr")
                 .in(item("discBlank", "CDR", 1),

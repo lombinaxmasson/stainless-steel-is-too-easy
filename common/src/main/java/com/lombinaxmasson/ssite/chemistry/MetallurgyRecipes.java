@@ -260,7 +260,7 @@ public final class MetallurgyRecipes {
                 .out(dust("SodiumAluminate", 2), dust("RedMud", 1))
                 .fluidIn("Steam", 4000)
                 .fluidOut("GenLiquid_BayerLiquor", 1000)
-                .add(200, 64);
+                .add(200, 1);
         row("gt.recipe.calciner", "bayer/calcine")
                 .in(dust("AluminiumHydroxide", 2), circuit(1))
                 .out(dust("Alumina", 1))
@@ -275,7 +275,7 @@ public final class MetallurgyRecipes {
                 .out(dust("Hematite", 1), dust("Rutile", 1), dust("SiliconDioxide", 1))
                 .fluidIn("GenLiquid_SulfuricAcid", 2000)
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(160, 32);
+                .add(160, 1);
     }
 
     private static void gallium() {

@@ -40,6 +40,7 @@ public final class MaterialReportTests {
         Path repo = Path.of(args[0]).toAbsolutePath().normalize();
         List<RecipeDeclaration> rows = ChemistryRecipes.declarations();
         moduleOrderAndSourceLocations(repo, rows);
+        timeUnitRecipesMatchHostMachines(rows);
         reductionFurnaceBoundary(rows);
         rareEarthLoopExpansion(rows);
         rubberAndFormingExpansion(rows);
@@ -70,6 +71,17 @@ public final class MaterialReportTests {
         recipeAuditCatalog(repo);
         renderingAndDeterministicOutput(repo);
         System.out.println("MaterialReportTests: all checks passed.");
+    }
+
+    private static void timeUnitRecipesMatchHostMachines(List<RecipeDeclaration> rows) {
+        // GT6CE 1.0.7 supplies one TU and clears the buffer each tick on these machines.
+        Set<String> timeUnitMaps = Set.of("gt.recipe.bath", "gt.recipe.autoclave",
+                "gt.recipe.coagulator", "gt.recipe.generifier");
+        for (RecipeDeclaration row : rows) {
+            if (!row.displayOnly() && timeUnitMaps.contains(row.map())) {
+                check(row.perTick() == 1, row.label() + " requires more than one TU per tick in " + row.map());
+            }
+        }
     }
 
     private static void reductionFurnaceBoundary(List<RecipeDeclaration> rows) {

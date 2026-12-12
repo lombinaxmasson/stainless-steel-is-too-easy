@@ -414,13 +414,13 @@ public final class BaseMetalRecipes {
                 .out(dust("RheniumLoadedResin", 1))
                 .fluidIn("GenLiquid_RheniumScrubSolution", 2000)
                 .fluidOut("GenLiquid_DirtyWater", 2000)
-                .add(160, 32);
+                .add(160, 1);
         row("gt.recipe.bath", "m7/rhenium-elute")
                 .in(dust("RheniumLoadedResin", 1))
                 .out(dust("AmmoniumPerrhenate", 1), dust("AnionExchangeResin", 1))
                 .fluidIn("GenGas_Ammonia", 2000)
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(160, 32);
+                .add(160, 1);
         row("gt.recipe.calciner", "m7/rhenium-reduce")
                 .in(dust("AmmoniumPerrhenate", 2))
                 .out(dust("Rhenium", 2))
