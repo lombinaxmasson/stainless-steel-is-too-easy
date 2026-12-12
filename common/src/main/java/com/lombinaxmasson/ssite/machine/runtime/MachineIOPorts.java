@@ -165,8 +165,7 @@ final class MachineIOPorts {
         @Override public int getSlots() { return items.getSlots(); }
         @Override public ItemStack getStackInSlot(int slot) { return items.getStackInSlot(slot); }
         @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (!allowInsert || !insertable(slot) || stack == null || stack.isEmpty()
-                    || !behavior.canInsert(context, slot, stack, face)) return stack;
+            if (stack == null || stack.isEmpty() || !isItemValid(slot, stack)) return stack;
             return items.insertItem(slot, stack, simulate);
         }
         @Override public ItemStack extractItem(int slot, int amount, boolean simulate) {
@@ -273,7 +272,6 @@ final class MachineIOPorts {
             @Override public int getSlotLimit(int slot) { return items.getSlotLimit(slot); }
             @Override public boolean isItemValid(int slot, ItemStack stack) {
                 return itemInput(role) && itemSlotAllows(slot, true) && items.isItemValid(slot, stack)
-                        && behavior.canInsert(context, slot, stack)
                         && behavior.canInsert(context, slot, stack, face);
             }
         };

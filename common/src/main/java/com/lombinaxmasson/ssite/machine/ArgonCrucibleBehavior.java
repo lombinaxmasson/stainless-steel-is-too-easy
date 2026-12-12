@@ -70,9 +70,7 @@ public final class ArgonCrucibleBehavior implements MachineBehavior, MoltenPool.
     /** Pipes only fill the charge slot through the open top; the menu is not the physical lid. */
     @Override
     public boolean canInsert(MachineBehaviorContext context, int slot, ItemStack stack, MachineFace face) {
-        if (face != null && face != MachineFace.TOP) return false;
-        if (face == MachineFace.TOP && !pool.lidOpen(context)) return false;
-        return pool.lidOpen(context) && pool.canInsert(context, slot, stack);
+        return (face == null || face == MachineFace.TOP) && canInsert(context, slot, stack);
     }
 
     @Override

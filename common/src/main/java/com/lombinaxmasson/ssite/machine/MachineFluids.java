@@ -10,11 +10,11 @@ final class MachineFluids {
 
     static boolean matches(Fluid fluid, String field) {
         var expected = AddonFluids.still(field, 1);
-        return expected != null && !expected.isEmpty() && fluid == expected.getFluid();
+        return !expected.isEmpty() && fluid == expected.getFluid();
     }
 
     static int amount(FluidAccess tanks, int tank, String field) {
         var stack = tanks.snapshot(tank);
-        return stack != null && !stack.isEmpty() && matches(stack.getFluid(), field) ? stack.getAmount() : 0;
+        return !stack.isEmpty() && matches(stack.getFluid(), field) ? stack.getAmount() : 0;
     }
 }

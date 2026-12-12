@@ -33,7 +33,7 @@ public final class FluidBridge {
     public static boolean distinct(String fieldA, String fieldB) {
         FluidStack a = AddonFluids.still(fieldA, 1);
         FluidStack b = AddonFluids.still(fieldB, 1);
-        return a != null && !a.isEmpty() && b != null && !b.isEmpty() && a.getFluid() != b.getFluid();
+        return !a.isEmpty() && !b.isEmpty() && a.getFluid() != b.getFluid();
     }
 
     private static boolean missingItems(ItemStack[] stacks) {
@@ -51,7 +51,7 @@ public final class FluidBridge {
         for (int i = 0; i < fluids.size(); i++) {
             FluidRef fluid = fluids.get(i);
             FluidStack stack = AddonFluids.still(fluid.field(), fluid.amount());
-            if (stack == null || stack.isEmpty()) {
+            if (stack.isEmpty()) {
                 ChemistryRecipes.missing("fluid " + fluid.field());
                 missing = true;
             }
