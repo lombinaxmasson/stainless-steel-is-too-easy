@@ -44,7 +44,6 @@ import java.util.regex.Pattern;
  * @param fluids fluid tanks
  * @param toggles toggles
  * @param progress progress arrow position
- * @param maxRange behavior range, or 0
  * @param recipeMaps recipe maps the behavior reads
  * @param io item and fluid faces, or null when every face stays open
  * @param gasValve the compressed-gas face, or null
@@ -54,7 +53,7 @@ import java.util.regex.Pattern;
 public record MachineDefinition(MachineCasing casing, EnergyInput energy, EnergyInput auxiliary,
                                 EnergyOutput output, String blockEntityId, int guiWidth, int guiHeight,
                                 String gui, int energyX, int energyY, List<ItemSlot> items, List<FluidSlot> fluids,
-                                List<Toggle> toggles, Progress progress, int maxRange, List<String> recipeMaps,
+                                List<Toggle> toggles, Progress progress, List<String> recipeMaps,
                                 MachineIo io, MachineFace gasValve, boolean signalOutput,
                                 List<String> clientState) {
     private static final Pattern BLOCK_ENTITY_PATH = Pattern.compile("[a-z0-9_./-]{1,64}");
@@ -109,9 +108,6 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
         if (!AddonNames.matches(AddonNames.TEXTURE, gui))
             throw new IllegalArgumentException("Invalid gui texture for " + id + ": " + gui);
         if (progress == null) throw new IllegalArgumentException("Missing progress for " + id);
-        if (maxRange < 0 || maxRange > BehaviorRangeRules.LIMIT)
-            throw new IllegalArgumentException("Custom machine '" + id + "' range must be 0.."
-                    + BehaviorRangeRules.LIMIT);
         var seenMaps = new HashSet<String>();
         var mapNames = new ArrayList<String>();
         for (String name : recipeMaps) {
@@ -261,7 +257,6 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
         private final List<FluidSlot> fluids = new ArrayList<>();
         private final List<Toggle> toggles = new ArrayList<>();
         private Progress progress = new Progress(DEFAULT_PROGRESS_X, DEFAULT_PROGRESS_Y);
-        private int maxRange;
         private final List<String> recipeMaps = new ArrayList<>();
         private MachineFace gasValve;
         private boolean signalOutput;
@@ -298,7 +293,6 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
             return this;
         }
         public Builder progress(int x, int y) { progress = new Progress(x, y); return this; }
-        public Builder maxRange(int value) { maxRange = value; return this; }
         public Builder recipeMaps(String... names) {
             if (names != null) for (String name : names) recipeMaps.add(name);
             return this;
@@ -328,7 +322,7 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
 
         public MachineDefinition build() {
             return new MachineDefinition(casing, energy, auxiliary, output, blockEntityId, guiWidth, guiHeight, gui,
-                    energyX, energyY, items, fluids, toggles, progress, maxRange, recipeMaps, io, gasValve,
+                    energyX, energyY, items, fluids, toggles, progress, recipeMaps, io, gasValve,
                     signalOutput, clientState);
         }
     }

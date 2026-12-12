@@ -151,7 +151,7 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
                 .findFirst().orElseThrow();
         this.state = new MachineState(declaration.clientState(), this::setChanged);
         var itemAccess = new MachineItems(declaration, items);
-        this.worldAccess = new MachineWorld(this, declaration.maxRange(), itemAccess);
+        this.worldAccess = new MachineWorld(this);
         this.context = new PlacedMachineContext(this, itemAccess, fluidAccess, behaviorEnergy(), structure, panel, worldAccess);
         this.ioPorts = new MachineIOPorts(this, declaration, behavior, context, items, fluidAccess);
     }
@@ -277,7 +277,6 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
     }
 
     private void tickServer(Level level, BlockPos pos) {
-        worldAccess.beginTick();
         // These buffers only hold internally produced or explicitly injected heat.
         if (!FluidizedBedCore.MACHINE_TYPE.equals(machineType())
                 && !IrradiationReactorCore.MACHINE_TYPE.equals(machineType()) && !isHeatTransport())
@@ -485,64 +484,6 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
             setChanged();
         }
         return sent;
-    }
-
-    private long emitFromPorts(long size, long amount) {
-        EnergyTransfer.requestUnits(size, amount);
-        if (amount == 0) return 0;
-        EnergyOutput output = declaration.output();
-        if (output == null) {
-            BehaviorEnergyRules.requireEmit(size, amount, 0, 0);
-            return 0;
-        }
-        BehaviorEnergyRules.requireEmit(size, amount, output.minSize(), output.maxSize(), output.maxAmount(),
-                output.allowNegative());
-        if (!(this instanceof TrackedMultiblock tracked) || energyOutTag == null || !isStructureOk()) return 0;
-        long magnitude = output.allowNegative() ? Math.abs(size) : size;
-        long packets = Math.min(amount, Math.max(0, stored) / magnitude);
-        long sent = gregtech.engine.multiblock.StructurePortHandlers.emitEnergy(tracked, energyOutTag, size, packets);
-        if (sent > 0) {
-            stored -= Math.multiplyExact(magnitude, sent);
-            setChanged();
-        }
-        return sent;
-    }
-
-    private long pushToPart(String name, String type, long size, long amount) {
-        if (level == null || name == null || type == null || amount < 1) return 0;
-        var view = structure.boundEnergyPart(name);
-        if (view == null || !view.controllerInput() || !type.equalsIgnoreCase(view.outputType())) return 0;
-        var output = view.output();
-        long magnitude = output.allowNegative() ? Math.abs(size) : size;
-        if (magnitude < 1) return 0;
-        long request = Math.multiplyExact(magnitude, amount);
-        view.setOutput(size, amount);
-        return view.charge(request);
-    }
-
-    private long emitToPart(String name, long size, long amount) {
-        if (level == null || name == null) return 0;
-        var view = structure.boundEnergyPart(name);
-        if (view == null) return 0;
-        var output = view.output();
-        if (output == null) return 0;
-        BehaviorEnergyRules.requireEmit(size, amount, output.minSize(), output.maxSize(), output.maxAmount(),
-                output.allowNegative());
-        String offered = declaration.output() != null ? declaration.output().type().name()
-                : dynamicEnergy != null ? dynamicEnergy
-                : declaration.energy() != null && !declaration.energy().dynamic() ? declaration.energy().type().name() : null;
-        if (offered != null && !offered.equalsIgnoreCase(output.type().name())) return 0;
-        long magnitude = output.allowNegative() ? Math.abs(size) : size;
-        if (magnitude < 1) return 0;
-        long packets = Math.min(amount, Math.max(0, stored) / magnitude);
-        if (packets <= 0) return 0;
-        view.setOutput(size, packets);
-        long accepted = view.charge(Math.multiplyExact(magnitude, packets));
-        if (accepted > 0) {
-            stored -= accepted;
-            setChanged();
-        }
-        return accepted;
     }
 
     private Direction world(MachineFace face) {
@@ -986,22 +927,9 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
                 return EnergyTransfer.fromPackets(packetSize, packetCount, emit(packetSize, packetCount));
             }
 
-            @Override public EnergyTransfer emitFromPorts(long packetSize, long packetCount) {
-                return EnergyTransfer.fromPackets(packetSize, packetCount,
-                        MachineBlockEntity.this.emitFromPorts(packetSize, packetCount));
-            }
-
             @Override public EnergyTransfer emitTo(BlockPos target, Direction side, long packetSize, long packetCount) {
                 return EnergyTransfer.fromPackets(packetSize, packetCount,
                         MachineBlockEntity.this.emitTo(target, side, packetSize, packetCount));
-            }
-
-            @Override public EnergyTransfer transferToPart(String part, long packetSize, long packetCount) {
-                return new EnergyTransfer(packetSize, packetCount, emitToPart(part, packetSize, packetCount));
-            }
-
-            @Override public EnergyTransfer supplyPart(String part, EnergyType type, long packetSize, long packetCount) {
-                return new EnergyTransfer(packetSize, packetCount, pushToPart(part, type.name(), packetSize, packetCount));
             }
         };
     }

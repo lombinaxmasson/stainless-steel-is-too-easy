@@ -11,8 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.ItemStackHandler;
 //?}
 
-import java.util.List;
-
 final class MachineItems implements MachineInventoryAccess {
     private final MachineDefinition declaration;
     private final ItemStackHandler items;
@@ -45,20 +43,5 @@ final class MachineItems implements MachineInventoryAccess {
                 left = items.insertItem(slot, left, false);
         }
         return left;
-    }
-
-    boolean dropsFit(List<ItemStack> drops) {
-        ItemStack[] before = new ItemStack[items.getSlots()];
-        for (int i = 0; i < before.length; i++) before[i] = snapshot(i);
-        boolean ok = true;
-        for (ItemStack drop : drops) {
-            if (drop == null || drop.isEmpty()) continue;
-            if (!insertOutput(drop).isEmpty()) {
-                ok = false;
-                break;
-            }
-        }
-        for (int i = 0; i < before.length; i++) items.setStackInSlot(i, before[i]);
-        return ok;
     }
 }

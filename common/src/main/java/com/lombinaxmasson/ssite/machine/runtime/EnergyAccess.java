@@ -11,7 +11,7 @@ import net.minecraft.core.Direction;
 import javax.annotation.Nullable;
 
 /**
- * Energy buffers, emission and bound-part supply for one behavior machine.
+ * Energy buffers and emission for one behavior machine.
  * Obtained through {@link MachineBehaviorContext#energy()} and valid only during the same
  * behavior callback as its context. Every operation executes immediately on the server.
  * <p>
@@ -19,8 +19,7 @@ import javax.annotation.Nullable;
  * requests throw before the machine changes. Implementations must check these conditions before
  * changing machine state and must never report more transferred units than the request.
  * Emission methods return exact {@link EnergyTransfer} accounting built from the packets the host
- * actually accepted, so {@link EnergyTransfer#transferredUnits()} is authoritative and may include
- * a partial packet for a part buffer.
+ * actually accepted, so {@link EnergyTransfer#transferredUnits()} is authoritative.
  */
 public interface EnergyAccess {
     /**
@@ -61,17 +60,6 @@ public interface EnergyAccess {
     EnergyTransfer emitFromFaces(long packetSize, long packetCount);
 
     /**
-     * Emits through the formed structure's controller-backed energy-output parts. Each part's
-     * role and per-cell output faces are checked; the controller block's output faces are not used.
-     * Uses the declared output type/packet limits and debits only packets accepted by neighbors.
-     * An unformed structure or one without such parts accepts zero. Parts with their own energy
-     * storage instead use {@link #transferToPart}. Hosts predating this entry point reject the call.
-     */
-    default EnergyTransfer emitFromPorts(long packetSize, long packetCount) {
-        throw new UnsupportedOperationException("Structure port emission is not bound by this host");
-    }
-
-    /**
      * Sends {@code packetCount} packets of {@code packetSize} to the block entity at {@code target},
      * entering it through {@code side}. It uses the declared output type and packet limits and
      * spends {@code abs(packetSize)} stored units for each packet the target accepts.
@@ -83,24 +71,4 @@ public interface EnergyAccess {
      * nothing. A request above the declared maximum throws.
      */
     EnergyTransfer emitTo(BlockPos target, @Nullable Direction side, long packetSize, long packetCount);
-
-    /**
-     * Moves up to {@code packetCount} packets of {@code packetSize} from this machine's main
-     * buffer into the named bound part and arms it. The part emits on its own tick.
-     * This debits the main buffer for every accepted unit, including a partial packet.
-     * It does not require the machine to declare output faces, but a machine whose stored energy
-     * has a declared type only feeds a matching part. A request the part's output declaration
-     * rejects throws. The returned units describe the buffer transfer, not energy already
-     * delivered to the part's neighbors.
-     */
-    EnergyTransfer transferToPart(String part, long packetSize, long packetCount);
-
-    /**
-     * Supplies externally accounted energy to a bound two-way part and arms its output.
-     * This NEVER debits this machine's buffers: the caller keeps its own accounting and must
-     * debit exactly {@link EnergyTransfer#transferredUnits()} from its source, including any
-     * partial packet. A missing part, wrong role or wrong energy type accepts zero.
-     * A request the part's output declaration rejects throws.
-     */
-    EnergyTransfer supplyPart(String part, EnergyType type, long packetSize, long packetCount);
 }

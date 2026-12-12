@@ -30,7 +30,7 @@ public interface MachineBehaviorContext {
     /** Tanks owned by this machine. */
     FluidAccess fluids();
 
-    /** Energy buffers, emission and bound-part supply. */
+    /** Energy buffers and emission. */
     EnergyAccess energy();
 
     /** Formed-layout bindings and repeat counts. */
@@ -39,7 +39,7 @@ public interface MachineBehaviorContext {
     /** Toggles, progress and the working-face flag. */
     MachinePanel panel();
 
-    /** Interaction with blocks and item entities outside this machine. */
+    /** Compressed gas delivery to adjacent blocks. */
     WorldAccess world();
 
     BehaviorState state();

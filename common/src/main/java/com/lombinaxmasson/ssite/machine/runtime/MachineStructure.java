@@ -13,7 +13,6 @@ import gregtech.api.addon.platform.PartBehavior;
 import gregtech.api.addon.platform.PartContext;
 import gregtech.api.addon.platform.StructureCell;
 import gregtech.api.addon.platform.StructureProblem;
-import gregtech.api.energy.EnergyOutput;
 import gregtech.api.multiblock.StructureLayout;
 import gregtech.api.multiblock.StructureRole;
 import gregtech.content.blockentity.machine.AddonEnergyPartBlockEntity;
@@ -131,14 +130,6 @@ public final class MachineStructure implements StructureAccess {
     public List<StructureProblem> diagnose() {
         return machine instanceof MachineControllerBlockEntity controller
                 ? StructureDiagnostic.inspect(controller) : List.of();
-    }
-
-    @Nullable
-    EnergyPartView boundEnergyPart(String name) {
-        if (!formed || name == null) return null;
-        for (EnergyPart part : energyParts)
-            if (part instanceof EnergyPartView view && view.name().equals(name)) return view;
-        return null;
     }
 
     void setFormed(boolean value) {
@@ -288,19 +279,6 @@ public final class MachineStructure implements StructureAccess {
         @Override
         public boolean satisfied() {
             return part.satisfied();
-        }
-
-        boolean controllerInput() {
-            return output() != null && part.declaration().energyInput() != null;
-        }
-
-        @Nullable
-        EnergyOutput output() {
-            return part.declaration().energy();
-        }
-
-        String outputType() {
-            return part.outputType();
         }
     }
 
