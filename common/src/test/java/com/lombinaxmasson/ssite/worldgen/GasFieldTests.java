@@ -162,41 +162,44 @@ public final class GasFieldTests {
     }
 
     private static void ledgerSharedAcrossExtractors() {
-        GasFieldLedger.reset();
+        GasFieldLedger ledger = new GasFieldLedger();
         GasFieldPlan plan = findPlan(0L);
         int quota = plan.quotaPerTick();
         int first = Math.max(1, quota / 2);
-        check(GasFieldLedger.request("minecraft:overworld", 100L, plan, first), "first extractor fits");
-        check(!GasFieldLedger.request("minecraft:overworld", 100L, plan, quota - first + 1),
+        check(ledger.request(100L, plan, first), "first extractor fits");
+        check(!ledger.request(100L, plan, quota - first + 1),
                 "second extractor must not exceed the shared field cap");
-        check(GasFieldLedger.request("minecraft:overworld", 100L, plan, quota - first),
+        check(ledger.request(100L, plan, quota - first),
                 "remaining quota is shared, not duplicated");
-        check(GasFieldLedger.used("minecraft:overworld", 100L, plan) == quota,
+        check(ledger.remaining(100L, plan) == 0,
                 "both extractors draw from one ledger");
     }
 
     private static void ledgerResetsEachTick() {
-        GasFieldLedger.reset();
+        GasFieldLedger ledger = new GasFieldLedger();
         GasFieldPlan plan = findPlan(0L);
-        check(GasFieldLedger.request("minecraft:overworld", 100L, plan, plan.quotaPerTick()),
+        check(ledger.request(100L, plan, plan.quotaPerTick()),
                 "full quota fits in one tick");
-        check(GasFieldLedger.used("minecraft:overworld", 101L, plan) == 0,
+        check(new GasFieldLedger().remaining(100L, plan) == plan.quotaPerTick(),
+                "another world with the same seed and tick has its own budget");
+        check(ledger.remaining(101L, plan) == plan.quotaPerTick(),
                 "next tick starts with a fresh budget");
-        check(GasFieldLedger.request("minecraft:overworld", 101L, plan, plan.quotaPerTick()),
+        check(ledger.request(101L, plan, plan.quotaPerTick()),
                 "the same budget is available again next tick");
+        check(ledger.remaining(100L, plan) == plan.quotaPerTick(), "a clock rollback discards stale usage");
     }
 
     private static void ledgerSeparatesFields() {
-        GasFieldLedger.reset();
+        GasFieldLedger ledger = new GasFieldLedger();
         GasFieldPlan first = findPlan(0L);
         GasFieldPlan second = null;
         for (int step = GasFieldPlan.REGION_CHUNKS; second == null && step < 400; step += GasFieldPlan.REGION_CHUNKS) {
             second = GasFieldPlan.at(1L, first.anchorChunkX() + step, first.anchorChunkZ());
         }
         check(second != null && !first.equals(second), "expected a second, different field");
-        check(GasFieldLedger.request("minecraft:overworld", 200L, first, first.quotaPerTick()),
+        check(ledger.request(200L, first, first.quotaPerTick()),
                 "first field is full");
-        check(GasFieldLedger.request("minecraft:overworld", 200L, second, second.quotaPerTick()),
+        check(ledger.request(200L, second, second.quotaPerTick()),
                 "second field keeps its own budget");
     }
 

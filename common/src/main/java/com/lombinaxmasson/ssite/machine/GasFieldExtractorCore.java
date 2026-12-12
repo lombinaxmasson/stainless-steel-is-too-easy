@@ -1,12 +1,15 @@
 package com.lombinaxmasson.ssite.machine;
 
+import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import com.lombinaxmasson.ssite.worldgen.GasFieldPlan;
+import gregtech.api.addon.platform.AddonFluids;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
-/** Shared constants and well scan for the KU gas-field extraction rig. */
+/** Field selection, shared quota and output for the KU drilling rig. */
 public final class GasFieldExtractorCore {
 
     public static final String MACHINE_TYPE = "gas_field_extractor";
@@ -28,6 +31,52 @@ public final class GasFieldExtractorCore {
     private static final ResourceLocation GAS_SPRING = ResourceLocation.tryBuild("gt6ce", "fluid_spring_gas_natural_gas");
 
     private GasFieldExtractorCore() {}
+
+    private static final int OUT = 0;
+
+    static void tick(MachineBehaviorContext context) {
+        boolean formed = context.structure().formed();
+        context.state().setInt(K_FORMED, formed ? 1 : 0);
+        int status = formed ? extract(context) : ST_UNFORMED;
+        context.state().setInt(K_STATUS, status);
+        context.panel().working(status == ST_WORKING);
+    }
+
+    private static int extract(MachineBehaviorContext context) {
+        Level level = context.level();
+        GasFieldPlan plan = GasFieldPlan.at(level, context.pos());
+        if (plan == null) return ST_NO_FIELD;
+
+        var state = context.state();
+        long now = level.getGameTime();
+        long scanned = state.getLong(K_SCAN_TICK);
+        int wells = state.getInt(K_WELLS);
+        if (scanned <= 0 || now < scanned || now - scanned >= RESCAN_TICKS) {
+            wells = countWells(level, context.pos());
+            state.setInt(K_WELLS, wells);
+            state.setLong(K_SCAN_TICK, now);
+        }
+        if (wells <= 0) return ST_NO_WELLS;
+        if (context.energy().mainStored() < KU_PER_TICK) return ST_WAIT_KU;
+
+        var fluids = context.fluids();
+        var gas = AddonFluids.still(RAW_GAS, wanted(wells, plan, TANK_CAPACITY));
+        if (gas == null || gas.isEmpty()) return ST_NO_FIELD;
+        int amount = fluids.fill(OUT, gas, true);
+        if (amount == 0) return ST_OUTPUT_BLOCKED;
+
+        GasFieldLedger ledger = GasFieldLedger.forLevel(level);
+        boolean granted = ledger.request(now, plan, amount);
+        state.setInt(K_BUDGET, ledger.remaining(now, plan));
+        if (!granted) return ST_QUOTA;
+
+        context.energy().consumeMain(KU_PER_TICK);
+        gas.setAmount(amount);
+        fluids.fill(OUT, gas, false);
+        int pushed = context.world().pushCompressedGas(Direction.UP, gas);
+        if (pushed > 0) fluids.drain(OUT, pushed, false);
+        return ST_WORKING;
+    }
 
     public static int countWells(Level level, BlockPos controller) {
         int wells = 0;
