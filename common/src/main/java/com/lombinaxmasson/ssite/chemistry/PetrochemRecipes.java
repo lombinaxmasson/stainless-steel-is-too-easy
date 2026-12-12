@@ -1,9 +1,7 @@
 package com.lombinaxmasson.ssite.chemistry;
 
-import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.amounts;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.circuit;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.dust;
-import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.fields;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.item;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.row;
 
@@ -25,25 +23,22 @@ public final class PetrochemRecipes {
 
     private static void crudeRefining() {
         // GT6CE already distills every crude oil (ChemicalRecipeLoader); reuse its petrol.
-        steamCrack("petrol", "Petrol",
-                fields("Hydrogen", "Methane", "Ethylene", "Propylene", "GenGas_CFourFraction", "GenLiquid_PyrolysisGasoline"),
-                amounts(5, 15, 30, 15, 10, 20));
-        steamCrack("raffinate", "GenLiquid_Raffinate",
-                fields("Hydrogen", "Methane", "Ethylene", "Propylene", "GenGas_CFourFraction", "GenLiquid_PyrolysisGasoline"),
-                amounts(5, 10, 40, 20, 10, 10));
+        row("gt.recipe.steamcracking", "crack/petrol")
+                .fluidIn("Steam", 1000, "Petrol", 100)
+                .fluidOut("Hydrogen", 5, "Methane", 15, "Ethylene", 30)
+                .fluidOut("Propylene", 15, "GenGas_CFourFraction", 10, "GenLiquid_PyrolysisGasoline", 20)
+                .add(64, 16);
+        row("gt.recipe.steamcracking", "crack/raffinate")
+                .fluidIn("Steam", 1000, "GenLiquid_Raffinate", 100)
+                .fluidOut("Hydrogen", 5, "Methane", 10, "Ethylene", 40)
+                .fluidOut("Propylene", 20, "GenGas_CFourFraction", 10, "GenLiquid_PyrolysisGasoline", 10)
+                .add(64, 16);
         row("gt.recipe.catalyticcracking", "reform/petrol")
                 .in(dust("Platinum", 1))
                 .fluidIn("Petrol", 1000)
                 .fluidOut("GenLiquid_Reformate", 800, "Hydrogen", 300, "Propane", 100)
                 .keep(0)
                 .add(160, 48);
-    }
-
-    private static void steamCrack(String label, String feed, String[] outFields, int[] outAmounts) {
-        row("gt.recipe.steamcracking", "crack/" + label)
-                .fluidIn("Steam", 1000, feed, 100)
-                .fluidOut(outFields, outAmounts)
-                .add(64, 16);
     }
 
     // ── Card 3: BTX furfural extraction and solvent recycle ──
@@ -70,8 +65,8 @@ public final class PetrochemRecipes {
                 .add(120, 32);
         row("gt.recipe.distillationtower", "btex/distill")
                 .fluidIn("GenLiquid_BTEX", 1000)
-                .fluidOut(fields("GenLiquid_Benzene", "GenLiquid_Toluene", "GenLiquid_Ethylbenzene", "GenLiquid_Xylene", "Fuel"),
-                        amounts(350, 300, 80, 220, 50))
+                .fluidOut("GenLiquid_Benzene", 350, "GenLiquid_Toluene", 300, "GenLiquid_Ethylbenzene", 80)
+                .fluidOut("GenLiquid_Xylene", 220, "Fuel", 50)
                 .add(160, 64);
         row("gt.recipe.distillery", "btex/early")
                 .in(circuit(2))
@@ -227,8 +222,8 @@ public final class PetrochemRecipes {
                 .add(200, 32);
         row("gt.recipe.distillationtower", "c5/distill")
                 .fluidIn("GenLiquid_DimerizedCFiveFraction", 1000)
-                .fluidOut(fields("GenLiquid_Isoprene", "GenLiquid_Pentane", "GenLiquid_Dicyclopentadiene", "GenLiquid_Naphtha"),
-                        amounts(360, 380, 130, 130))
+                .fluidOut("GenLiquid_Isoprene", 360, "GenLiquid_Pentane", 380)
+                .fluidOut("GenLiquid_Dicyclopentadiene", 130, "GenLiquid_Naphtha", 130)
                 .add(160, 64);
         row("gt.recipe.calciner", "c5/dcpd-crack")
                 .in(circuit(1))
@@ -242,8 +237,8 @@ public final class PetrochemRecipes {
                 .add(200, 32);
         row("gt.recipe.steamcracking", "c5/pentane-crack")
                 .fluidIn("Steam", 1000, "GenLiquid_Pentane", 100)
-                .fluidOut(fields("Hydrogen", "Methane", "Ethylene", "Propylene", "GenGas_CFourFraction"),
-                        amounts(4, 18, 38, 18, 8))
+                .fluidOut("Hydrogen", 4, "Methane", 18, "Ethylene", 38)
+                .fluidOut("Propylene", 18, "GenGas_CFourFraction", 8)
                 .add(64, 16);
     }
 

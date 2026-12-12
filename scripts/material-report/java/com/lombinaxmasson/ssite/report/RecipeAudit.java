@@ -29,8 +29,9 @@ import java.util.stream.Collectors;
 public final class RecipeAudit {
     private static final Gson JSON = new GsonBuilder().setPrettyPrinting().create();
     private static final String SCOPE = "本审计只读取 SSITE 的符号配方声明、本仓库合成 JSON 与坩埚反应，不启动 Minecraft，"
-            + "也不扫描宿主自动生成的配方，因此不能判断本附属配方是否与宿主配方重复。展示行是机器行为说明，"
-            + "不等于 GT 配方已经注册；保留槽不视为消费；选择器与合成标签不展开为具体物品；"
+            + "也不扫描宿主自动生成的配方，因此不能判断本附属配方是否与宿主配方重复。"
+            + "JSON 的 executable 字段统计非展示声明，实际注册和设备可用性需进游戏核对。"
+            + "保留槽不视为消费；选择器与合成标签不展开为具体物品；"
             + "合成中的 ssite 材料物品 ID 按前缀/材料命名约定映射到声明形态，命名不一致时会漏配；"
             + "自定义机器的实际 tick 行为可能超出声明。编译期审计不代替游戏内注册和生存验收。";
     private static final String CRUCIBLE_SOURCE = "common/src/main/resources/META-INF/services/"
@@ -45,6 +46,7 @@ public final class RecipeAudit {
     public record Flow(String key, String label, String kind, List<Evidence> producers, List<Evidence> consumers) {}
     public record Duplicate(String map, String signature, List<String> recipes) {}
     public record Issue(String category, String recipe, String map, String detail, String source) {}
+    // Keep the JSON field "executable" for existing readers. It counts non-display declarations only.
     public record MapCount(String map, int executable, int display) {
         public int total() {
             return executable + display;
@@ -65,7 +67,7 @@ public final class RecipeAudit {
         Audit audit = analyze(catalog);
         write(audit, repository, output);
         System.out.println("Recipe audit: " + audit.declarations() + " declarations ("
-                + audit.executable() + " executable, " + audit.display() + " display), "
+                + audit.executable() + " non-display, " + audit.display() + " display), "
                 + audit.crafting() + " crafting, " + audit.crucible() + " crucible; "
                 + audit.terminals().size() + " terminal outputs, "
                 + audit.externalInputs().size() + " external inputs, "
@@ -188,6 +190,15 @@ public final class RecipeAudit {
         if (!mappedIds.isEmpty()) diagnostics.add("合成中的 " + mappedIds.size()
                 + " 个 ssite 材料物品 ID 按命名约定映射到声明形态；宿主命名不一致时会漏配");
         if (selectors > 0) diagnostics.add("配方中的 " + selectors + " 个选择器槽未纳入具体物品覆盖统计");
+        List<String> conditional = recipes.stream().filter(row -> !row.displayOnly() && !row.distinctFluids().isEmpty())
+                .map(RecipeDeclaration::label).toList();
+        if (!conditional.isEmpty()) diagnostics.add(conditional.size() + " 条非展示声明要求流体均已注册且彼此不同，"
+                + "条件不满足时跳过注册。涉及 " + String.join("、", conditional) + "。");
+        for (MapCount map : maps) {
+            if (map.map().equals("gt.recipe.calciner") && map.executable() > 0)
+                diagnostics.add("gt.recipe.calciner 有 " + map.executable()
+                        + " 条非展示声明，GT6CE 1.0.7 中读取此表的可放置设备仍待核对。");
+        }
         if (!catalog.diagnostics().isEmpty())
             diagnostics.add("材料报告另有 " + catalog.diagnostics().size() + " 条覆盖提示，见材料报告");
 
@@ -287,18 +298,20 @@ public final class RecipeAudit {
     }
 
     private static String signature(RecipeDeclaration recipe) {
+        // Slot order binds kept inputs and output chances to the corresponding items.
         return "in=" + itemRefs(recipe.itemInputs()) + " keep=" + recipe.keptInputs()
                 + " out=" + itemRefs(recipe.itemOutputs()) + " chances=" + recipe.outputChances()
                 + " fin=" + fluidRefs(recipe.fluidInputs()) + " fout=" + fluidRefs(recipe.fluidOutputs())
-                + " " + recipe.duration() + "t/" + recipe.perTick() + "eu";
+                + " distinct=" + recipe.distinctFluids()
+                + " " + recipe.duration() + "t/" + recipe.perTick() + " per tick";
     }
 
     private static List<String> itemRefs(List<ItemRef> items) {
-        return items.stream().map(item -> itemLabel(item) + "×" + item.count()).sorted().toList();
+        return items.stream().map(item -> itemLabel(item) + "×" + item.count()).toList();
     }
 
     private static List<String> fluidRefs(List<FluidRef> fluids) {
-        return fluids.stream().map(fluid -> fluid.field() + "×" + fluid.amount()).sorted().toList();
+        return fluids.stream().map(fluid -> fluid.field() + "×" + fluid.amount()).toList();
     }
 
     private static String itemLabel(ItemRef item) {
@@ -357,7 +370,7 @@ public final class RecipeAudit {
         StringBuilder text = new StringBuilder("# 配方覆盖审计\n\n> 自动生成，勿手改。平台：");
         text.append(md(audit.platform())).append("。\n\n").append(SCOPE).append("\n\n")
                 .append("统计：").append(audit.declarations()).append(" 条声明（").append(audit.executable())
-                .append(" 可执行 / ").append(audit.display()).append(" 展示）；").append(audit.crafting())
+                .append(" 非展示声明 / ").append(audit.display()).append(" 展示声明）；").append(audit.crafting())
                 .append(" 条合成；").append(audit.crucible()).append(" 条坩埚；")
                 .append(audit.terminals().size()).append(" 个终端产物；")
                 .append(audit.externalInputs().size()).append(" 个外部供给输入；")
@@ -382,7 +395,7 @@ public final class RecipeAudit {
         }
         text.append("## 重复声明（").append(audit.duplicates().size()).append(" 组）\n\n");
         if (audit.duplicates().isEmpty()) {
-            text.append("未发现完全相同的可执行声明。\n\n");
+            text.append("未发现完全相同的非展示声明。\n\n");
         } else {
             text.append("| 表 | 配方 | 签名 |\n|---|---|---|\n");
             for (Duplicate duplicate : audit.duplicates())
@@ -416,7 +429,7 @@ public final class RecipeAudit {
             text.append('\n');
         }
         text.append("## 展示行（").append(audit.displayRows().size()).append("）\n\n")
-                .append("这些声明只描述机器行为，不是 GT 机器配方表里的可执行行。\n\n");
+                .append("展示行描述机器行为，实际加工由相应的机器逻辑或动态配方提供。\n\n");
         if (audit.displayRows().isEmpty()) {
             text.append("未发现。\n\n");
         } else {
@@ -438,7 +451,7 @@ public final class RecipeAudit {
             text.append('\n');
         }
         text.append("## 配方表统计（").append(audit.maps().size()).append("）\n\n")
-                .append("| 表 | 可执行 | 展示 | 合计 |\n|---|---|---|---|\n");
+                .append("| 表 | 非展示声明 | 展示声明 | 合计 |\n|---|---|---|---|\n");
         for (MapCount map : audit.maps())
             text.append("| ").append(md(map.map())).append(" | ").append(map.executable()).append(" | ")
                     .append(map.display()).append(" | ").append(map.total()).append(" |\n");
@@ -463,7 +476,7 @@ public final class RecipeAudit {
 
     private static String categoryName(String category) {
         return switch (category) {
-            case "recipe" -> "可执行配方";
+            case "recipe" -> "非展示声明";
             case "display" -> "展示行";
             case "crafting" -> "合成";
             case "crucible" -> "坩埚（材料级）";

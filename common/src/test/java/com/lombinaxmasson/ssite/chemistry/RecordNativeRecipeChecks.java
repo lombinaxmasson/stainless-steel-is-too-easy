@@ -49,15 +49,12 @@ public final class RecordNativeRecipeChecks {
     }
 
     private static void everyStagePreservesCanonicalTrack() {
-        for (String label : List.of("m8-01/cut-master", "m8-01/nickel-stamper",
-                "m8-01/press-vinyl", "m8-02/record-cdr")) {
-            int source = RecordManufacturing.sourceInput(label);
-            int[] kept = switch (label) {
-                case "m8-01/cut-master" -> new int[]{1, 2};
-                case "m8-01/press-vinyl" -> new int[]{2};
-                case "m8-02/record-cdr" -> new int[]{1};
-                default -> new int[0];
-            };
+        var stages = ChemistryRecipes.declarations().stream().filter(row -> row.trackSource() != null).toList();
+        check(stages.size() == 4, "all four track-bearing recipes are declared");
+        for (var stage : stages) {
+            String label = stage.label();
+            int source = stage.trackSource();
+            int[] kept = stage.keptInputs().stream().mapToInt(Integer::intValue).toArray();
             AddonRecipes.Line display = display(source, kept);
             AddonRecipes.Dynamic provider = RecordDynamicRecipes.provider(display, source,
                     Map.of(FIRST.id(), FIRST, SECOND.id(), SECOND)::get);

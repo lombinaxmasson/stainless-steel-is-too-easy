@@ -13,11 +13,8 @@ final class RecordDynamicRecipes {
     private RecordDynamicRecipes() {}
 
     static void register(RecipeDeclaration declaration, AddonRecipes.Line display) {
-        int source = RecordManufacturing.sourceInput(declaration.label());
-        if (source < 0) return;
-        if (!declaration.displayOnly()) {
-            throw new IllegalArgumentException("Track-bearing recipes require display-only declarations");
-        }
+        Integer source = declaration.trackSource();
+        if (source == null) return;
         AddonRecipes.map(declaration.map()).addDynamic(provider(display, source, RecordServer::track));
     }
 

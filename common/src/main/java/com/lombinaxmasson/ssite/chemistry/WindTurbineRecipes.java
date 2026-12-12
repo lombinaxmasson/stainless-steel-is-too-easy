@@ -1,5 +1,7 @@
 package com.lombinaxmasson.ssite.chemistry;
 
+import com.lombinaxmasson.ssite.SsiteItemIds;
+
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.item;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.row;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.vanillaItem;
@@ -15,7 +17,7 @@ final class WindTurbineRecipes {
                 .add(200, 128);
         row("gt.recipe.press", "wind-turbine/fiberglass-rotor")
                 .in(item("plate", "FiberReinforcedEpoxy", 16), item("rotor", "StainlessSteel", 1))
-                .out(vanillaItem("ssite:fiberglass_wind_rotor", 1))
+                .out(vanillaItem("ssite:" + SsiteItemIds.WIND_ROTOR, 1))
                 .add(400, 128);
     }
 }

@@ -125,12 +125,6 @@ public final class ChemistryRecipes {
             return fluidIn(f1, a1).fluidIn(f2, a2).fluidIn(f3, a3);
         }
 
-        Row fluidIn(String[] fields, int[] amounts) {
-            if (fields == null) return this;
-            for (int i = 0; i < fields.length; i++) fluidIn(fields[i], amounts[i]);
-            return this;
-        }
-
         Row fluidOut(String field, int amount) {
             fluidOutputs.add(new FluidRef(field, amount));
             return this;
@@ -142,12 +136,6 @@ public final class ChemistryRecipes {
 
         Row fluidOut(String f1, int a1, String f2, int a2, String f3, int a3) {
             return fluidOut(f1, a1).fluidOut(f2, a2).fluidOut(f3, a3);
-        }
-
-        Row fluidOut(String[] fields, int[] amounts) {
-            if (fields == null) return this;
-            for (int i = 0; i < fields.length; i++) fluidOut(fields[i], amounts[i]);
-            return this;
         }
 
         Row chances(int... chances) {
@@ -166,21 +154,25 @@ public final class ChemistryRecipes {
         }
 
         void add(long duration, long perTick) {
-            submit(duration, perTick, false);
+            submit(duration, perTick, false, null);
         }
 
         void display(long duration, long perTick) {
-            submit(duration, perTick, true);
+            submit(duration, perTick, true, null);
         }
 
-        private void submit(long duration, long perTick, boolean displayOnly) {
+        void displayWithTrackFrom(int slot, long duration, long perTick) {
+            submit(duration, perTick, true, slot);
+        }
+
+        private void submit(long duration, long perTick, boolean displayOnly, Integer trackSource) {
             List<RecipeDeclaration> collector = COLLECTOR.get();
             if (collector == null) {
                 throw new IllegalStateException("Recipe declarations require a collection scope");
             }
             collector.add(new RecipeDeclaration(map, label, itemInputs, itemOutputs,
                     fluidInputs, fluidOutputs, duration, perTick, outputChances, keptInputs,
-                    displayOnly, distinctFluids, source));
+                    displayOnly, distinctFluids, source, trackSource));
         }
 
         private static List<Integer> integers(int[] values) {
@@ -214,13 +206,5 @@ public final class ChemistryRecipes {
 
     static ItemRef circuit(int n) {
         return new ItemRef(ItemKind.SELECTOR, "", "", "", 1, n);
-    }
-
-    static String[] fields(String... names) {
-        return names;
-    }
-
-    static int[] amounts(int... values) {
-        return values;
     }
 }

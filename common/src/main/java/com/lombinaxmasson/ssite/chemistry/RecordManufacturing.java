@@ -1,9 +1,13 @@
 package com.lombinaxmasson.ssite.chemistry;
 
+import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.ItemRef;
+import com.lombinaxmasson.ssite.media.RecordCatalog;
 import com.lombinaxmasson.ssite.media.RecordTrack;
 
 import java.util.function.Function;
 import java.util.function.Predicate;
+
+import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.item;
 
 /** Track selection shared by native recipe providers and registry-independent checks. */
 final class RecordManufacturing {
@@ -11,13 +15,12 @@ final class RecordManufacturing {
 
     record Selection<T>(T source, RecordTrack track) {}
 
-    static int sourceInput(String label) {
-        return switch (label) {
-            case "m8-01/cut-master", "m8-02/record-cdr" -> 1;
-            case "m8-01/nickel-stamper" -> 0;
-            case "m8-01/press-vinyl" -> 2;
-            default -> -1;
-        };
+    static final ItemRef TEMPLATE = item(RecordCatalog.TEMPLATE_PREFIX, RecordCatalog.TEMPLATE_MATERIAL, 1);
+    static final ItemRef CUT_MASTER = item("recordCutMaster", "Aluminium", 1);
+    static final ItemRef STAMPER = item("recordStamper", "Nickel", 1);
+
+    static boolean isCarrier(ItemRef item) {
+        return TEMPLATE.equals(item) || CUT_MASTER.equals(item) || STAMPER.equals(item);
     }
 
     static <T> Selection<T> select(Iterable<T> inputs, Predicate<T> accepts,

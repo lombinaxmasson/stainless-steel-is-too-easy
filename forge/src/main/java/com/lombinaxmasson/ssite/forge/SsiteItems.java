@@ -1,6 +1,7 @@
 package com.lombinaxmasson.ssite.forge;
 
 import com.lombinaxmasson.ssite.SsiteAddon;
+import com.lombinaxmasson.ssite.SsiteItemIds;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -11,7 +12,7 @@ final class SsiteItems {
             DeferredRegister.create(ForgeRegistries.ITEMS, SsiteAddon.MOD_ID);
 
     static {
-        ITEMS.register("fiberglass_wind_rotor", () -> new Item(new Item.Properties().stacksTo(1)));
+        ITEMS.register(SsiteItemIds.WIND_ROTOR, () -> new Item(new Item.Properties().stacksTo(1)));
     }
 
     private SsiteItems() {}

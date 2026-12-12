@@ -1,9 +1,7 @@
 package com.lombinaxmasson.ssite.chemistry;
 
-import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.amounts;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.circuit;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.dust;
-import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.fields;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.item;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.row;
 
@@ -195,8 +193,8 @@ public final class WaterRecipes {
                 .add(160, 48);
         row("gt.recipe.distillationtower", "brine/bromine")
                 .fluidIn("GenGas_CrudeBromine", 2000)
-                .fluidOut(fields("GenGas_Bromine", "GenGas_Iodine", "GenGas_Chlorine", "GenGas_HydrochloricAcid"),
-                        amounts(1500, 200, 200, 100))
+                .fluidOut("GenGas_Bromine", 1500, "GenGas_Iodine", 200)
+                .fluidOut("GenGas_Chlorine", 200, "GenGas_HydrochloricAcid", 100)
                 .add(160, 64);
         row("gt.recipe.distillery", "brine/bromine-early")
                 .in(circuit(1))

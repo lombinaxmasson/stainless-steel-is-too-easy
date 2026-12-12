@@ -17,7 +17,8 @@ public record RecipeDeclaration(
         List<Integer> keptInputs,
         boolean displayOnly,
         List<DistinctFluids> distinctFluids,
-        Source source
+        Source source,
+        Integer trackSource
 ) {
     public RecipeDeclaration {
         Objects.requireNonNull(map);
@@ -30,6 +31,10 @@ public record RecipeDeclaration(
         keptInputs = List.copyOf(keptInputs);
         distinctFluids = List.copyOf(distinctFluids);
         Objects.requireNonNull(source);
+        if (trackSource != null && (!displayOnly || trackSource < 0 || trackSource >= itemInputs.size()
+                || !RecordManufacturing.isCarrier(itemInputs.get(trackSource)))) {
+            throw new IllegalArgumentException(label + ": invalid track source slot " + trackSource);
+        }
     }
 
     public enum ItemKind { MATERIAL, VANILLA, SELECTOR }

@@ -117,7 +117,7 @@ public final class RecordDynamicRecipeTests {
 
     private static ItemRef source(String label) {
         RecipeDeclaration declaration = row(label);
-        return declaration.itemInputs().get(RecordManufacturing.sourceInput(label));
+        return declaration.itemInputs().get(declaration.trackSource());
     }
 
     private static RecipeDeclaration row(String label) {

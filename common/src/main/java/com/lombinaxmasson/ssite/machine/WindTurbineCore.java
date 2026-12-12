@@ -1,5 +1,6 @@
 package com.lombinaxmasson.ssite.machine;
 
+import com.lombinaxmasson.ssite.SsiteItemIds;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,7 +18,7 @@ public final class WindTurbineCore {
     public static final String K_SPEED = "wind.speed";
     static final int ROTOR_SLOT = 0;
 
-    private static final ResourceLocation ROTOR = ResourceLocation.tryBuild("ssite", "fiberglass_wind_rotor");
+    private static final ResourceLocation ROTOR = ResourceLocation.tryBuild("ssite", SsiteItemIds.WIND_ROTOR);
     private static final String MESSAGE = "ssite.wind_turbine.";
     private static final String K_BRAKED = "wind.braked";
     private final WindTurbineEnvironment environment = new WindTurbineEnvironment();

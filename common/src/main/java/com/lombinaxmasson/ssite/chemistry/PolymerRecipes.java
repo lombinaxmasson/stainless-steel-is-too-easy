@@ -1,9 +1,7 @@
 package com.lombinaxmasson.ssite.chemistry;
 
-import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.amounts;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.circuit;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.dust;
-import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.fields;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.item;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.row;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.vanillaItem;
@@ -432,8 +430,8 @@ public final class PolymerRecipes {
         row("gt.recipe.mixer", "c4/crosslinked-polystyrene")
                 .in(circuit(2))
                 .out(dust("CrosslinkedPolystyrene", 1))
-                .fluidIn(fields("GenLiquid_Styrene", "GenLiquid_Divinylbenzene", "GenLiquid_DeionizedWater",
-                        "GenLiquid_CumeneHydroperoxide"), amounts(900, 100, 1000, 10))
+                .fluidIn("GenLiquid_Styrene", 900, "GenLiquid_Divinylbenzene", 100)
+                .fluidIn("GenLiquid_DeionizedWater", 1000, "GenLiquid_CumeneHydroperoxide", 10)
                 .fluidOut("DistW", 1000)
                 .keep(0)
                 .add(200, 48);
@@ -526,7 +524,8 @@ public final class PolymerRecipes {
         row("gt.recipe.mixer", "c5/isophthalic-acid")
                 .in(dust("Cobalt", 1), dust("Manganese", 1))
                 .out(dust("IsophthalicAcid", 1))
-                .fluidIn(fields("GenLiquid_MetaXylene", "GenLiquid_AceticAcid", "GenGas_Bromine", "Oxygen"), amounts(1000, 100, 10, 3000))
+                .fluidIn("GenLiquid_MetaXylene", 1000, "GenLiquid_AceticAcid", 100)
+                .fluidIn("GenGas_Bromine", 10, "Oxygen", 3000)
                 .fluidOut("DistW", 2000)
                 .keep(0, 1)
                 .add(300, 96);
@@ -822,14 +821,14 @@ public final class PolymerRecipes {
                 .add(200, 64);
         row("gt.recipe.mixer", "c8/raw-sbr")
                 .out(dust("RawStyreneButadieneRubber", 1))
-                .fluidIn(fields("GenGas_Butadiene", "GenLiquid_Styrene", "GenLiquid_DeionizedWater",
-                        "GenLiquid_CumeneHydroperoxide"), amounts(750, 250, 1000, 10))
+                .fluidIn("GenGas_Butadiene", 750, "GenLiquid_Styrene", 250)
+                .fluidIn("GenLiquid_DeionizedWater", 1000, "GenLiquid_CumeneHydroperoxide", 10)
                 .fluidOut("DistW", 1000)
                 .add(200, 48);
         row("gt.recipe.mixer", "c8/raw-nbr")
                 .out(dust("RawNitrileRubber", 1))
-                .fluidIn(fields("GenGas_Butadiene", "GenLiquid_Acrylonitrile", "GenLiquid_DeionizedWater",
-                        "GenLiquid_CumeneHydroperoxide"), amounts(700, 300, 1000, 10))
+                .fluidIn("GenGas_Butadiene", 700, "GenLiquid_Acrylonitrile", 300)
+                .fluidIn("GenLiquid_DeionizedWater", 1000, "GenLiquid_CumeneHydroperoxide", 10)
                 .fluidOut("DistW", 1000)
                 .add(200, 48);
         row("gt.recipe.mixer", "c8/dichlorobutene")
@@ -1153,45 +1152,28 @@ public final class PolymerRecipes {
     }
 
     private static void emulsionPolymers() {
-        emulsionPolymer("c11/ptfe", 1, new String[]{"GenGas_Tetrafluoroethylene"}, new int[]{1000},
-                "Teflon", 200, 64);
-        emulsionPolymer("c11/pvdf", 2, new String[]{"GenGas_VinylideneFluoride"}, new int[]{1000},
-                "PolyvinylideneFluoride", 200, 64);
-        emulsionPolymer("c11/raw-viton", 3,
-                new String[]{"GenGas_VinylideneFluoride", "GenGas_Hexafluoropropylene"}, new int[]{600, 400},
-                "RawViton", 240, 64);
-        row("gt.recipe.mixer", "c11/nafion")
-                .in(circuit(4), item("dustTiny", "SodiumPersulfate", 1))
-                .out(dust("Nafion", 1))
-                .fluidIn("GenGas_Tetrafluoroethylene", 1000, "GenLiquid_PerfluorosulfonylVinylEther", 1000, "GenLiquid_DeionizedWater", 1000)
-                .fluidOut("DistW", 1000)
-                .keep(0, 1)
+        emulsionPolymer("c11/ptfe", 1, "Teflon")
+                .fluidIn("GenGas_Tetrafluoroethylene", 1000, "GenLiquid_DeionizedWater", 1000)
+                .add(200, 64);
+        emulsionPolymer("c11/pvdf", 2, "PolyvinylideneFluoride")
+                .fluidIn("GenGas_VinylideneFluoride", 1000, "GenLiquid_DeionizedWater", 1000)
+                .add(200, 64);
+        emulsionPolymer("c11/raw-viton", 3, "RawViton")
+                .fluidIn("GenGas_VinylideneFluoride", 600, "GenGas_Hexafluoropropylene", 400)
+                .fluidIn("GenLiquid_DeionizedWater", 1000)
+                .add(240, 64);
+        emulsionPolymer("c11/nafion", 4, "Nafion")
+                .fluidIn("GenGas_Tetrafluoroethylene", 1000, "GenLiquid_PerfluorosulfonylVinylEther", 1000)
+                .fluidIn("GenLiquid_DeionizedWater", 1000)
                 .add(300, 128);
     }
 
-    private static void emulsionPolymer(String label, int circuit, String[] monomers, int[] amounts,
-                                        String product, long duration, long perTick) {
-        row("gt.recipe.mixer", label)
+    private static ChemistryRecipes.Row emulsionPolymer(String label, int circuit, String product) {
+        return row("gt.recipe.mixer", label)
                 .in(circuit(circuit), item("dustTiny", "SodiumPersulfate", 1))
                 .out(dust(product, 1))
-                .fluidIn(appendMonomers(monomers, "GenLiquid_DeionizedWater"), appendAmounts(amounts, 1000))
                 .fluidOut("DistW", 1000)
-                .keep(0, 1)
-                .add(duration, perTick);
-    }
-
-    private static String[] appendMonomers(String[] monomers, String water) {
-        String[] out = new String[monomers.length + 1];
-        System.arraycopy(monomers, 0, out, 0, monomers.length);
-        out[monomers.length] = water;
-        return out;
-    }
-
-    private static int[] appendAmounts(int[] amounts, int waterAmount) {
-        int[] out = new int[amounts.length + 1];
-        System.arraycopy(amounts, 0, out, 0, amounts.length);
-        out[amounts.length] = waterAmount;
-        return out;
+                .keep(0, 1);
     }
 
     private static void vulcanizeViton() {
@@ -1362,7 +1344,8 @@ public final class PolymerRecipes {
                 .add(240, 64);
         row("gt.recipe.distillationtower", "c13/alpha-olefins-distill")
                 .fluidIn("GenLiquid_AlphaOlefins", 1000)
-                .fluidOut(fields("GenGas_OneButene", "GenLiquid_OneOctene", "GenLiquid_OneDecene", "Fuel"), amounts(250, 300, 250, 200))
+                .fluidOut("GenGas_OneButene", 250, "GenLiquid_OneOctene", 300)
+                .fluidOut("GenLiquid_OneDecene", 250, "Fuel", 200)
                 .add(160, 64);
         row("gt.recipe.mixer", "c13/pao")
                 .in(dust("SolidPhosphoricAcid", 1), dust("Nickel", 1))

@@ -7,7 +7,6 @@ import gregtech.api.addon.platform.AddonRecipes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.FluidRef;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.ItemRef;
 
 /** Resolves symbolic declarations after the host's items, fluids and recipe maps exist. */
@@ -20,8 +19,7 @@ final class RecipeRegistration {
         }
         AddonRecipes.Line built = FluidBridge.line(
                 items(declaration.itemInputs()), items(declaration.itemOutputs()),
-                fields(declaration.fluidInputs()), amounts(declaration.fluidInputs()),
-                fields(declaration.fluidOutputs()), amounts(declaration.fluidOutputs()),
+                declaration.fluidInputs(), declaration.fluidOutputs(),
                 declaration.duration(), declaration.perTick(),
                 integers(declaration.outputChances()), integers(declaration.keptInputs()));
         if (built == null) {
@@ -61,14 +59,6 @@ final class RecipeRegistration {
             return ItemStack.EMPTY;
         }
         return new ItemStack(BuiltInRegistries.ITEM.get(id), reference.count());
-    }
-
-    private static String[] fields(List<FluidRef> references) {
-        return references.isEmpty() ? null : references.stream().map(FluidRef::field).toArray(String[]::new);
-    }
-
-    private static int[] amounts(List<FluidRef> references) {
-        return references.isEmpty() ? null : references.stream().mapToInt(FluidRef::amount).toArray();
     }
 
     private static int[] integers(List<Integer> values) {

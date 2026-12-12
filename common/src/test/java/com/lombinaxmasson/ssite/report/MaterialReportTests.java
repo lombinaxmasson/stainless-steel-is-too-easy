@@ -68,7 +68,8 @@ public final class MaterialReportTests {
         malformedNotesFail();
         contributorCoverage(repo);
         recipeAuditRules();
-        recipeAuditCatalog(repo);
+        duplicateAuditPreservesSlotsAndConditions();
+        recipeAuditCatalog(repo, args[1]);
         renderingAndDeterministicOutput(repo);
         System.out.println("MaterialReportTests: all checks passed.");
     }
@@ -235,7 +236,11 @@ public final class MaterialReportTests {
         check(viton.itemInputs().get(1).equals(material("dustTiny", "SodiumPersulfate", 1)), "initiator retains its small prefix");
         check(viton.fluidInputs().equals(List.of(new FluidRef("GenGas_VinylideneFluoride", 600),
                 new FluidRef("GenGas_Hexafluoropropylene", 400), new FluidRef("GenLiquid_DeionizedWater", 1000))),
-                "helper array appends water without changing monomer order or amounts");
+                "water follows the monomers without changing their order or amounts");
+        check(row(rows, "crack/petrol").fluidOutputs().equals(List.of(
+                new FluidRef("Hydrogen", 5), new FluidRef("Methane", 15), new FluidRef("Ethylene", 30),
+                new FluidRef("Propylene", 15), new FluidRef("GenGas_CFourFraction", 10),
+                new FluidRef("GenLiquid_PyrolysisGasoline", 20))), "chained outputs preserve every cracking fraction");
         check(viton.duration() == 240 && viton.perTick() == 64, "helper retains duration and energy");
     }
 
@@ -486,7 +491,7 @@ public final class MaterialReportTests {
         };
     }
 
-    private static void displayRowsRemainSeparate(List<RecipeDeclaration> rows) {
+    private static void displayRowsRemainSeparate(List<RecipeDeclaration> rows) throws Exception {
         Map<String, Long> counts = rows.stream().filter(RecipeDeclaration::displayOnly)
                 .collect(Collectors.groupingBy(RecipeDeclaration::map, Collectors.counting()));
         check(counts.equals(Map.ofEntries(
@@ -501,7 +506,7 @@ public final class MaterialReportTests {
                         Map.entry("ssite.recipe.iodide_deposition_furnace", 1L))),
                 "behavior groups and all four track-bearing manufacturing maps retain their exact display-row counts");
         List<RecipeDeclaration> records = rows.stream()
-                .filter(r -> r.displayOnly() && r.label().startsWith("m8-")).toList();
+                .filter(r -> r.trackSource() != null).toList();
         check(records.size() == 4 && records.stream().collect(Collectors.toMap(
                         RecipeDeclaration::label, RecipeDeclaration::map)).equals(Map.of(
                         "m8-01/cut-master", "ssite.recipe.record_lathe",
@@ -509,6 +514,13 @@ public final class MaterialReportTests {
                         "m8-01/press-vinyl", "gt.recipe.press",
                         "m8-02/record-cdr", "gt.recipe.laserengraver")),
                 "record mastering, electroforming, pressing and CD recording remain the four exact display stages");
+        RecipeDeclaration master = row(records, "m8-01/cut-master");
+        for (int invalid : List.of(-1, 0, master.itemInputs().size())) {
+            expectFailure(() -> new RecipeDeclaration(master.map(), master.label(), master.itemInputs(),
+                    master.itemOutputs(), List.of(), List.of(), master.duration(), master.perTick(),
+                    List.of(), master.keptInputs(), true, List.of(), master.source(), invalid),
+                    "track sources must address an actual carrier input");
+        }
         List<MaterialReport.MaterialRow> recordEvidence = MaterialReport.analyze(List.of(), records);
         for (String id : List.of("ssite:vinyl_record", "ssite:cd_record")) {
             MaterialReport.MaterialRow record = materialRow(recordEvidence, id);
@@ -975,7 +987,7 @@ public final class MaterialReportTests {
                 List.of(new ItemRef(ItemKind.MATERIAL, "dust", "BadInput", "", 0, -1)),
                 List.of(new ItemRef(ItemKind.MATERIAL, "dust", "BadOutput", "", -1, -1)),
                 List.of(new FluidRef("GenLiquid_Bad", 0)), List.of(), 0, 0,
-                List.of(20000), List.of(4), false, List.of(), new Source("fixture.java", 1));
+                List.of(20000), List.of(4), false, List.of(), new Source("fixture.java", 1), null);
         RecipeDeclaration selectorOutput = fixture("audit/selector-output", List.of(),
                 List.of(new ItemRef(ItemKind.SELECTOR, "", "", "", 1, 2)), List.of(), List.of(), List.of(),
                 false, List.of());
@@ -989,12 +1001,37 @@ public final class MaterialReportTests {
                 "structural checks report every nonpositive or unresolvable declaration");
     }
 
-    private static void recipeAuditCatalog(Path repo) throws Exception {
-        MaterialReport.Catalog catalog = MaterialReport.collect(repo, "test");
+    private static void duplicateAuditPreservesSlotsAndConditions() {
+        ItemRef iron = material("dust", "Iron", 1);
+        ItemRef gold = material("dust", "Gold", 1);
+        List<ItemRef> ordered = List.of(iron, gold), swapped = List.of(gold, iron);
+        List<Integer> odds = List.of(10000, 5000);
+        List<RecipeDeclaration> rows = List.of(
+                candidate("base", ordered, 0, ordered, odds, List.of()),
+                candidate("swapped-input", swapped, 0, ordered, odds, List.of()),
+                candidate("kept", ordered, 1, ordered, odds, List.of()),
+                candidate("swapped-output", ordered, 0, swapped, odds, List.of()),
+                candidate("chances", ordered, 0, ordered, List.of(5000, 10000), List.of()),
+                candidate("condition", ordered, 0, ordered, odds, List.of(new DistinctFluids("A", "B"))));
+        var audit = RecipeAudit.analyze(new MaterialReport.Catalog("test", List.of(), rows,
+                List.of(), List.of(), List.of()));
+        check(audit.duplicates().isEmpty(), "exact duplicates preserve slot order, kept inputs, chances and conditions");
+        check(audit.diagnostics().stream().anyMatch(line -> line.contains("1 条非展示声明要求流体")),
+                "conditional declarations have their own count");
+    }
+
+    private static RecipeDeclaration candidate(String label, List<ItemRef> inputs, int kept,
+            List<ItemRef> outputs, List<Integer> chances, List<DistinctFluids> conditions) {
+        return new RecipeDeclaration("gt.recipe.mixer", label, inputs, outputs, List.of(), List.of(), 100, 16,
+                chances, List.of(kept), false, conditions, new Source("fixture.java", 1), null);
+    }
+
+    private static void recipeAuditCatalog(Path repo, String loader) throws Exception {
+        MaterialReport.Catalog catalog = MaterialReport.collect(repo, loader);
         RecipeAudit.Audit audit = RecipeAudit.analyze(catalog);
         check(audit.declarations() == catalog.recipes().size(), "recipe audit covers every declaration");
         check(audit.executable() + audit.display() == audit.declarations(),
-                "executable and display counts account for every declaration");
+                "the legacy executable field counts all non-display declarations");
         check(audit.displayRows().size() == audit.display(), "every display row is listed");
         check(audit.maps().stream().mapToInt(RecipeAudit.MapCount::total).sum() == audit.declarations(),
                 "map counts account for every declaration");
@@ -1008,13 +1045,30 @@ public final class MaterialReportTests {
             RecipeAudit.write(audit, repo, temp);
             byte[] markdown = Files.readAllBytes(temp.resolve("recipe-audit.md"));
             byte[] json = Files.readAllBytes(temp.resolve("recipe-audit.json"));
-            check(new String(markdown, StandardCharsets.UTF_8).contains("## 终端产物"),
-                    "recipe audit renders every section");
+            String report = new String(markdown, StandardCharsets.UTF_8);
+            check(report.contains("## 终端产物") && report.contains("非展示声明") && !report.contains("可执行"),
+                    "the audit reports declarations without assuming machine availability");
+            check(report.contains("gt.recipe.calciner") && report.contains("可放置设备仍待核对"),
+                    "the unverified calciner entry is called out");
             RecipeAudit.write(audit, repo, temp);
             check(Arrays.equals(markdown, Files.readAllBytes(temp.resolve("recipe-audit.md"))),
                     "recipe audit markdown is deterministic");
             check(Arrays.equals(json, Files.readAllBytes(temp.resolve("recipe-audit.json"))),
                     "recipe audit JSON is deterministic");
+            ContentReference.write(catalog, repo, temp);
+            JsonObject reference = MaterialReport.readObject(temp.resolve("reference.json"));
+            String html = Files.readString(temp.resolve("reference.html"));
+            Set<String> direct = new LinkedHashSet<>();
+            for (var entry : reference.getAsJsonArray("objects")) {
+                JsonObject object = entry.getAsJsonObject();
+                if (!object.get("kind").getAsString().equals("独立物品")) continue;
+                String id = object.get("id").getAsString();
+                check(html.contains(id) && Files.isRegularFile(repo.resolve(object.get("source").getAsString())),
+                        "standalone item is linked from the reference: " + id);
+                direct.add(id);
+            }
+            check(direct.equals(Set.of("ssite:cd_record", "ssite:vinyl_record", "ssite:fiberglass_wind_rotor")),
+                    "the loader reference includes all standalone items");
         });
     }
 
@@ -1085,7 +1139,7 @@ public final class MaterialReportTests {
             List<FluidRef> fluidInputs, List<FluidRef> fluidOutputs, List<Integer> kept, boolean display,
             List<DistinctFluids> conditions) {
         return new RecipeDeclaration("gt.recipe.mixer", label, inputs, outputs, fluidInputs, fluidOutputs, 100, 16,
-                List.of(), kept, display, conditions, new Source("fixture.java", 1));
+                List.of(), kept, display, conditions, new Source("fixture.java", 1), null);
     }
 
     private static void expectUnsupported(Action action, String message) throws Exception {

@@ -1,5 +1,8 @@
 package com.lombinaxmasson.ssite.chemistry;
 
+import java.util.List;
+
+import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.FluidRef;
 import gregtech.api.addon.platform.AddonFluids;
 import gregtech.api.addon.platform.AddonRecipes;
 import net.minecraft.world.item.ItemStack;
@@ -11,15 +14,14 @@ public final class FluidBridge {
 
     /** Null when an item or fluid is missing; {@link ChemistryRecipes} records the name and skips the row. */
     public static AddonRecipes.Line line(ItemStack[] itemInputs, ItemStack[] itemOutputs,
-                                         String[] inFields, int[] inAmounts,
-                                         String[] outFields, int[] outAmounts,
+                                         List<FluidRef> inputs, List<FluidRef> outputs,
                                          long duration, long perTick,
                                          int[] outputChances, int[] keptInputs) {
-        FluidStack[] fluidInputs = fluids(inFields, inAmounts);
-        FluidStack[] fluidOutputs = fluids(outFields, outAmounts);
+        FluidStack[] fluidInputs = fluids(inputs);
+        FluidStack[] fluidOutputs = fluids(outputs);
         if (missingItems(itemInputs) || missingItems(itemOutputs)
-                || (inFields != null && inFields.length > 0 && fluidInputs == null)
-                || (outFields != null && outFields.length > 0 && fluidOutputs == null)) {
+                || (!inputs.isEmpty() && fluidInputs == null)
+                || (!outputs.isEmpty() && fluidOutputs == null)) {
             return null;
         }
         return new AddonRecipes.Line(itemInputs, itemOutputs,
@@ -42,17 +44,15 @@ public final class FluidBridge {
         return false;
     }
 
-    private static FluidStack[] fluids(String[] fields, int[] amounts) {
-        if (fields == null || fields.length == 0) return null;
-        if (amounts == null || amounts.length != fields.length) {
-            throw new IllegalStateException("ssite fluid amounts do not match fields");
-        }
-        var stacks = new FluidStack[fields.length];
+    private static FluidStack[] fluids(List<FluidRef> fluids) {
+        if (fluids.isEmpty()) return null;
+        var stacks = new FluidStack[fluids.size()];
         boolean missing = false;
-        for (int i = 0; i < fields.length; i++) {
-            FluidStack stack = AddonFluids.still(fields[i], amounts[i]);
+        for (int i = 0; i < fluids.size(); i++) {
+            FluidRef fluid = fluids.get(i);
+            FluidStack stack = AddonFluids.still(fluid.field(), fluid.amount());
             if (stack == null || stack.isEmpty()) {
-                ChemistryRecipes.missing("fluid " + fields[i]);
+                ChemistryRecipes.missing("fluid " + fluid.field());
                 missing = true;
             }
             stacks[i] = stack;

@@ -3,10 +3,10 @@ package com.lombinaxmasson.ssite.report;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
+import com.lombinaxmasson.ssite.SsiteItemIds;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.ItemRef;
 import com.lombinaxmasson.ssite.machine.SsiteMachines;
-import com.lombinaxmasson.ssite.media.RecordCatalog;
 import gregtech.api.addon.machine.AddonMachineContributor;
 import gregtech.api.addon.material.AddonMaterialContributor;
 import gregtech.api.addon.recipe.RecipeMachine;
@@ -25,7 +25,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.regex.Pattern;
 
 /** An offline player index built from the declarations and resources used by both loaders. */
 final class ContentReference {
@@ -37,7 +36,7 @@ final class ContentReference {
             + AddonMaterialContributor.class.getName();
     private static final String MACHINES = "common/src/main/java/com/lombinaxmasson/ssite/machine/SsiteMachines.java";
     private static final String RECIPES = COMMON_RESOURCES + "/data/ssite/recipes";
-    private static final Pattern DIRECT_ITEM = Pattern.compile("\\bITEMS\\.register\\(\\s*([^,()]+),");
+    private static final String ITEMS = "common/src/main/java/com/lombinaxmasson/ssite/SsiteItemIds.java";
 
     private ContentReference() {}
 
@@ -146,7 +145,9 @@ final class ContentReference {
             if (!contributor.itemPipes().isEmpty())
                 throw new IOException("Unindexed item-pipe declarations from " + contributor.getClass().getName());
         }
-        directItems(repository, platform, names, chinese, english);
+        for (String path : SsiteItemIds.STANDALONE) {
+            add(names, "ssite:" + path, "独立物品", false, List.of(), List.of(), ITEMS, chinese, english);
+        }
         verifyResources(names, commonAssets, platformAssets);
         return List.copyOf(names.values());
     }
@@ -177,28 +178,6 @@ final class ContentReference {
 
     private static String energyOutput(EnergyOutput output) {
         return output.maxSize() + " " + output.type().name() + " × " + output.maxAmount() + " 包/t（上限）";
-    }
-
-    private static void directItems(Path repository, String platform, Map<String, ObjectEntry> entries,
-                                    Map<String, String> chinese, Map<String, String> english) throws Exception {
-        try (var files = Files.walk(repository.resolve(platform + "/src/main/java"))) {
-            for (Path file : files.filter(path -> path.toString().endsWith(".java")).sorted().toList()) {
-                var registrations = DIRECT_ITEM.matcher(Files.readString(file, StandardCharsets.UTF_8));
-                while (registrations.find()) {
-                    String identifier = registrations.group(1).strip();
-                    String path;
-                    if (identifier.matches("\"[a-z0-9_./-]+\"")) {
-                        path = identifier.substring(1, identifier.length() - 1);
-                    } else if (identifier.startsWith("RecordCatalog.")) {
-                        path = (String) RecordCatalog.class.getField(identifier.substring("RecordCatalog.".length())).get(null);
-                    } else {
-                        throw new IOException("Unresolved item registration " + identifier + " in " + file);
-                    }
-                    add(entries, "ssite:" + path, "独立物品", false, List.of(), List.of(),
-                            relative(repository, file), chinese, english);
-                }
-            }
-        }
     }
 
     private static void add(Map<String, ObjectEntry> entries, String id, String kind, boolean block,
@@ -340,6 +319,7 @@ final class ContentReference {
             var inputs = new ArrayList<String>();
             for (int i = 0; i < recipe.itemInputs().size(); i++) {
                 String item = item(recipe.itemInputs().get(i), materialNames);
+                if (recipe.trackSource() != null && recipe.trackSource() == i) item += "（曲目来源）";
                 inputs.add(recipe.keptInputs().contains(i) ? item + "（保留）" : item);
             }
             recipe.fluidInputs().forEach(fluid -> inputs.add(fluid(fluid, materialNames)));
@@ -486,8 +466,7 @@ final class ContentReference {
 
     private static void sourceCell(StringBuilder html, Path repository, Path output, String source) {
         String[] parts = source.split("#", 2);
-        String path = relative(output, repository.resolve(parts[0]));
-        if (parts.length == 2) path += "#" + parts[1];
+        String path = MaterialReport.link(repository, output, source);
         html.append("<td><a href=\"").append(escape(path)).append("\">")
                 .append(escape(Path.of(parts[0]).getFileName().toString()))
                 .append(parts.length == 2 ? ":" + escape(parts[1].substring(1)) : "").append("</a></td>");

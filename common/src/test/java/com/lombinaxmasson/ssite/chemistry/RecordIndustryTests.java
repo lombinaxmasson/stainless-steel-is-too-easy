@@ -141,8 +141,8 @@ public final class RecordIndustryTests {
                 "m8-01/press-vinyl", "m8-02/record-cdr")) {
             RecipeDeclaration row = rows.stream().filter(r -> r.label().equals(label)).findFirst().orElseThrow();
             check(row.displayOnly(), "a static row must not erase the imported track: " + label);
-            int source = RecordManufacturing.sourceInput(label);
-            check(source >= 0 && source < row.itemInputs().size(),
+            Integer source = row.trackSource();
+            check(source != null && source >= 0 && source < row.itemInputs().size(),
                     "the dynamic recipe has a source carrier: " + label);
             ItemRef carrier = row.itemInputs().get(source);
             check(carrier.prefix().equals(switch (label) {
@@ -151,8 +151,10 @@ public final class RecordIndustryTests {
                 default -> TEMPLATE;
             }), "the dynamic recipe copies the correct source carrier: " + label);
         }
-        check(RecordManufacturing.sourceInput("m8-00/track-template") == -1,
+        check(row(rows, "gt.recipe.press", "m8-00/track-template").trackSource() == null,
                 "manufacturing a blank template does not require imported audio");
+        check(rows.stream().filter(row -> row.trackSource() != null).count() == 4,
+                "only the four recording stages copy tracks");
     }
 
     private static void newDyeMaterialsClose(List<RecipeDeclaration> rows) {

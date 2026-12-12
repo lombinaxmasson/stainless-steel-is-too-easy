@@ -5,6 +5,9 @@ import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.dust;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.item;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.row;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.vanillaItem;
+import static com.lombinaxmasson.ssite.chemistry.RecordManufacturing.CUT_MASTER;
+import static com.lombinaxmasson.ssite.chemistry.RecordManufacturing.STAMPER;
+import static com.lombinaxmasson.ssite.chemistry.RecordManufacturing.TEMPLATE;
 
 import com.lombinaxmasson.ssite.machine.RecordMachines;
 import com.lombinaxmasson.ssite.media.RecordCatalog;
@@ -33,7 +36,7 @@ public final class RecordRecipes {
         row("gt.recipe.press", "m8-00/track-template")
                 .in(vanillaItem("minecraft:paper", 1), item("foil", "Copper", 1), circuit(1))
                 .keep(2)
-                .out(item(RecordCatalog.TEMPLATE_PREFIX, RecordCatalog.TEMPLATE_MATERIAL, 1))
+                .out(TEMPLATE)
                 .add(100, 16);
     }
 
@@ -77,29 +80,27 @@ public final class RecordRecipes {
                 .add(200, 1);
         // The executable row copies the bound track; this row documents the material ledger.
         row(RecordMachines.MAP, "m8-01/cut-master")
-                .in(item("recordLacquer", "Aluminium", 1),
-                        item(RecordCatalog.TEMPLATE_PREFIX, RecordCatalog.TEMPLATE_MATERIAL, 1),
+                .in(item("recordLacquer", "Aluminium", 1), TEMPLATE,
                         item(RecordCatalog.STYLUS_PREFIX, RecordCatalog.STYLUS_MATERIAL, 1))
                 .keep(1, 2)
-                .out(item("recordCutMaster", "Aluminium", 1))
-                .display(300, 128);
+                .out(CUT_MASTER)
+                .displayWithTrackFrom(1, 300, 128);
         // Silver sensitising and nickel electroforming share the electrolyser's two fluid tanks.
         row("gt.recipe.electrolyzer", "m8-01/nickel-stamper")
-                .in(item("recordCutMaster", "Aluminium", 1), item("plate", "Nickel", 1))
+                .in(CUT_MASTER, item("plate", "Nickel", 1))
                 .fluidIn("GenLiquid_SilverNitrateSolution", 100,
                         "GenLiquid_NickelSulfateSolution", 1000)
-                .out(item("recordStamper", "Nickel", 1))
-                .display(400, 96);
+                .out(STAMPER)
+                .displayWithTrackFrom(0, 400, 96);
     }
 
     private static void vinylPressing() {
         // One stamper presses any number of blanks; only the blank and the paper label are consumed.
         row("gt.recipe.press", "m8-01/press-vinyl")
-                .in(item("recordBlank", "Vinyl", 1), vanillaItem("minecraft:paper", 1),
-                        item("recordStamper", "Nickel", 1))
+                .in(item("recordBlank", "Vinyl", 1), vanillaItem("minecraft:paper", 1), STAMPER)
                 .keep(2)
                 .out(vanillaItem("ssite:" + RecordCatalog.VINYL_ITEM, 1))
-                .display(160, 32);
+                .displayWithTrackFrom(2, 160, 32);
     }
 
     private static void compactDisc() {
@@ -134,11 +135,10 @@ public final class RecordRecipes {
                 .add(200, 1);
         // A bare disc base cannot match here; the row names the blank CD-R explicitly.
         row("gt.recipe.laserengraver", "m8-02/record-cdr")
-                .in(item("discBlank", "CDR", 1),
-                        item(RecordCatalog.TEMPLATE_PREFIX, RecordCatalog.TEMPLATE_MATERIAL, 1))
+                .in(item("discBlank", "CDR", 1), TEMPLATE)
                 .keep(1)
                 .out(vanillaItem("ssite:" + RecordCatalog.CD_ITEM, 1))
-                .display(200, 64);
+                .displayWithTrackFrom(1, 200, 64);
         // Dye precursors: urea from ammonia and CO2, copper sulfate from copper and acid.
         row("gt.recipe.mixer", "m8-02/urea")
                 .fluidIn("GenGas_Ammonia", 2000, "CarbonDioxide", 1000)
