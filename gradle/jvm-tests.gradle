@@ -1,0 +1,72 @@
+// Both loaders run the same entry points against their own compiled classes and dependencies.
+def registerJvmTest = { String taskName, String entryPoint, String summary ->
+    def testTask = tasks.register(taskName, JavaExec) {
+        description = summary
+        group = 'verification'
+        dependsOn 'testClasses'
+        // Forge's unitTest inherits the build JVM.
+        if (project.name != 'forge' || taskName != 'unitTest') {
+            javaLauncher = javaToolchains.launcherFor(java.toolchain)
+        }
+        classpath = files(sourceSets.test.output, sourceSets.main.output, sourceSets.main.compileClasspath)
+        mainClass = 'com.lombinaxmasson.ssite.' + entryPoint
+        jvmArgs '-ea'
+    }
+    tasks.named('check').configure { dependsOn testTask }
+    return testTask
+}
+
+registerJvmTest('unitTest', 'machine.MoltenPoolTests',
+        'Runs pure-JVM pool reaction and crucible behavior tests.')
+registerJvmTest('furnaceRenderTest', 'client.SmallFurnaceRenderTests',
+        'Checks furnace OBJ triangles submitted through the Minecraft QUADS vertex stream.')
+registerJvmTest('fluidizedBedTest', 'machine.FluidizedBedTests',
+        'Checks fluidized-bed fuel, ash, power and heat accounting.')
+registerJvmTest('fluidizedBedRenderTest', 'client.FluidizedBedRenderTests',
+        'Checks the fluidized-bed renderer and its nine world-aligned heating tiles.')
+registerJvmTest('heatTransportTest', 'machine.HeatTransportTests',
+        'Checks bounded HU routing, plate sharing and transmission conservation.')
+registerJvmTest('irradiationReactorTest', 'machine.IrradiationReactorTests',
+        'Checks the batch irradiation ledger, heat budget and fault transitions.')
+registerJvmTest('fiberProbeTest', 'machine.FiberProbeTests',
+        'Checks the fiber probe snapshot, stop reasons, pulse and target loss.')
+registerJvmTest('advancedProcessTest', 'machine.AdvancedProcessTests',
+        'Checks the ion-implanter and electron-beam batch ledgers, environment pauses and output blocking.')
+registerJvmTest('powderBedTest', 'machine.PowderBedTests',
+        'Checks the powder-bed reservation, gas, dual output settlement and parallel upgrade.')
+registerJvmTest('processEnvironmentTest', 'machine.ProcessEnvironmentTests',
+        'Checks the P-04 cleanroom scan, band rules, room claims and consumable cores.')
+registerJvmTest('engineeringMaterialTest', 'chemistry.EngineeringMaterialTests',
+        'Checks the P-06 state chains, tooling retention and high-load batch contract.')
+registerJvmTest('utilityTest', 'chemistry.UtilityTests',
+        'Checks the U-01 gas treatment loop, fuel row and energy ledger.')
+registerJvmTest('gasFieldTest', 'worldgen.GasFieldTests',
+        'Checks deterministic gas-field layout, spring grid and shared extraction budget.')
+registerJvmTest('coalGasifierTest', 'machine.CoalGasifierTests',
+        'Checks the U-03 gasifier reservation, pause and completion transitions.')
+registerJvmTest('exoticProcessTest', 'machine.ExoticProcessTests',
+        'Checks exotic process conditioning, resource pauses and batch conservation.')
+registerJvmTest('exoticOreGateTest', 'material.ExoticOreGateTests',
+        'Checks exotic ore bypass restrictions and their tag resources.').configure {
+    args rootProject.projectDir.absolutePath
+}
+registerJvmTest('exoticMetallurgyTest', 'chemistry.ExoticMetallurgyTests',
+        'Checks exotic metallurgy reachability, mandatory gates and material balances.')
+registerJvmTest('chemicalLoopingTest', 'machine.ChemicalLoopingTests',
+        'Checks the U-10 fuel/air batch ledgers, venting and carrier wear.')
+registerJvmTest('chemicalLoopingRenderTest', 'client.ChemicalLoopingRenderTests',
+        'Checks both chemical-looping OBJ vessels and their runtime atlas resources.')
+registerJvmTest('windTurbineTest', 'machine.WindTurbineTests',
+        'Checks the wind turbine power curve, storm brake and rotor renderer.')
+registerJvmTest('gasTurbineRenderTest', 'client.LargeGasTurbineRenderTests',
+        'Checks the formed large gas turbine mesh, orientation and animation.')
+registerJvmTest('recordIndustryTest', 'chemistry.RecordIndustryTests',
+        'Checks the record media chain, kept tools and imported-track recipe boundaries.')
+registerJvmTest('recordDynamicRecipeTest', 'chemistry.RecordDynamicRecipeTests',
+        'Checks imported-track selection, library validation and declared manufacturing flow without game bootstrap.')
+registerJvmTest('recordMediaTest', 'media.RecordMediaTests',
+        'Checks music metadata, OGG structure, bounded transfers and world-library persistence.').configure {
+    systemProperty 'java.io.tmpdir', temporaryDir.absolutePath
+}
+registerJvmTest('recordPlaybackTest', 'media.RecordPcmTests',
+        'Checks streaming PCM seek boundaries, mono mixing and decoder cancellation.')

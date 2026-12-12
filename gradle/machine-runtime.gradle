@@ -5,26 +5,42 @@ def machineSources = fileTree(commonJava) {
 }
 def modern = project.name == 'neoforge'
 def output = layout.buildDirectory.dir('generated/sources/ssiteMachines/java')
-def conditional = ~/(?ms)^\h*\/\/\? if (>=|<)1\.21\.1 \{\R(.*?)(?:\/\/\?\} else \{\R(.*?))?(?:^\h*|(?<=\*\/))\/\/\?\}\R/
+
+// Flat conditionals only. An else or end marker may follow the closing block comment.
+def conditional = ~/(?msx)
+    ^\h*\/\/\?\h+if\h+(>=|<)1\.21\.1\h*\{\h*\R (.*?)
+    (?: (?:^|(?<=\*\/))\h*\/\/\?\}\h*else\h*\{\h*\R (.*?) )?
+    (?:^|(?<=\*\/))\h*\/\/\?\}\h*(?:\R|\z)/
+
+def selectSource = { String contents, boolean neoForge, String filename ->
+    String selected = contents.replaceAll(conditional) { part, comparison, first, second ->
+        if (first.contains('//?') || second?.contains('//?'))
+            throw new GradleException("Nested or invalid machine source conditional in ${filename}")
+
+        boolean useFirst = comparison == '>=' ? neoForge : !neoForge
+        String branch = useFirst ? first : (second ?: '')
+        if (!branch.stripLeading().startsWith('/*')) return branch
+
+        // Keep indentation on either side of the opening delimiter.
+        def comment = branch =~ /(?s)(\s*)\/\*(.*?)\*\/\s*/
+        if (!comment.matches() || comment.group(2).contains('*/'))
+            throw new GradleException("Invalid machine source block comment in ${filename}")
+        return comment.group(1) + comment.group(2) + '\n'
+    }
+    if (selected.contains('//?'))
+        throw new GradleException("Unmatched machine source conditional in ${filename}")
+    return selected
+}
 
 def generateMachineSources = tasks.register('generateMachineSources', Sync) {
     inputs.property('modern', modern)
+    inputs.file(rootProject.file('gradle/machine-runtime.gradle'))
     from(machineSources)
     into(output)
     doLast {
         fileTree(output).matching { include '**/*.java' }.each { source ->
             String contents = source.getText('UTF-8')
-            String selected = contents.replaceAll(conditional) { part, comparison, first, second ->
-                boolean firstBranch = comparison == '>=' ? modern : !modern
-                String branch = firstBranch ? first : second ?: ''
-                if (branch.startsWith('/*') && branch.endsWith('*/')) {
-                    branch = branch.substring(2, branch.length() - 2) + '\n'
-                }
-                branch
-            }
-            if (selected.contains('//?'))
-                throw new GradleException("Unmatched machine source conditional in ${source.name}")
-            source.setText(selected, 'UTF-8')
+            source.setText(selectSource(contents, modern, source.name), 'UTF-8')
         }
     }
 }

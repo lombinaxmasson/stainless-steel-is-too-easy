@@ -99,41 +99,15 @@ tasks.named('compileJava').configure { dependsOn 'requireSdk' }
 tasks.named('compileJava').configure { dependsOn 'requireRuntime' }
 tasks.named('compileTestJava').configure { dependsOn 'requireSdk' }
 
-def unitTest = tasks.register('unitTest', JavaExec) {
-    description = 'Runs pure-JVM pool reaction and crucible behavior tests.'
-    group = 'verification'
-    dependsOn 'testClasses'
-    javaLauncher = javaToolchains.launcherFor(java.toolchain)
-    classpath = files(sourceSets.test.output, sourceSets.main.output, sourceSets.main.compileClasspath)
-    mainClass = 'com.lombinaxmasson.ssite.machine.MoltenPoolTests'
-    jvmArgs '-ea'
-}
-tasks.named('check').configure { dependsOn unitTest }
-apply from: rootProject.file('gradle/furnace-render-test.gradle')
-apply from: rootProject.file('gradle/fluidized-bed-test.gradle')
-apply from: rootProject.file('gradle/heat-transport-test.gradle')
-apply from: rootProject.file('gradle/irradiation-reactor-test.gradle')
-apply from: rootProject.file('gradle/fiber-probe-test.gradle')
-apply from: rootProject.file('gradle/advanced-process-test.gradle')
-apply from: rootProject.file('gradle/powder-bed-test.gradle')
-apply from: rootProject.file('gradle/process-environment-test.gradle')
-apply from: rootProject.file('gradle/engineering-material-test.gradle')
-apply from: rootProject.file('gradle/utility-test.gradle')
-apply from: rootProject.file('gradle/gas-field-test.gradle')
-apply from: rootProject.file('gradle/coal-gasifier-test.gradle')
-apply from: rootProject.file('gradle/exotic-process-test.gradle')
-apply from: rootProject.file('gradle/chemical-looping-test.gradle')
-apply from: rootProject.file('gradle/wind-turbine-test.gradle')
-apply from: rootProject.file('gradle/gas-turbine-render-test.gradle')
-apply from: rootProject.file('gradle/record-industry-test.gradle')
+apply from: rootProject.file('gradle/jvm-tests.gradle')
 apply from: rootProject.file('gradle/material-report.gradle')
 
 tasks.register('requireRuntime') {
-    description = 'Fail with the jar command when the dev game has no GregTech mod jar.'
+    description = 'Require the GregTech runtime jar for compilation and development runs.'
     group = 'verification'
     doFirst {
         if (!neoRuntime.isFile()) {
-            throw new GradleException("Missing GregTech NeoForge jar for the dev game:\n  ${neoRuntime.absolutePath}\nBuild it from the GregTech6 checkout:\n  gradlew.bat :minecraft:1.21.1-neoforge:build\nOr copy that jar into libs/ with the same file name.")
+            throw new GradleException("Missing GregTech NeoForge jar for compilation and development runs:\n  ${neoRuntime.absolutePath}\nBuild it from the GregTech6 checkout:\n  gradlew.bat :minecraft:1.21.1-neoforge:build\nOr copy that jar into libs/ with the same file name.")
         }
     }
 }
