@@ -18,6 +18,14 @@ GregTech 6 Community Edition 的化工向附属。模组 id `ssite`，依赖 GT6
 - **风力发电**：不锈钢机头与可装拆的玻纤风轮，受选址和天气影响，最高 8,192 RU/t，背面可接 GT6CE 发电机。
 - **唱片与音乐介质**：黑胶压盘与 CD-R 分层刻录，支持导入自己的 OGG 曲目；音频保存在服务器曲库，附近玩家自动下载缓存并同步播放。
 
+### 产业手册与内容索引
+
+本地工作副本的 `docs/content/README.md` 是产业手册入口。按净水、炼油、高分子、冶金、电子、工业部件、精密制造、核工业、公用工程和唱片拆分。每篇列出原料、工序、设备、消费端与回收。
+
+执行 `.\scripts\build.ps1 materialReport` 会为两端生成完整内容索引。打开 `forge/build/reports/material-uses/reference.html` 或 `neoforge/build/reports/material-uses/reference.html`，可查机器、结构件、普通物品和逐条配方。同目录的 `index.html` 可查材料、流体、形态和消费关系。生成说明见[编译与检查](#编译与检查)。
+
+当前 GT6CE 1.0.7 中，`gt.recipe.calciner` 已注册配方表，尚未找到读取这张表的可放置设备。依赖这张表的工序在内容目录中保留物料与配方信息，其设备入口仍待补齐。
+
 ## 环境
 
 Gradle 8.8 需要用 JDK 17 启动，NeoForge 编译再用 JDK 21；默认 `java` 是 25 时直接运行 `gradlew.bat` 会失败。Windows 下用仓库脚本，它会自己定位两个 JDK：
@@ -77,7 +85,7 @@ IDE 里可以把 `core/src/api/java` 和 `multiversion/src/api/java` 挂到 SDK 
 .\scripts\build.ps1 :neoforge:materialReport
 ```
 
-报告分别在 `forge/build/reports/material-uses/` 与 `neoforge/build/reports/material-uses/`，包含可搜索的 `index.html`、表格 `materials.md` 和结构化数据 `catalog.json`。材料、形态与配方关系来自当前代码，可选的本地 `docs/material-uses.json` 只补充规划用途。报告不替代游戏内验证。
+报告分别在 `forge/build/reports/material-uses/` 与 `neoforge/build/reports/material-uses/`。材料报告提供可搜索的 `index.html`、表格 `materials.md` 和结构化数据 `catalog.json`。`reference.html` 与 `reference.json` 另外提供机器、结构件、物品、工作台及机器配方、坩埚反应与移除规则的完整参考。材料、形态与配方关系来自当前代码，可选的本地 `docs/material-uses.json` 只补充规划用途。报告不替代游戏内验证。
 
 配方覆盖审计复用同一批声明和合成 JSON，列出终端产物、外部供给输入、展示行、重复声明与结构异常。只更新审计可以执行：
 

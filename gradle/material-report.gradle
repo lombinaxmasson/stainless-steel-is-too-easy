@@ -11,7 +11,7 @@ sourceSets.test.compileClasspath += sourceSets.materialReport.output
 
 def reportDirectory = layout.buildDirectory.dir('reports/material-uses')
 def materialReport = tasks.register('materialReport', JavaExec) {
-    description = 'Generates material-use tables from the current material and recipe declarations.'
+    description = 'Generates material-use tables and the player reference from current declarations.'
     group = 'documentation'
     dependsOn 'materialReportClasses'
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
@@ -21,7 +21,7 @@ def materialReport = tasks.register('materialReport', JavaExec) {
     inputs.files(sourceSets.main.allSource)
     inputs.files(rootProject.fileTree('docs') { include 'material-uses.json' })
     inputs.property('platform', project.name)
-    outputs.files(['index.html', 'materials.md', 'catalog.json'].collect {
+    outputs.files(['index.html', 'materials.md', 'catalog.json', 'reference.html', 'reference.json'].collect {
         reportDirectory.get().file(it)
     })
 }

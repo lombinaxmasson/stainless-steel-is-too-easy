@@ -62,6 +62,7 @@ public final class MaterialReport {
         Path output = Path.of(args[1]).toAbsolutePath().normalize();
         Catalog catalog = collect(repository, args[2]);
         write(catalog, repository, output);
+        ContentReference.write(catalog, repository, output);
         System.out.println("Material report: " + catalog.materials().size() + " entries, "
                 + catalog.recipes().size() + " machine/display declarations, "
                 + catalog.craftingRecipes().size() + " crafting recipes, "
@@ -150,7 +151,7 @@ public final class MaterialReport {
                 List.copyOf(crafting), List.copyOf(diagnostics));
     }
 
-    private static <T> List<T> contributors(Path repository, Class<T> contract) throws Exception {
+    static <T> List<T> contributors(Path repository, Class<T> contract) throws Exception {
         Path file = repository.resolve(RESOURCE_ROOT + "META-INF/services/" + contract.getName());
         if (!Files.isRegularFile(file)) throw new IOException("Missing contributor list: " + file);
         List<T> found = new ArrayList<>();
@@ -417,13 +418,13 @@ public final class MaterialReport {
         return List.copyOf(intents);
     }
 
-    private static JsonObject readObject(Path file) throws IOException {
+    static JsonObject readObject(Path file) throws IOException {
         try (var reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
             return JsonParser.parseReader(reader).getAsJsonObject();
         }
     }
 
-    private static String requiredString(JsonObject object, String field) {
+    static String requiredString(JsonObject object, String field) {
         if (!object.has(field) || !object.get(field).isJsonPrimitive()
                 || !object.getAsJsonPrimitive(field).isString() || object.get(field).getAsString().isBlank())
             throw new IllegalArgumentException("Missing nonempty string '" + field + "' in " + object);
@@ -511,7 +512,7 @@ public final class MaterialReport {
                 .append(" 条机器 / 展示声明 · ").append(catalog.craftingRecipes().size()).append(" 条合成</p>")
                 .append("<p class=\"scope\">").append(escape(SCOPE)).append("</p>")
                 .append("<p class=\"scope\">规划用途独立于实际证据；未来用途不会自动标为完成。原始物品 ID、标签和未解析流体单列，未猜测其材料归属。</p>")
-                .append("<p><a href=\"materials.md\">Markdown 表</a> · <a href=\"catalog.json\">完整声明与数量 JSON</a></p>");
+                .append("<p><a href=\"reference.html\">机器、物品与完整配方目录</a> · <a href=\"materials.md\">Markdown 表</a> · <a href=\"catalog.json\">完整声明与数量 JSON</a></p>");
         if (!catalog.diagnostics().isEmpty()) {
             html.append("<details><summary>覆盖提示（").append(catalog.diagnostics().size()).append("）</summary><ul>");
             for (String diagnostic : catalog.diagnostics()) html.append("<li>").append(escape(diagnostic)).append("</li>");
