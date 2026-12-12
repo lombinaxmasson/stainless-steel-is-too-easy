@@ -205,12 +205,15 @@ public final class GasFieldTests {
 
     private static void extractorWantedIsCapped() {
         GasFieldPlan plan = findPlan(0L);
-        check(GasFieldExtractorCore.wanted(0, plan, Integer.MAX_VALUE) == 0, "no wells means no output");
-        check(GasFieldExtractorCore.wanted(1, plan, 0) == 0, "no tank room means no output");
-        int wells = plan.quotaPerTick() / GasFieldExtractorCore.WELL_RATE + 10;
-        check(GasFieldExtractorCore.wanted(wells, plan, Integer.MAX_VALUE) <= plan.quotaPerTick(),
-                "extractor output must be capped by the field quota");
-        check(GasFieldExtractorCore.wanted(wells, plan, 3) == 3, "tank room must cap output");
+        check(GasFieldExtractorCore.wanted(1, plan) == GasFieldExtractorCore.WELL_RATE,
+                "a single well offers only its own production");
+        int wells = plan.quotaPerTick() / GasFieldExtractorCore.WELL_RATE + 1;
+        int offer = GasFieldExtractorCore.wanted(wells, plan);
+        check(offer == plan.quotaPerTick(), "many wells can offer the full field quota in one tick");
+        GasFieldLedger ledger = new GasFieldLedger();
+        check(ledger.request(100L, plan, offer), "the capped offer fits a fresh field budget");
+        check(!ledger.request(100L, plan, GasFieldExtractorCore.wanted(1, plan)),
+                "a second extractor cannot exceed the shared budget in the same tick");
     }
 
     private static GasFieldPlan findPlan(long seed) {

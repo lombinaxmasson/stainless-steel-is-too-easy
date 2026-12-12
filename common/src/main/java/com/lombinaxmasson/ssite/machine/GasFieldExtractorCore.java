@@ -60,7 +60,7 @@ public final class GasFieldExtractorCore {
         if (context.energy().mainStored() < KU_PER_TICK) return ST_WAIT_KU;
 
         var fluids = context.fluids();
-        var gas = AddonFluids.still(RAW_GAS, wanted(wells, plan, TANK_CAPACITY));
+        var gas = AddonFluids.still(RAW_GAS, wanted(wells, plan));
         if (gas == null || gas.isEmpty()) return ST_NO_FIELD;
         int amount = fluids.fill(OUT, gas, true);
         if (amount == 0) return ST_OUTPUT_BLOCKED;
@@ -92,12 +92,9 @@ public final class GasFieldExtractorCore {
         return wells;
     }
 
-    /** Wells are the only source; the field budget and the output tank both cap the same tick. */
-    public static int wanted(int wells, GasFieldPlan plan, int room) {
-        if (wells <= 0 || plan == null || room <= 0) return 0;
-        long wellsRate = (long) wells * WELL_RATE;
-        long capped = Math.min(wellsRate, plan.quotaPerTick());
-        return (int) Math.min(capped, room);
+    /** Limit the offer to one tick's quota before simulating the output tank fill. */
+    public static int wanted(int wells, GasFieldPlan plan) {
+        return (int) Math.min((long) wells * WELL_RATE, plan.quotaPerTick());
     }
 
 }
