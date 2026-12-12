@@ -41,12 +41,12 @@ public final class ArgonCrucibleBehavior implements MachineBehavior, MoltenPool.
     }
 
     private MoltenPool.ArgonTank tank(MachineBehaviorContext context, String name, String fluidName) {
+        boolean large = pool instanceof LargeAodCore;
         PartContext found = null;
-        if (pool instanceof LargeAodCore) {
+        if (large) {
             for (var part : context.structure().parts()) if (part.name().equals(name)) { found = part.context(); break; }
         }
         PartContext port = found;
-        boolean large = pool instanceof LargeAodCore;
         return new MoltenPool.ArgonTank() {
             public int availableMillibuckets() {
                 if (large && port == null) return 0;
@@ -56,7 +56,7 @@ public final class ArgonCrucibleBehavior implements MachineBehavior, MoltenPool.
                 if (amount <= 0 || availableMillibuckets() < amount) return false;
                 var tanks = port == null ? context.fluids() : port.fluids();
                 var drained = tanks.drain(0, amount, false);
-                return drained != null && !drained.isEmpty() && drained.getAmount() == amount
+                return drained.getAmount() == amount
                         && MachineFluids.matches(drained.getFluid(), fluidName);
             }
         };
@@ -75,7 +75,7 @@ public final class ArgonCrucibleBehavior implements MachineBehavior, MoltenPool.
 
     @Override
     public boolean canFill(MachineBehaviorContext context, int tank, Fluid fluid) {
-        return pool.canFill(context, tank) && fluid != null && fluid == argon();
+        return pool.canFill(context, tank) && fluid == argon();
     }
 
     @Override
@@ -102,7 +102,7 @@ public final class ArgonCrucibleBehavior implements MachineBehavior, MoltenPool.
     private Fluid argon() {
         if (argon == null) {
             var stack = AddonFluids.still("GenGas_Argon", 1);
-            if (stack != null && !stack.isEmpty()) argon = stack.getFluid();
+            if (!stack.isEmpty()) argon = stack.getFluid();
         }
         return argon;
     }

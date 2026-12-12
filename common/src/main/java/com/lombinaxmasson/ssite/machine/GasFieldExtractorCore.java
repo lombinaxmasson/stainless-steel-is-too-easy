@@ -61,7 +61,7 @@ public final class GasFieldExtractorCore {
 
         var fluids = context.fluids();
         var gas = AddonFluids.still(RAW_GAS, wanted(wells, plan));
-        if (gas == null || gas.isEmpty()) return ST_NO_FIELD;
+        if (gas.isEmpty()) return ST_NO_FIELD;
         int amount = fluids.fill(OUT, gas, true);
         if (amount == 0) return ST_OUTPUT_BLOCKED;
 
