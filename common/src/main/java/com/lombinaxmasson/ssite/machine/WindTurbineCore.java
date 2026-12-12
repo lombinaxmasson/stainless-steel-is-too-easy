@@ -37,7 +37,7 @@ public final class WindTurbineCore {
         boolean installed = isRotor(context.inventory().snapshot(ROTOR_SLOT));
         context.state().setBoolean(K_ROTOR, installed);
         if (!installed) {
-            if (brake != null) clearRotor(context);
+            if (brake != null || context.energy().mainStored() > 0) clearRotor(context);
             return;
         }
         if (brake == null) brake = new WindTurbinePower.StormBrake(context.state().getBoolean(K_BRAKED));
@@ -74,10 +74,6 @@ public final class WindTurbineCore {
         context.panel().working(true);
 
         var energy = context.energy();
-        if (energy.mainCapacity() != WindTurbinePower.BUFFER_RU) {
-            energy.setMainCapacity(WindTurbinePower.BUFFER_RU);
-        }
-        // Two packets minus one unit preserve the fractional tick's remainder after a whole packet is emitted.
         energy.generateMain(power);
         BlockPos rear = context.pos().relative(context.facing().getOpposite());
         if (level.hasChunkAt(rear)) energy.emitFromFaces(WindTurbinePower.RATED_RU, 1);
@@ -123,8 +119,8 @@ public final class WindTurbineCore {
         wind = 0;
         context.state().setBoolean(K_BRAKED, false);
         context.state().setBoolean(K_ROTOR, false);
-        // A positive cap makes the host discard old inertia at the end of its next tick.
-        context.energy().setMainCapacity(1);
+        var energy = context.energy();
+        energy.consumeMain(energy.mainStored());
         stop(context, "no_rotor");
     }
 

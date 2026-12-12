@@ -21,13 +21,11 @@ public final class IrradiationReactorMachines {
         return List.of(MachineDefinition.builder(MachineCasing
                         .builder(IrradiationReactorCore.MACHINE_TYPE, "StainlessSteel")
                         .machineType(IrradiationReactorCore.MACHINE_TYPE).tier(3).build())
-                // The main HU buffer holds heat this machine generated; external HU is refused.
-                .energy(EnergyInput.builder(EnergyType.HU, IrradiationReactorCore.HEAT_CAPACITY).anyPacket()
-                        .capacity(IrradiationReactorCore.HEAT_CAPACITY).faces(MachineFace.BACK).build())
                 .auxiliaryEnergy(EnergyInput.builder(EnergyType.KU, IrradiationReactorCore.KU_PER_TICK).anyPacket()
                         .capacity(IrradiationReactorCore.KU_CAPACITY)
                         .faces(MachineFace.FRONT, MachineFace.BACK).build())
-                .energyOutput(EnergyOutput.builder(EnergyType.HU, 1, IrradiationReactorCore.EMIT_PER_TICK).remote().build())
+                .generatedEnergy(EnergyOutput.builder(EnergyType.HU, 1, IrradiationReactorCore.EMIT_PER_TICK).remote().build(),
+                        IrradiationReactorCore.HEAT_CAPACITY)
                 .gui("ssite:textures/gui/aod_converter.png")
                 .progress(80, 40)
                 .item(44, 26, MachineDefinition.SlotRole.INPUT)

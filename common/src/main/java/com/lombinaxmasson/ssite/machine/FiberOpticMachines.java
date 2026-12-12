@@ -42,7 +42,6 @@ public final class FiberOpticMachines implements AddonMachineContributor {
     static MachineDefinition probe() {
         return MachineDefinition.builder(MachineCasing.builder(PROBE_TYPE, "StainlessSteel")
                         .machineType(PROBE_TYPE).tier(2).build())
-                .energy(EnergyInput.builder(EnergyType.EU, 1).build())
                 .gui("ssite:textures/gui/aod_converter.png")
                 .progress(80, 40)
                 .signalOutput(true)

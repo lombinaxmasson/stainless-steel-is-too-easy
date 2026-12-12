@@ -23,13 +23,11 @@ public final class ChemicalLoopingMachines {
     private static MachineDefinition fuelReactor() {
         return MachineDefinition.builder(MachineCasing.builder(FuelReactorCore.MACHINE_TYPE, "Steel")
                         .machineType(FuelReactorCore.MACHINE_TYPE).tier(2).build())
-                // The main HU buffer is generated internally; acceptsEnergy refuses every HU packet.
-                .energy(EnergyInput.builder(EnergyType.HU, 512).anyPacket()
-                        .capacity(FuelReactorCore.HEAT_CAPACITY).faces(MachineFace.TOP).build())
                 .auxiliaryEnergy(EnergyInput.builder(EnergyType.KU, 16).anyPacket()
                         .capacity(FuelReactorCore.KU_CAPACITY).faces(MachineFace.LEFT).build())
-                .energyOutput(EnergyOutput.builder(EnergyType.HU, 1, FuelReactorCore.MAX_HEAT_OUTPUT)
-                        .faces(MachineFace.BACK).build())
+                .generatedEnergy(EnergyOutput.builder(EnergyType.HU, 1, FuelReactorCore.MAX_HEAT_OUTPUT)
+                        .faces(MachineFace.BACK).build(),
+                        FuelReactorCore.HEAT_CAPACITY)
                 .gui("ssite:textures/gui/aod_converter.png")
                 .item(44, 26, MachineDefinition.SlotRole.INPUT)
                 .item(62, 26, MachineDefinition.SlotRole.INPUT)
@@ -54,12 +52,11 @@ public final class ChemicalLoopingMachines {
     private static MachineDefinition airReactor() {
         return MachineDefinition.builder(MachineCasing.builder(AirReactorCore.MACHINE_TYPE, "Bronze")
                         .machineType(AirReactorCore.MACHINE_TYPE).tier(1).build())
-                .energy(EnergyInput.builder(EnergyType.HU, 512).anyPacket()
-                        .capacity(AirReactorCore.HEAT_CAPACITY).faces(MachineFace.TOP).build())
                 .auxiliaryEnergy(EnergyInput.builder(EnergyType.KU, 16).anyPacket()
                         .capacity(AirReactorCore.KU_CAPACITY).faces(MachineFace.LEFT).build())
-                .energyOutput(EnergyOutput.builder(EnergyType.HU, 1, AirReactorCore.MAX_HEAT_OUTPUT)
-                        .faces(MachineFace.BACK).build())
+                .generatedEnergy(EnergyOutput.builder(EnergyType.HU, 1, AirReactorCore.MAX_HEAT_OUTPUT)
+                        .faces(MachineFace.BACK).build(),
+                        AirReactorCore.HEAT_CAPACITY)
                 .gui("ssite:textures/gui/aod_converter.png")
                 .item(44, 26, MachineDefinition.SlotRole.INPUT)
                 .item(62, 26, MachineDefinition.SlotRole.OUTPUT)

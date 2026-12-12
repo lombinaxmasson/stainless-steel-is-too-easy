@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  * machine type (for example it contains a slash). Tier is 1 to 255.
  * Energy input defaults to every face except the front. Capacity 0 keeps the rated-input drain.
  * The main input may declare a packet range or {@code anyPacket()}, and it may turn overload off.
- * It may be omitted when the machine emits. {@code auxiliaryEnergy} is a second buffer the
+ * Generators store their own output without opening a main input. {@code auxiliaryEnergy} is a second buffer the
  * behavior reads by type. It may share a face with the main input when the energy types differ.
  * {@code io} limits item and fluid faces. Leaving it unset keeps every face open.
  * The default GUI geometry (widget sizes and texture atlas coordinates) is exposed by
@@ -34,6 +34,7 @@ import java.util.regex.Pattern;
  * @param energy the main energy input, or null when the machine declares none
  * @param auxiliary the second energy input, or null
  * @param output the energy output, or null when the machine does not emit
+ * @param outputBuffer capacity for generated energy when there is no main input
  * @param blockEntityId the registry path; empty becomes {@code be_<id>}
  * @param guiWidth the gui texture width
  * @param guiHeight the gui texture height
@@ -51,7 +52,7 @@ import java.util.regex.Pattern;
  * @param clientState behavior state keys synced to the client
  */
 public record MachineDefinition(MachineCasing casing, EnergyInput energy, EnergyInput auxiliary,
-                                EnergyOutput output, String blockEntityId, int guiWidth, int guiHeight,
+                                EnergyOutput output, long outputBuffer, String blockEntityId, int guiWidth, int guiHeight,
                                 String gui, int energyX, int energyY, List<ItemSlot> items, List<FluidSlot> fluids,
                                 List<Toggle> toggles, Progress progress, List<String> recipeMaps,
                                 MachineIo io, MachineFace gasValve, boolean signalOutput,
@@ -90,8 +91,9 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
         int tier = casing.tierSpecified() ? casing.tier() : 1;
         if (tier < 1 || tier > AddonLimits.MAX_TIER)
             throw new IllegalArgumentException("Invalid tier for " + id + ": " + tier);
-        if (energy == null && output == null)
-            throw new IllegalArgumentException("Missing energy type for " + id);
+        boolean generator = energy == null && output != null;
+        if (generator ? outputBuffer <= 0 : outputBuffer != 0)
+            throw new IllegalArgumentException("Invalid output buffer for " + id + ": " + outputBuffer);
         if (items == null || fluids == null || toggles == null || recipeMaps == null || clientState == null)
             throw new IllegalArgumentException("Missing behavior machine lists for " + id);
         var storedEnergy = energy == null ? null : mainInput(id, energy);
@@ -147,7 +149,7 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
                 throw new IllegalArgumentException("Invalid toggle key for " + id + ": " + toggle.translationKey());
         }
         var widgets = new ArrayList<Widget>();
-        if (storedEnergy != null)
+        if (storedEnergy != null || output != null)
             widgets.add(new Widget("energy", energyX, energyY, MachineGui.ENERGY_WIDTH, MachineGui.ENERGY_HEIGHT));
         widgets.add(new Widget("progress", progress.x(), progress.y(),
                 MachineGui.PROGRESS_WIDTH, MachineGui.PROGRESS_HEIGHT));
@@ -206,6 +208,8 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
         return auxiliary == null ? Set.of() : Set.copyOf(auxiliary.faces());
     }
 
+    public long capacity() { return energy == null ? outputBuffer : energy.capacity(); }
+
     public boolean emitsEnergy() { return output != null; }
 
     /** Faces that emit the declared output. Empty when the machine does not emit. */
@@ -246,6 +250,7 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
         private EnergyInput energy;
         private EnergyInput auxiliary;
         private EnergyOutput output;
+        private long outputBuffer;
         private MachineIo io;
         private String blockEntityId = "";
         private int guiWidth = MIN_GUI_WIDTH;
@@ -274,6 +279,11 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
         }
 
         public Builder energyOutput(EnergyOutput value) { output = value; return this; }
+        public Builder generatedEnergy(EnergyOutput value, long capacity) {
+            output = value;
+            outputBuffer = capacity;
+            return this;
+        }
         public Builder io(MachineIo value) { io = value; return this; }
         public Builder blockEntityId(String value) {
             if (value == null) throw new IllegalArgumentException("Missing block entity id; pass an empty string");
@@ -321,8 +331,8 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
         }
 
         public MachineDefinition build() {
-            return new MachineDefinition(casing, energy, auxiliary, output, blockEntityId, guiWidth, guiHeight, gui,
-                    energyX, energyY, items, fluids, toggles, progress, recipeMaps, io, gasValve,
+            return new MachineDefinition(casing, energy, auxiliary, output, outputBuffer, blockEntityId,
+                    guiWidth, guiHeight, gui, energyX, energyY, items, fluids, toggles, progress, recipeMaps, io, gasValve,
                     signalOutput, clientState);
         }
     }

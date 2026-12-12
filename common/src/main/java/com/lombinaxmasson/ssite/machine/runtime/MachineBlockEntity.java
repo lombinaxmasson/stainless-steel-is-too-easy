@@ -5,10 +5,8 @@
 package com.lombinaxmasson.ssite.machine.runtime;
 
 import com.lombinaxmasson.ssite.SsiteAddon;
-import com.lombinaxmasson.ssite.machine.FluidizedBedCore;
 import com.lombinaxmasson.ssite.machine.HeatTransportCore;
 import com.lombinaxmasson.ssite.machine.HeatTransportMachines;
-import com.lombinaxmasson.ssite.machine.IrradiationReactorCore;
 import com.lombinaxmasson.ssite.machine.ObjMultiblocks;
 import com.lombinaxmasson.ssite.machine.SsiteBehaviorMachines;
 import gregtech.content.blockentity.machine.PartFaces;
@@ -109,8 +107,7 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
     private long auxiliaryStored;
     /** Energy type locked by the first accepted packet when the main input is dynamic. */
     private String dynamicEnergy;
-    private long capacity;
-    private boolean capacitySet;
+    private final long capacity;
     private boolean powered;
     private final MachineStructure structure = new MachineStructure(this);
 
@@ -139,7 +136,7 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
         this.fluidAccess = new MachineTanks(declaration.fluids(), this::setChanged);
         this.tanks = fluidAccess.entries();
         this.panel = new MachinePanelState(declaration.toggles().size(), declaration.initialToggles(), this::setChanged);
-        this.capacity = declaredCapacity();
+        this.capacity = declaration.capacity();
         this.energyTag = !hasInput() || declaration.energy().dynamic() ? null : GregTechTags.Energy.ALL.stream()
                 .filter(tag -> tag.getShortName().equalsIgnoreCase(declaration.energy().type().name()))
                 .findFirst().orElseThrow();
@@ -276,10 +273,8 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
     }
 
     private void tickServer(Level level, BlockPos pos) {
-        // These buffers only hold internally produced or explicitly injected heat.
-        if (!FluidizedBedCore.MACHINE_TYPE.equals(machineType())
-                && !IrradiationReactorCore.MACHINE_TYPE.equals(machineType()) && !isHeatTransport())
-            pollEnergy(level, pos);
+        // Heat ducts are passive: adjacent machines inject heat into the network.
+        if (hasInput() && !isHeatTransport()) pollEnergy(level, pos);
         pollAuxiliary(level, pos);
         powered = stored > 0;
         panel.working(false);
@@ -300,7 +295,6 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
     }
 
     private void pollEnergy(Level level, BlockPos pos) {
-        if (!hasInput()) return;
         long size = declaration.energy().perTick();
         var tags = mainInputTags();
         for (Direction side : Direction.values()) {
@@ -396,10 +390,6 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
         return declaration.output() == null ? 0 : declaration.output().maxSize();
     }
 
-    private long energyOutAmount() {
-        return declaration.output() == null ? 0 : declaration.output().maxAmount();
-    }
-
     private boolean emits(Direction side) {
         return declaration.emitsEnergy() && (side == null || FaceConfig.has(declaration.outputFaces(), relative(side)));
     }
@@ -410,21 +400,7 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
 
     private boolean hasInput() { return declaration.energy() != null; }
 
-    /** One full output packet. An output-only machine keeps generated energy here until {@code emit}. */
-    private long outputRoom() {
-        long size = energyOutSize();
-        long amount = energyOutAmount();
-        if (size < 1 || amount < 1) return 0;
-        if (amount > Long.MAX_VALUE / size) return Long.MAX_VALUE;
-        return size * amount;
-    }
-
-    private long declaredCapacity() {
-        return hasInput() ? declaration.energy().capacity() : outputRoom();
-    }
-
     private long bufferCapacity() {
-        if (!hasInput()) return Math.max(0, capacity);
         return BehaviorEnergyRules.buffer(capacity, energyInMax);
     }
 
@@ -742,7 +718,9 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
 
     @Override public boolean isEnergyCapacitorType(EnergyType energy, Direction side) {
         if (auxiliaryAccepts(energy.name(), side)) return true;
-        return hasInput() && capacity > 0 && mainAccepts(energy.name()) && accepts(side);
+        // A generator's buffer is measurable even though there is no input for its output type.
+        if (declaration.outputBuffer() > 0) return sameEnergy(energy.name(), energyOutName());
+        return capacity > 0 && mainAccepts(energy.name()) && accepts(side);
     }
 
     @Override public long getEnergyStored(EnergyType energy, Direction side) {
@@ -757,6 +735,7 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
 
     @Override public java.util.Collection<EnergyType> getEnergyCapacitorTypes(Direction side) {
         var types = new java.util.ArrayList<EnergyType>();
+        if (declaration.outputBuffer() > 0) types.add(declaration.output().type());
         if (hasInput() && capacity > 0) {
             if (dynamicEnergy != null) types.add(EnergyType.of(dynamicEnergy));
             else if (declaration.energy().dynamic())
@@ -799,7 +778,7 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
         if (declaration.energy() != null && declaration.energy().dynamic() && dynamicEnergy != null)
             tag.putString("gt.energy_type", dynamicEnergy);
         if (declaration.auxiliary() != null) tag.putLong("gt.aux_energy", auxiliaryStored);
-        if (capacitySet) tag.putLong("gt.capacity", capacity);
+        if (declaration.outputBuffer() > 0) tag.putLong("gt.capacity", capacity);
         panel.write(tag);
         worldAccess.writePlacer(tag);
         tag.put("gt.items", gregtech.engine.stack.HandlerNbt.save(items, lookup));
@@ -808,8 +787,10 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
     }
 
     public void readMachine(CompoundTag tag, @Nullable HolderLookup.Provider lookup) {
-        capacity = BehaviorEnergyRules.readCapacity(tag.contains("gt.capacity"), tag.getLong("gt.capacity"), declaredCapacity());
-        capacitySet = tag.contains("gt.capacity");
+        // Older turbines saved a temporary capacity when the rotor was removed.
+        // The declaration now fixes the limit, including when a rotor is reinstalled.
+        long savedCapacity = tag.getLong("gt.capacity");
+        if (savedCapacity < 0) throw new IllegalArgumentException("gt.capacity " + savedCapacity);
         stored = Math.max(0, Math.min(bufferCapacity(), tag.getLong("gt.energy")));
         dynamicEnergy = null;
         if (declaration.energy() != null && declaration.energy().dynamic() && tag.contains("gt.energy_type")) {
@@ -881,33 +862,23 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
 
     private EnergyAccess behaviorEnergy() {
         return new EnergyAccess() {
-            @Override public long mainStored() { return hasInput() ? stored : 0; }
+            @Override public long mainStored() { return stored; }
 
             @Override public boolean consumeMain(long amount) {
                 if (amount < 0) throw new IllegalArgumentException("negative energy");
-                if (!hasInput() || stored < amount) return false;
+                if (stored < amount) return false;
                 stored -= amount;
-                setChanged();
+                if (amount > 0) setChanged();
                 return true;
             }
 
             @Override public long generateMain(long amount) {
                 if (amount < 0) throw new IllegalArgumentException("negative energy");
-                long room = bufferCapacity() - Math.min(stored, bufferCapacity());
-                long added = Math.min(amount, Math.max(0, room));
+                long added = Math.min(amount, bufferCapacity() - stored);
                 if (added <= 0) return 0;
                 stored += added;
                 setChanged();
                 return added;
-            }
-
-            @Override public long mainCapacity() { return capacity; }
-
-            @Override public void setMainCapacity(long value) {
-                if (value < 0) throw new IllegalArgumentException("gt.capacity " + value);
-                capacity = value;
-                capacitySet = true;
-                setChanged();
             }
 
             @Override public long auxiliaryStored(EnergyType type) {
@@ -1031,33 +1002,17 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
     }
 
     @Override public IFluidHandler portFluids(MultiblockLayout.Role role) {
-        return portFluids(role, null);
-    }
-
-    @Override public IFluidHandler portFluids(MultiblockLayout.Role role, MachineFace face) {
         return ioPorts.portFluids(role);
     }
 
     @Override public IFluidHandler portFluidTank(MultiblockLayout.Role role, int tank) {
-        return portFluidTank(role, tank, null);
-    }
-
-    @Override public IFluidHandler portFluidTank(MultiblockLayout.Role role, int tank, MachineFace face) {
         return ioPorts.portFluidTank(role, tank);
     }
 
     @Override public java.util.Collection<GregTechTags.Tag> portEnergyTypes(MultiblockLayout.Role role) {
         var tags = new java.util.ArrayList<GregTechTags.Tag>();
-        if (energyInput(role) && hasInput()) {
-            if (dynamicEnergy != null) {
-                var tag = tagFor(dynamicEnergy);
-                if (tag != null) tags.add(tag);
-            } else if (declaration.energy().dynamic()) {
-                tags.addAll(GregTechTags.Energy.ALL_GT);
-            } else {
-                var tag = tagFor(declaration.energy().type().name());
-                if (tag != null) tags.add(tag);
-            }
+        if (energyInput(role)) {
+            tags.addAll(mainInputTags());
             if (auxiliaryTag != null && !tags.contains(auxiliaryTag)) tags.add(auxiliaryTag);
         }
         if (energyOutput(role) && declaration.emitsEnergy() && energyOutTag != null && !tags.contains(energyOutTag))
@@ -1099,12 +1054,14 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
     }
 
     @Override public long portEnergyStored(MultiblockLayout.Role role, GregTechTags.Tag type) {
+        if (emitsPortEnergy(role, type)) return stored;
         if (!energyInput(role) || type == null) return 0;
         if (auxiliaryTag != null && type == auxiliaryTag) return auxiliaryStored;
         return mainAccepts(type.getShortName()) ? stored : 0;
     }
 
     @Override public long portEnergyCapacity(MultiblockLayout.Role role, GregTechTags.Tag type) {
+        if (emitsPortEnergy(role, type)) return capacity;
         if (!energyInput(role) || type == null) return 0;
         if (auxiliaryTag != null && type == auxiliaryTag) return declaration.auxiliary().capacity();
         return mainAccepts(type.getShortName()) ? bufferCapacity() : 0;

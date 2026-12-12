@@ -135,7 +135,8 @@ public class MachineScreen extends MachineContainerScreen<MachineMenu> implement
     }
 
     protected void drawEnergy(GuiGraphics graphics) {
-        if (declaration.energy() == null) return;
+        if (declaration.energy() == null && !declaration.emitsEnergy()) return;
+        var type = declaration.energy() == null ? declaration.output().type() : declaration.energy().type();
         int left = leftPos + declaration.energyX();
         int top = topPos + declaration.energyY();
         blit(graphics, left, top, MachineGui.UV_ENERGY_U, MachineGui.UV_ENERGY_V,
@@ -146,7 +147,7 @@ public class MachineScreen extends MachineContainerScreen<MachineMenu> implement
                 MachineGui.UV_ENERGY_FULL_U, MachineGui.ENERGY_HEIGHT - filled,
                 MachineGui.ENERGY_WIDTH, filled);
         hovers.add(new Hover(left, top, MachineGui.ENERGY_WIDTH, MachineGui.ENERGY_HEIGHT,
-                List.of(Component.translatable("gui.ssite.machine.energy", menu.storedEnergy(), max, declaration.energy().type().name()))));
+                List.of(Component.translatable("gui.ssite.machine.energy", menu.storedEnergy(), max, type.name()))));
     }
 
     private void drawTank(GuiGraphics graphics, int tank) {

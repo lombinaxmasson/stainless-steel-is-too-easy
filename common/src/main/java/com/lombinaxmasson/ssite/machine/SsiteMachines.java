@@ -175,8 +175,9 @@ public final class SsiteMachines implements AddonMachineContributor {
     private static MachineDefinition windTurbine() {
         return MachineDefinition.builder(MachineCasing.builder(WindTurbineCore.MACHINE_TYPE, "StainlessSteel")
                         .machineType(WindTurbineCore.MACHINE_TYPE).tier(5).build())
-                .energyOutput(EnergyOutput.builder(EnergyType.RU, WindTurbinePower.RATED_RU, 1)
-                        .minSize(WindTurbinePower.RATED_RU).faces(MachineFace.BACK).build())
+                .generatedEnergy(EnergyOutput.builder(EnergyType.RU, WindTurbinePower.RATED_RU, 1)
+                        .minSize(WindTurbinePower.RATED_RU).faces(MachineFace.BACK).build(),
+                        WindTurbinePower.BUFFER_RU)
                 .gui("ssite:textures/gui/aod_converter.png")
                 .item(80, 26, MachineDefinition.SlotRole.INPUT)
                 .progress(8, 62)

@@ -50,16 +50,6 @@ public final class BehaviorEnergyRules {
         return new PartEnergyRules.Admission(BasicMachineEnergy.accepted(stored, capacity, size, amount), false);
     }
 
-    /**
-     * Reads {@code gt.capacity}. A missing key uses the declaration.
-     * A negative saved value is rejected.
-     */
-    public static long readCapacity(boolean present, long saved, long declared) {
-        if (!present) return declared;
-        if (saved < 0) throw new IllegalArgumentException("gt.capacity " + saved);
-        return saved;
-    }
-
     /** Rejects an emit that the declaration did not allow. The minimum is 1 and the sign is rejected. */
     public static void requireEmit(long size, long amount, long maxSize, long maxAmount) {
         requireEmit(size, amount, 1, maxSize, maxAmount, false);

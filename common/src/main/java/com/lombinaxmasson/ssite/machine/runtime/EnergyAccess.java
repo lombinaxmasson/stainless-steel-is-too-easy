@@ -22,29 +22,18 @@ import javax.annotation.Nullable;
  * actually accepted, so {@link EnergyTransfer#transferredUnits()} is authoritative.
  */
 public interface EnergyAccess {
-    /**
-     * Energy stored in the main input, in the machine's energy unit.
-     * A machine that declares no main input returns 0. {@link #generateMain} and the emission
-     * methods still move energy. The auxiliary buffer is {@link #auxiliaryStored(EnergyType)}.
-     */
+    /** Stored input or generated output, independent of the auxiliary buffer. */
     long mainStored();
 
-    /** Removes all requested units from the main input, or returns false without removing any. */
+    /** Removes all requested units from the main buffer, or returns false without removing any. */
     boolean consumeMain(long units);
 
     /**
      * Adds as much of {@code units} as the main buffer can hold.
      * The buffer is the declared capacity, or the rated input maximum when that capacity is 0.
-     * A machine with no main input holds one full output packet ({@code maxSize} times {@code maxAmount}).
      * Returns how much was stored.
      */
     long generateMain(long units);
-
-    /** Main buffer cap. Zero means the machine still drains its rated input each tick. */
-    long mainCapacity();
-
-    /** Changes {@link #mainCapacity()} for later ticks and for the cap at the end of this tick. */
-    void setMainCapacity(long units);
 
     /** Auxiliary buffer for {@code type}, in that energy's unit. An unknown type, or a machine with no auxiliary input, is 0. */
     long auxiliaryStored(EnergyType type);

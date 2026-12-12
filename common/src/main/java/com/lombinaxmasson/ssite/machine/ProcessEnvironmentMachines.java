@@ -91,8 +91,6 @@ public final class ProcessEnvironmentMachines {
     private static MachineDefinition controller() {
         return MachineDefinition.builder(MachineCasing.builder(CONTROLLER, "StainlessSteel")
                         .machineType(CONTROLLER).tier(3).build())
-                // The controller does not gate room service on power; the vent and thermostat do.
-                .energy(EnergyInput.builder(EnergyType.EU, 1).anyPacket().capacity(100_000L).build())
                 .gui("ssite:textures/gui/aod_converter.png")
                 .progress(80, 40)
                 .clientState(CleanroomControllerCore.K_STATUS, CleanroomControllerCore.K_VALID,

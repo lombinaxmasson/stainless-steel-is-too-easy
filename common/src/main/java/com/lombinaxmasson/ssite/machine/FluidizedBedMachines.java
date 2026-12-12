@@ -16,12 +16,10 @@ public final class FluidizedBedMachines {
     public static List<MachineDefinition> machineDefinitions() {
         return List.of(MachineDefinition.builder(MachineCasing.builder(FluidizedBedCore.MACHINE_TYPE, "Steel")
                         .machineType(FluidizedBedCore.MACHINE_TYPE).tier(3).build())
-                // This buffer stores internally generated HU. The behavior refuses all external HU packets.
-                .energy(EnergyInput.builder(EnergyType.HU, FluidizedBedCore.MAX_OUTPUT).anyPacket()
-                        .capacity(FluidizedBedCore.HEAT_CAPACITY).faces(MachineFace.BACK).build())
                 .auxiliaryEnergy(EnergyInput.builder(EnergyType.KU, 32).anyPacket().capacity(FluidizedBedCore.KU_CAPACITY)
                         .faces(MachineFace.FRONT, MachineFace.TOP).build())
-                .energyOutput(EnergyOutput.builder(EnergyType.HU, 1, FluidizedBedCore.MAX_OUTPUT).remote().build())
+                .generatedEnergy(EnergyOutput.builder(EnergyType.HU, 1, FluidizedBedCore.MAX_OUTPUT).remote().build(),
+                        FluidizedBedCore.HEAT_CAPACITY)
                 .gui("ssite:textures/gui/aod_converter.png")
                 .item(44, 26, MachineDefinition.SlotRole.INPUT)
                 .item(116, 26, MachineDefinition.SlotRole.OUTPUT)

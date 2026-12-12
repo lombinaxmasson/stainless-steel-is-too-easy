@@ -3,6 +3,7 @@ package com.lombinaxmasson.ssite.machine;
 /** Power curve for the fiberglass rotor. Wind is relative to the rated wind speed. */
 final class WindTurbinePower {
     static final int RATED_RU = 8192;
+    // Leave room for one rated packet plus the unspent remainder from the preceding tick.
     static final int BUFFER_RU = 2 * RATED_RU - 1;
     private static final double CUT_IN = 0.35;
     private static final double CUT_IN_CUBED = CUT_IN * CUT_IN * CUT_IN;
