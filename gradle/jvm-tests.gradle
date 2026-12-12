@@ -18,6 +18,8 @@ def registerJvmTest = { String taskName, String entryPoint, String summary ->
 
 registerJvmTest('unitTest', 'machine.MoltenPoolTests',
         'Runs pure-JVM pool reaction and crucible behavior tests.')
+registerJvmTest('machineRuntimeTest', 'machine.runtime.MachineRuntimeTests',
+        'Checks machine menu transport, energy declarations and state changes.')
 registerJvmTest('furnaceRenderTest', 'client.SmallFurnaceRenderTests',
         'Checks furnace OBJ triangles submitted through the Minecraft QUADS vertex stream.')
 registerJvmTest('fluidizedBedTest', 'machine.FluidizedBedTests',

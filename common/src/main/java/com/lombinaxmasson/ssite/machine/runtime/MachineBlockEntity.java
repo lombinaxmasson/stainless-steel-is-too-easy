@@ -556,23 +556,23 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
         return new ContainerData() {
             @Override public int get(int index) { return menuValue(index); }
             @Override public void set(int index, int value) {}
-            @Override public int getCount() { return 7 + tanks.length * 2; }
+            @Override public int getCount() { return MachineMenuData.valueCount(tanks.length); }
         };
     }
 
     private int menuValue(int index) {
-        int energyStart = 3 + tanks.length * 2;
-        // Container data is transmitted as signed shorts on Forge; split all 64 bits explicitly.
-        if (index >= energyStart && index < energyStart + 4)
-            return (int) (stored >>> ((index - energyStart) * 16)) & 0xFFFF;
-        if (index == 0) return (int) Math.min(Integer.MAX_VALUE, stored);
-        if (index == 1) return panel.progressUnits();
-        if (index == 2) return panel.toggleMask();
-        int tanksStart = 3;
-        if (index < tanksStart + tanks.length) return tanks[index - tanksStart].amount;
-        int fluid = index - tanksStart - tanks.length;
-        if (fluid < 0 || fluid >= tanks.length || tanks[fluid].amount <= 0 || tanks[fluid].fluid == Fluids.EMPTY) return -1;
-        return BuiltInRegistries.FLUID.getId(tanks[fluid].fluid);
+        if (index == MachineMenuData.CAPPED_ENERGY) return (int) Math.min(Integer.MAX_VALUE, stored);
+        if (index == MachineMenuData.PROGRESS) return panel.progressUnits();
+        if (index == MachineMenuData.TOGGLES) return panel.toggleMask();
+        int fluidStart = MachineMenuData.fluidStart(tanks.length);
+        if (index < fluidStart) return tanks[index - MachineMenuData.AMOUNT_START].amount;
+        int energyStart = MachineMenuData.energyStart(tanks.length);
+        if (index >= energyStart) {
+            return index < MachineMenuData.valueCount(tanks.length)
+                    ? MachineMenuData.word(stored, index - energyStart) : -1;
+        }
+        Tank tank = tanks[index - fluidStart];
+        return tank.amount <= 0 || tank.fluid == Fluids.EMPTY ? -1 : BuiltInRegistries.FLUID.getId(tank.fluid);
     }
 
 //? if >=1.21.1 {

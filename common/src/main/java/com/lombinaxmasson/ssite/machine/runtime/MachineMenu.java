@@ -41,10 +41,10 @@ public final class MachineMenu extends AbstractContainerMenu implements Multiblo
     public MachineMenu(int id, Inventory inventory, MachineBlockEntity machine) {
         super(PlatformMachineMenus.TYPE.get(), id);
         this.machine = machine;
-        int values = 7 + machine.tanks() * 2;
-        this.data = inventory.player.level().isClientSide ? new SimpleContainerData(values) : machine.menuData();
+        this.data = inventory.player.level().isClientSide
+                ? new SimpleContainerData(MachineMenuData.valueCount(machine.tanks())) : machine.menuData();
         this.menuAccess = new MultiblockMenuAccess(machine);
-        addDataSlots(new IntContainerData(data));
+        addDataSlots(new MachineMenuData(data));
         MachineDefinition declaration = machine.declaration();
         for (int slot = 0; slot < declaration.items().size(); slot++) {
             var placed = declaration.items().get(slot);
@@ -80,18 +80,13 @@ public final class MachineMenu extends AbstractContainerMenu implements Multiblo
 
     public MachineBlockEntity machine() { return machine; }
     public int machineSlotCount() { return machineSlots; }
-    public long storedEnergy() {
-        int start = 3 + machine.tanks() * 2;
-        long value = 0;
-        for (int i = 0; i < 4; i++) value |= (long) (data.get(start + i) & 0xFFFF) << (16 * i);
-        return value;
-    }
-    public float progress() { return data.get(1) / 1000.0F; }
-    public boolean isOn(int toggle) { return (data.get(2) & (1 << toggle)) != 0; }
-    public int tankAmount(int tank) { return data.get(3 + tank); }
+    public long storedEnergy() { return MachineMenuData.storedEnergy(data, machine.tanks()); }
+    public float progress() { return data.get(MachineMenuData.PROGRESS) / 1000.0F; }
+    public boolean isOn(int toggle) { return (data.get(MachineMenuData.TOGGLES) & (1 << toggle)) != 0; }
+    public int tankAmount(int tank) { return data.get(MachineMenuData.AMOUNT_START + tank); }
 
     public FluidStack tankFluid(int tank) {
-        int id = data.get(3 + machine.tanks() + tank);
+        int id = data.get(MachineMenuData.fluidStart(machine.tanks()) + tank);
         if (id < 0 || tankAmount(tank) <= 0) return FluidStack.EMPTY;
         var fluid = net.minecraft.core.registries.BuiltInRegistries.FLUID.byId(id);
         return fluid == null ? FluidStack.EMPTY : new FluidStack(fluid, tankAmount(tank));
@@ -156,31 +151,5 @@ public final class MachineMenu extends AbstractContainerMenu implements Multiblo
                 break; // As in native moveItemStackTo, fill at most one empty slot per invocation.
             }
         return moved;
-    }
-
-    /** Preserve full int values through the vanilla menu protocol's signed-short fields. */
-    private static final class IntContainerData implements ContainerData {
-        private final ContainerData values;
-
-        IntContainerData(ContainerData values) {
-            this.values = values;
-        }
-
-        @Override
-        public int get(int index) {
-            return (values.get(index / 2) >>> (16 * (index % 2))) & 0xFFFF;
-        }
-
-        @Override
-        public void set(int index, int value) {
-            int shift = 16 * (index % 2);
-            int previous = values.get(index / 2);
-            values.set(index / 2, (previous & ~(0xFFFF << shift)) | ((value & 0xFFFF) << shift));
-        }
-
-        @Override
-        public int getCount() {
-            return values.getCount() * 2;
-        }
     }
 }
