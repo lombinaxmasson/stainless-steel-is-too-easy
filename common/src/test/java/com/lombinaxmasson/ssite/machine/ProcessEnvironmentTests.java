@@ -14,10 +14,10 @@ public final class ProcessEnvironmentTests {
         sealedRoomIsMeasured(); openPassageIsLeak(); unloadedBoundaryRejects();
         blockedControllerFaceRejects(); oversizedSpanRejects(); oversizedVolumeRejects();
         solidObstacleIsNotALeak(); separateControllersShareRoomId();
-        claimsDetectOverlapAndExpire(); bandsFollowVentsThermostatsAndMounts();
+        claimsDetectOverlapAndExpire(); publishedRoomsFollowRebuilds(); bandsFollowVentsThermostatsAndMounts();
         advancedProcessGate(); ventInstallsWearsAndReplaces(); ventPausesWithoutEnergy();
         thermostatNeedsCoolantAndEnergy(); revisionSignatureChanges();
-        System.out.println("ProcessEnvironmentTests: all 15 checks passed.");
+        System.out.println("ProcessEnvironmentTests: all 16 checks passed.");
     }
 
     private static void sealedRoomIsMeasured() {
@@ -97,6 +97,34 @@ public final class ProcessEnvironmentTests {
         claims.release("room", a);
         check(claims.liveOwners("room", 10, 200) == 1, "removing a controller releases its claim");
         check(!claims.claim("room", a, 500, 200), "an expired claim no longer causes overlap");
+    }
+
+    private static void publishedRoomsFollowRebuilds() {
+        var level = new CleanroomEnvironment.LevelState();
+        BlockPos owner = BlockPos.ZERO, machine = new BlockPos(0, 1, -2);
+        Box box = Box.interior(-1, 0, -3, 1, 2, -1).controller(0, 0, 0);
+        var before = scan(box, 0, 0, 0, Direction.NORTH);
+        level.claim(owner, before.roomId(), 100);
+        level.publish(owner, before, ProcessEnvironmentRules.evaluate(before.roomId(), 1, before, 1, 1, 0, false), 100);
+        box.set(0, 1, -2, CleanroomRoom.Kind.SEALED);
+        var after = scan(box, 0, 0, 0, Direction.NORTH);
+        var view = ProcessEnvironmentRules.evaluate(after.roomId(), 2, after, 1, 1, 0, false);
+        level.claim(owner, after.roomId(), 120);
+        level.publish(owner, after, view, 120);
+        check(level.snapshot(machine, 120, pos -> true).equals(view), "resizing immediately releases the old room");
+        check(new CleanroomEnvironment.LevelState().snapshot(machine, 120, pos -> true).reason()
+                .equals(ProcessEnvironmentSnapshot.REASON_NO_ROOM), "a different save has no room at the same position");
+        level.claim(owner.east(), after.roomId(), 120);
+        check(level.snapshot(machine, 120, pos -> true).reason().equals(ProcessEnvironmentSnapshot.REASON_OVERLAP),
+                "a second live controller is still detected");
+        check(level.snapshot(machine, 321, pos -> true).reason().equals(ProcessEnvironmentSnapshot.REASON_UNLOADED),
+                "a stale controller stops qualifying");
+        level.withdraw(owner);
+        check(level.snapshot(machine, 322, pos -> false).reason().equals(ProcessEnvironmentSnapshot.REASON_NO_CONTROLLER),
+                "withdrawal keeps a diagnostic until the next publication");
+        level.claim(owner, before.roomId(), 323);
+        level.publish(owner, before, ProcessEnvironmentRules.evaluate(before.roomId(), 3, before, 1, 1, 0, false), 323);
+        check(level.snapshot(machine, 323, pos -> true).acceptsAdvancedProcess(), "a tombstone cannot block a new room");
     }
 
     private static void bandsFollowVentsThermostatsAndMounts() {

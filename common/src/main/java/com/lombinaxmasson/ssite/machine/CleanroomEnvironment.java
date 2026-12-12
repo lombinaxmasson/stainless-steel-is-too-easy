@@ -3,7 +3,6 @@ package com.lombinaxmasson.ssite.machine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -17,7 +16,8 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.WeakHashMap;
+import java.util.function.Predicate;
 
 /**
  * P-04A server-side room registry and the registered {@link ProcessEnvironmentService} provider.
@@ -42,7 +42,8 @@ public final class CleanroomEnvironment implements ProcessEnvironmentService.Pro
     public static final long FORGET_TICKS = 2400;
 
     private static final CleanroomEnvironment INSTANCE = new CleanroomEnvironment();
-    private final Map<ResourceKey<Level>, LevelState> levels = new ConcurrentHashMap<>();
+    // A dimension key survives switching saves. Values must never retain the level.
+    private final Map<Level, LevelState> levels = new WeakHashMap<>();
 
     private CleanroomEnvironment() {}
 
@@ -68,7 +69,7 @@ public final class CleanroomEnvironment implements ProcessEnvironmentService.Pro
         if (level == null || level.isClientSide) {
             return ProcessEnvironmentSnapshot.unavailable(ProcessEnvironmentSnapshot.REASON_INVALID);
         }
-        return state(level).snapshot(level, pos);
+        return state(level).snapshot(pos, level.getGameTime(), controller -> isControllerBlock(level, controller));
     }
 
     /** Refreshes the room claim and returns whether another live controller owns the same room. */
@@ -76,9 +77,9 @@ public final class CleanroomEnvironment implements ProcessEnvironmentService.Pro
         return state(level).claim(controller, roomId, level.getGameTime());
     }
 
-    public static boolean publish(Level level, BlockPos controller, CleanroomRoom.Scan scan,
+    public static void publish(Level level, BlockPos controller, CleanroomRoom.Scan scan,
                                   ProcessEnvironmentSnapshot snapshot) {
-        return state(level).publish(controller, scan, snapshot, level.getGameTime());
+        state(level).publish(controller, scan, snapshot, level.getGameTime());
     }
 
     /** Keeps the room fresh between scans and refreshes the claim. */
@@ -149,46 +150,43 @@ public final class CleanroomEnvironment implements ProcessEnvironmentService.Pro
         return null;
     }
 
-    private static LevelState state(Level level) {
-        return INSTANCE.levels.computeIfAbsent(level.dimension(), key -> new LevelState());
+    private static synchronized LevelState state(Level level) {
+        return INSTANCE.levels.computeIfAbsent(level, key -> new LevelState());
     }
 
-    private static final class LevelState {
+    static final class LevelState {
         private final Map<String, RoomRecord> rooms = new HashMap<>();
         private final Map<BlockPos, String> controllerRooms = new HashMap<>();
         private final Map<BlockPos, Set<String>> cells = new HashMap<>();
         private final Map<BlockPos, VentReport> vents = new HashMap<>();
         private final RoomClaims claims = new RoomClaims();
 
-        synchronized ProcessEnvironmentSnapshot snapshot(Level level, BlockPos pos) {
-            long now = level.getGameTime();
+        synchronized ProcessEnvironmentSnapshot snapshot(BlockPos pos, long now, Predicate<BlockPos> controllerPresent) {
             Set<String> ids = new LinkedHashSet<>();
-            collect(pos.immutable(), ids);
-            for (Direction direction : Direction.values()) collect(pos.relative(direction).immutable(), ids);
-            ids.removeIf(id -> !rooms.containsKey(id));
+            collect(pos, ids);
+            for (Direction direction : Direction.values()) collect(pos.relative(direction), ids);
+
+            // A withdrawn room explains a missing controller, but cannot compete with a live room.
+            RoomRecord live = null;
+            RoomRecord stale = null;
+            for (String id : ids) {
+                RoomRecord room = rooms.get(id);
+                if (!room.active()) continue;
+                if (now - room.tick() > STALE_TICKS) {
+                    stale = room;
+                    continue;
+                }
+                if (live != null || claims.liveOwners(id, now, STALE_TICKS) > 1) {
+                    var view = room.snapshot();
+                    return ProcessEnvironmentSnapshot.invalid(id, view.cleanLevel(), view.temperatureBand(),
+                            view.vibrationBand(), view.revision(), ProcessEnvironmentSnapshot.REASON_OVERLAP);
+                }
+                live = room;
+            }
+            if (live != null) return live.snapshot();
             if (ids.isEmpty()) return ProcessEnvironmentSnapshot.unavailable(ProcessEnvironmentSnapshot.REASON_NO_ROOM);
-            if (ids.size() > 1) {
-                return ProcessEnvironmentSnapshot.invalid("", 0, 0, 0, 0,
-                        ProcessEnvironmentSnapshot.REASON_OVERLAP);
-            }
-            String id = ids.iterator().next();
-            RoomRecord record = rooms.get(id);
-            if (!record.active()) {
-                return ProcessEnvironmentSnapshot.unavailable(ProcessEnvironmentSnapshot.REASON_NO_CONTROLLER);
-            }
-            if (now - record.tick() > STALE_TICKS) {
-                boolean gone = !level.hasChunkAt(record.controller())
-                        || !isControllerBlock(level, record.controller());
-                return ProcessEnvironmentSnapshot.unavailable(gone
-                        ? ProcessEnvironmentSnapshot.REASON_NO_CONTROLLER
-                        : ProcessEnvironmentSnapshot.REASON_UNLOADED);
-            }
-            if (claims.liveOwners(id, now, STALE_TICKS) > 1) {
-                return ProcessEnvironmentSnapshot.invalid(id, record.snapshot().cleanLevel(),
-                        record.snapshot().temperatureBand(), record.snapshot().vibrationBand(),
-                        record.snapshot().revision(), ProcessEnvironmentSnapshot.REASON_OVERLAP);
-            }
-            return record.snapshot();
+            return ProcessEnvironmentSnapshot.unavailable(stale != null && controllerPresent.test(stale.controller())
+                    ? ProcessEnvironmentSnapshot.REASON_UNLOADED : ProcessEnvironmentSnapshot.REASON_NO_CONTROLLER);
         }
 
         synchronized boolean claim(BlockPos controller, String roomId, long now) {
@@ -196,31 +194,31 @@ public final class CleanroomEnvironment implements ProcessEnvironmentService.Pro
             return claims.claim(roomId, controller.immutable(), now, STALE_TICKS);
         }
 
-        synchronized boolean publish(BlockPos controller, CleanroomRoom.Scan scan,
+        synchronized void publish(BlockPos controller, CleanroomRoom.Scan scan,
                                      ProcessEnvironmentSnapshot snapshot, long now) {
             BlockPos owner = controller.immutable();
             String roomId = scan.roomId();
             String oldId = controllerRooms.get(owner);
             if (oldId != null && !oldId.equals(roomId)) {
-                release(owner, oldId);
+                claims.release(oldId, owner);
+                RoomRecord old = rooms.get(oldId);
+                if (old != null && old.controller().equals(owner)) removeIndex(rooms.remove(oldId));
                 controllerRooms.remove(owner);
             }
             if (roomId.isEmpty() || scan.interior().isEmpty()) {
                 prune(now);
-                return false;
+                return;
             }
             RoomRecord previous = rooms.get(roomId);
             if (previous == null || !previous.interior().equals(scan.interior())) {
-                removeIndex(roomId);
+                if (previous != null) removeIndex(previous);
                 for (BlockPos cell : scan.interior()) {
                     cells.computeIfAbsent(cell.immutable(), key -> new LinkedHashSet<>()).add(roomId);
                 }
             }
             rooms.put(roomId, new RoomRecord(owner, roomId, Set.copyOf(scan.interior()), snapshot, now, true));
             controllerRooms.put(owner, roomId);
-            boolean overlap = claims.claim(roomId, owner, now, STALE_TICKS);
             prune(now);
-            return overlap;
         }
 
         synchronized void touch(BlockPos controller, long now) {
@@ -255,22 +253,19 @@ public final class CleanroomEnvironment implements ProcessEnvironmentService.Pro
             if (found != null) ids.addAll(found);
         }
 
-        private void release(BlockPos owner, String roomId) {
-            claims.release(roomId, owner);
-            RoomRecord record = rooms.get(roomId);
-            if (record != null && record.controller().equals(owner)) rooms.put(roomId, record.expire());
-        }
-
-        private void removeIndex(String roomId) {
-            for (Set<String> ids : cells.values()) ids.remove(roomId);
-            cells.entrySet().removeIf(entry -> entry.getValue().isEmpty());
+        private void removeIndex(RoomRecord record) {
+            for (BlockPos pos : record.interior()) {
+                Set<String> ids = cells.get(pos);
+                ids.remove(record.roomId());
+                if (ids.isEmpty()) cells.remove(pos);
+            }
         }
 
         private void prune(long now) {
             rooms.entrySet().removeIf(entry -> {
                 RoomRecord record = entry.getValue();
                 if (now - record.tick() <= FORGET_TICKS) return false;
-                removeIndex(entry.getKey());
+                removeIndex(record);
                 controllerRooms.remove(record.controller(), entry.getKey());
                 claims.release(entry.getKey(), record.controller());
                 return true;

@@ -111,8 +111,8 @@ public final class CleanroomControllerCore {
                     amplitude, ProcessEnvironmentRules.distance(pos, source)));
         }
 
-        boolean overlap = scan.interior().isEmpty() ? false
-                : CleanroomEnvironment.claim(level, pos, scan.roomId());
+        boolean overlap = !scan.interior().isEmpty()
+                && CleanroomEnvironment.claim(level, pos, scan.roomId());
         long revision = state.getLong(K_REVISION);
         ProcessEnvironmentSnapshot provisional = ProcessEnvironmentRules.evaluate(scan.roomId(),
                 revision, scan, runningVents, runningThermostats, rawVibration, overlap);
@@ -138,8 +138,7 @@ public final class CleanroomControllerCore {
                 : snapshot.acceptsAdvancedProcess() ? ST_VALID : ST_INVALID;
         state.setLong(K_STATUS, status);
         state.setLong(K_VALID, snapshot.valid() ? 1 : 0);
-        state.setString(K_REASON, snapshot.valid()
-                ? ProcessEnvironmentSnapshot.REASON_NONE : snapshot.failureReason());
+        state.setString(K_REASON, snapshot.failureReason());
         state.setLong(K_REVISION, snapshot.revision());
         state.setLong(K_CLEAN, snapshot.cleanLevel());
         state.setLong(K_TEMPERATURE, snapshot.temperatureBand());
