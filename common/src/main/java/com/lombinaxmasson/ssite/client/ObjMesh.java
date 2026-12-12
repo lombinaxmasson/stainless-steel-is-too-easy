@@ -18,6 +18,10 @@ import java.util.Map;
  * The OBJ exporter stores texture V up from the bottom, so V is flipped for Minecraft.
  */
 public final class ObjMesh {
+    // Position (xyz), atlas coordinates (uv), and normal (xyz).
+    static final int FLOATS_PER_VERTEX = 3 + 2 + 3;
+    static final int FLOATS_PER_TRIANGLE = 3 * FLOATS_PER_VERTEX;
+
     public record Group(String name, float[] triangles) {}
 
     private static final Logger LOGGER = LogUtils.getLogger();

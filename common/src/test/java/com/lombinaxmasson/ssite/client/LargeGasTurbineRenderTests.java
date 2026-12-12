@@ -106,6 +106,7 @@ public final class LargeGasTurbineRenderTests {
         var batches = ObjVboMesh.partition(IrradiationReactorRenderer.Batch.class, groups,
                 IrradiationReactorRenderer::batch);
         check(batches.size() == 7, "Reactor separates moving geometry and state lights");
+        checkReactorBounds(batches);
         check(batches.get(IrradiationReactorRenderer.Batch.SPIN).stream().map(ObjMesh.Group::name)
                 .collect(java.util.stream.Collectors.toSet()).equals(Set.of("sample_carousel", "target_capsules", "drive_shaft")),
                 "Reactor spins only the carousel, targets and drive shaft");
@@ -128,6 +129,30 @@ public final class LargeGasTurbineRenderTests {
             }, pose, 20D, running, state == IrradiationReactorRenderer.Batch.DONE, door, LIGHT);
             check(totals[0] == 5 && totals[1] == (running ? 6476 : 6452), "Reactor draw plan counts visible triangles");
             check(pose.last().pose().equals(new PoseStack().last().pose()), "Reactor draw plan restores pose");
+        }
+    }
+
+    private static void checkReactorBounds(Map<IrradiationReactorRenderer.Batch, List<ObjMesh.Group>> batches) {
+        BlockPos controller = new BlockPos(11, 7, -4);
+        for (Direction front : Direction.Plane.HORIZONTAL) {
+            AABB bounds = IrradiationReactorRenderer.bounds(controller, front).inflate(EPSILON);
+            PoseStack pose = new PoseStack();
+            IrradiationReactorRenderer.transform(pose, front);
+            check(close(pose.last().pose().transformPosition(new Vector3f(3.5F, 1.5F, .5F)),
+                    new Vector3f(.5F, .5F, .5F)), "Reactor remains anchored to its controller");
+            Vector3f point = new Vector3f();
+            for (float door : new float[]{0, .25F, .5F, .75F, 1}) {
+                IrradiationReactorRenderer.drawVbo((batch, stack, light, rgb) -> {
+                    for (var group : batches.get(batch)) {
+                        float[] data = group.triangles();
+                        for (int i = 0; i < data.length; i += ObjMesh.FLOATS_PER_VERTEX) {
+                            stack.last().pose().transformPosition(point.set(data[i], data[i + 1], data[i + 2]));
+                            check(bounds.contains(controller.getX() + point.x, controller.getY() + point.y,
+                                    controller.getZ() + point.z), "Reactor culling box covers its animated mesh");
+                        }
+                    }
+                }, pose, 30D, door == 0, false, door, LIGHT);
+            }
         }
     }
 

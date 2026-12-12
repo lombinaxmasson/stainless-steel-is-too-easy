@@ -9,11 +9,13 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.AABB;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -48,9 +50,8 @@ public final class IrradiationReactorRenderer implements BlockEntityRenderer<Blo
     private static final float[][] DOWN = {{0, 0, 0}, {1, 0, 0}, {1, 0, 1}, {0, 0, 1}};
     private static final float[][] UV = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
     /** model.json: the controller cell (3,1,0) maps to the controller block minimum. */
-    private static final float OFFSET_X = -3.0F;
-    private static final float OFFSET_Y = -1.0F;
-    private static final float OFFSET_Z = 0.0F;
+    private static final int SIZE = 4;
+    private static final int CONTROLLER_X = SIZE - 1, CONTROLLER_Y = 1;
     private static final float DOOR_LIFT = 1.24F;
     private static final float WHEEL_TURNS = 180.0F;
     /** 5 rpm at 20 ticks per second. */
@@ -62,12 +63,10 @@ public final class IrradiationReactorRenderer implements BlockEntityRenderer<Blo
     }
 
     private final MeshSink sink;
-    private final FluidizedBedRenderer meshRenderer;
     private final Map<BlockEntity, Door> doors = new WeakHashMap<>();
 
     public IrradiationReactorRenderer(MeshSink sink) {
         this.sink = sink;
-        meshRenderer = new FluidizedBedRenderer(sink);
     }
 
     @Override
@@ -105,10 +104,7 @@ public final class IrradiationReactorRenderer implements BlockEntityRenderer<Blo
         int packedLight = light;
         pose.pushPose();
         try {
-            pose.translate(0.5D, 0.0D, 0.5D);
-            pose.mulPose(Axis.YP.rotationDegrees(-yaw(facing)));
-            pose.translate(-0.5D, 0.0D, -0.5D);
-            pose.translate(OFFSET_X, OFFSET_Y, OFFSET_Z);
+            transform(pose, facing);
             if (Assets.VBO.draw(buffers, TEXTURE, sink -> drawVbo(sink, pose, now, running, done, door, packedLight)))
                 return;
 
@@ -119,7 +115,7 @@ public final class IrradiationReactorRenderer implements BlockEntityRenderer<Blo
                 pose.pushPose();
                 try {
                     poseBatch(pose, batch, now, running, door);
-                    meshRenderer.draw(pose, vertices, group, packedLight);
+                    sink.drawGroup(pose, vertices, group, packedLight);
                 } finally {
                     pose.popPose();
                 }
@@ -127,6 +123,20 @@ public final class IrradiationReactorRenderer implements BlockEntityRenderer<Blo
         } finally {
             pose.popPose();
         }
+    }
+
+    static void transform(PoseStack pose, Direction facing) {
+        pose.translate(0.5D, 0.0D, 0.5D);
+        pose.mulPose(Axis.YP.rotationDegrees(-yaw(facing)));
+        pose.translate(-0.5D - CONTROLLER_X, -CONTROLLER_Y, -0.5D);
+    }
+
+    static AABB bounds(BlockPos pos, Direction facing) {
+        // The door, handwheel and carousel stay inside the four-block shell throughout their travel.
+        BlockPos bottom = pos.below(CONTROLLER_Y);
+        BlockPos opposite = bottom.relative(facing.getCounterClockWise(), CONTROLLER_X)
+                .relative(facing.getOpposite(), SIZE - 1).above(SIZE - 1);
+        return new AABB(bottom).minmax(new AABB(opposite));
     }
 
     static void drawVbo(ObjVboMesh.Draw<Batch> sink, PoseStack pose, double now,

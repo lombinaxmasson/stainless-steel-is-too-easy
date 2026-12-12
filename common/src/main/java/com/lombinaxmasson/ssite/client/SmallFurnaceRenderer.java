@@ -25,8 +25,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.util.Map;
@@ -115,7 +113,7 @@ public final class SmallFurnaceRenderer implements BlockEntityRenderer<BlockEnti
                     poseStack.pushPose();
                     try {
                         poseGroup(poseStack, group.name(), model.kind(), progress);
-                        draw(poseStack, buffer, group, light);
+                        sink.drawGroup(poseStack, buffer, group, light);
                     } finally {
                         poseStack.popPose();
                     }
@@ -240,7 +238,7 @@ public final class SmallFurnaceRenderer implements BlockEntityRenderer<BlockEnti
         };
     }
 
-    private static void poseGroup(PoseStack poseStack, String group, Kind kind, float progress) {
+    static void poseGroup(PoseStack poseStack, String group, Kind kind, float progress) {
         if ("lid".equals(group)) {
             if (kind == Kind.LARGE_AOD) {
                 poseStack.translate(.5, 5.1, 1.84);
@@ -284,31 +282,7 @@ public final class SmallFurnaceRenderer implements BlockEntityRenderer<BlockEnti
         return value < 0.0F ? 0.0F : Math.min(value, 1.0F);
     }
 
-    private void draw(PoseStack poseStack, VertexConsumer buffer, ObjMesh.Group group, int packedLight) {
-        PoseStack.Pose pose = poseStack.last();
-        Matrix4f position = pose.pose();
-        Matrix3f normal = pose.normal();
-        Vector3f point = new Vector3f();
-        Vector3f facing = new Vector3f();
-        float[] data = group.triangles();
-        for (int triangle = 0; triangle + 23 < data.length; triangle += 24) {
-            // Blaze3D indexes QUADS as (0,1,2), (2,3,0). Emit A,B,C,C so the first
-            // triangle is unchanged and the second has zero area. Raw A,B,C streams
-            // make adjacent faces and even separate animation groups join together.
-            for (int corner = 0; corner < 4; corner++) {
-                int i = triangle + Math.min(corner, 2) * 8;
-                point.set(data[i], data[i + 1], data[i + 2]);
-                position.transformPosition(point);
-                facing.set(data[i + 5], data[i + 6], data[i + 7]);
-                normal.transform(facing);
-                facing.normalize();
-                sink.vertex(buffer, point.x, point.y, point.z, data[i + 3], data[i + 4],
-                        facing.x, facing.y, facing.z, packedLight);
-            }
-        }
-    }
-
-    private enum Kind {
+    enum Kind {
         AOD, VAR, LARGE_AOD
     }
 

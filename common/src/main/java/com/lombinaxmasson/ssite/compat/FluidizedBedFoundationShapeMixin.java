@@ -13,7 +13,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-/** The formed steel skid is low; the nine foundations supporting heat plates stay solid. */
+/** Only the formed tower's own foundations take the low steel skid shape. */
 @Mixin(targets = "gregtech.content.block.machine.MultiblockPortBlock", remap = false)
 public abstract class FluidizedBedFoundationShapeMixin extends Block {
     @Unique private static final VoxelShape SSITE_SKID = Shapes.box(0, 0, 0, 1, .28, 1);
@@ -22,7 +22,7 @@ public abstract class FluidizedBedFoundationShapeMixin extends Block {
 
     @Override public boolean hasDynamicShape() {
         // BlockState's context-free collision cache cannot represent a BE-dependent formed shape.
-        return ssite$isPart(this, FluidizedBedStructure.FOUNDATION) || super.hasDynamicShape();
+        return ssite$isFoundation() || super.hasDynamicShape();
     }
 
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
@@ -36,16 +36,13 @@ public abstract class FluidizedBedFoundationShapeMixin extends Block {
     }
 
     @Unique private boolean ssite$lowSkid(BlockGetter level, BlockPos pos) {
-        if (!ssite$isPart(this, FluidizedBedStructure.FOUNDATION)
-                || !(level.getBlockEntity(pos) instanceof MultiblockPortBlockEntity part)
-                || part.structureDesign() != FluidizedBedStructure.FORMED_DESIGN) return false;
-        // The owner binding is intentionally server-only in GT. This adjacent block relation is
-        // available on both sides and exactly identifies the nine full-height table foundations.
-        return !ssite$isPart(level.getBlockState(pos.above()).getBlock(), FluidizedBedStructure.HEAT_PLATE);
+        return ssite$isFoundation()
+                && level.getBlockEntity(pos) instanceof MultiblockPortBlockEntity part
+                && part.structureDesign() == FluidizedBedStructure.FORMED_DESIGN;
     }
 
-    @Unique private static boolean ssite$isPart(Block block, String name) {
-        var id = BuiltInRegistries.BLOCK.getKey(block);
-        return id != null && "ssite".equals(id.getNamespace()) && name.equals(id.getPath());
+    @Unique private boolean ssite$isFoundation() {
+        var id = BuiltInRegistries.BLOCK.getKey(this);
+        return id != null && "ssite".equals(id.getNamespace()) && FluidizedBedStructure.FOUNDATION.equals(id.getPath());
     }
 }

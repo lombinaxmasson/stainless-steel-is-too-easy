@@ -14,7 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import org.joml.Vector3f;
 
 /** Both chemical-looping beds are 1x1 logic blocks with larger static OBJ vessels. */
 public final class ChemicalLoopingRenderer implements BlockEntityRenderer<BlockEntity> {
@@ -63,7 +62,7 @@ public final class ChemicalLoopingRenderer implements BlockEntityRenderer<BlockE
             if (model.vbo().draw(buffers, texture, batches -> drawVbo(batches, pose, packedLight, active))) return;
             VertexConsumer vertices = buffers.getBuffer(RenderType.entityCutout(texture));
             for (var group : model.mesh().groups()) {
-                draw(pose, vertices, group, batch(group.name()).light(packedLight, active));
+                sink.drawGroup(pose, vertices, group, batch(group.name()).light(packedLight, active));
             }
         } finally {
             pose.popPose();
@@ -95,20 +94,6 @@ public final class ChemicalLoopingRenderer implements BlockEntityRenderer<BlockE
         pose.translate(.5, 0, .5);
         pose.mulPose(Axis.YP.rotationDegrees(-yaw));
         pose.translate(-.5, 0, -.5);
-    }
-
-    void draw(PoseStack pose, VertexConsumer vertices, ObjMesh.Group group, int light) {
-        Vector3f p = new Vector3f(), n = new Vector3f();
-        float[] data = group.triangles();
-        for (int start = 0; start + 23 < data.length; start += 24) {
-            // Minecraft's entityCutout consumes QUADS: one OBJ triangle becomes A,B,C,C.
-            for (int corner = 0; corner < 4; corner++) {
-                int i = start + Math.min(corner, 2) * 8;
-                pose.last().pose().transformPosition(p.set(data[i], data[i + 1], data[i + 2]));
-                pose.last().normal().transform(n.set(data[i + 5], data[i + 6], data[i + 7])).normalize();
-                sink.vertex(vertices, p.x, p.y, p.z, data[i + 3], data[i + 4], n.x, n.y, n.z, light);
-            }
-        }
     }
 
     @Override public boolean shouldRenderOffScreen(BlockEntity entity) { return true; }

@@ -39,10 +39,10 @@ public final class LargeProcessReactorRenderer implements BlockEntityRenderer<Bl
         private static final ObjVboMesh<Batch> VBO = new ObjVboMesh<>(Batch.class, MESH, LargeProcessReactorRenderer::batch);
     }
 
-    private final FluidizedBedRenderer meshRenderer;
+    private final MeshSink sink;
 
     public LargeProcessReactorRenderer(MeshSink sink) {
-        meshRenderer = new FluidizedBedRenderer(sink);
+        this.sink = sink;
     }
 
     @Override
@@ -74,13 +74,13 @@ public final class LargeProcessReactorRenderer implements BlockEntityRenderer<Bl
             for (var group : Assets.MESH.groups()) {
                 if (FLUID_COUPLER.equals(group.name()) && !connectedFluidInlet) continue;
                 if (!NEEDLE.equals(group.name())) {
-                    meshRenderer.draw(pose, vertices, group, packedLight);
+                    sink.drawGroup(pose, vertices, group, packedLight);
                     continue;
                 }
                 pose.pushPose();
                 try {
                     rotateNeedle(pose, angle);
-                    meshRenderer.draw(pose, vertices, group, packedLight);
+                    sink.drawGroup(pose, vertices, group, packedLight);
                 } finally {
                     pose.popPose();
                 }

@@ -29,10 +29,10 @@ public final class WindTurbineRenderer implements BlockEntityRenderer<BlockEntit
     private static final ResourceLocation TEXTURE = ResourceLocation.tryBuild("ssite", "textures/block/machine/wind_turbine.png");
     private static final double RADIUS = 5.201D;
     private static final Map<BlockEntity, Rotation> ROTATIONS = new WeakHashMap<>();
-    private final FluidizedBedRenderer meshRenderer;
+    private final MeshSink sink;
 
     public WindTurbineRenderer(MeshSink sink) {
-        meshRenderer = new FluidizedBedRenderer(sink);
+        this.sink = sink;
     }
 
     public static void reload(ResourceManager resources) {
@@ -69,7 +69,7 @@ public final class WindTurbineRenderer implements BlockEntityRenderer<BlockEntit
         pose.translate(0D, 0D, -1.05D);
         pose.mulPose(Axis.ZP.rotationDegrees((float) angle));
         pose.translate(-.5D, -.5D, .55D);
-        for (var group : ObjMesh.load(MODEL).groups()) meshRenderer.draw(pose, vertices, group, light);
+        for (var group : ObjMesh.load(MODEL).groups()) sink.drawGroup(pose, vertices, group, light);
         pose.popPose();
     }
 

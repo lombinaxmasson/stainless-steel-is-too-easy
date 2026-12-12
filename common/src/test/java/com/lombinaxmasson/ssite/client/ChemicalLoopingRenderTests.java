@@ -47,11 +47,11 @@ public final class ChemicalLoopingRenderTests {
             verifyDrawPlan(pose, false);
             verifyDrawPlan(pose, true);
             List<Vertex> vertices = new ArrayList<>();
-            var renderer = new ChemicalLoopingRenderer((consumer, x, y, z, u, v, nx, ny, nz, light) ->
-                    vertices.add(new Vertex(x, y, z, u, v, nx, ny, nz, light)));
+            MeshSink sink = (consumer, x, y, z, u, v, nx, ny, nz, light) ->
+                    vertices.add(new Vertex(x, y, z, u, v, nx, ny, nz, light));
             for (var group : mesh.groups()) {
                 vertices.clear();
-                renderer.draw(pose, null, group, LIGHT);
+                sink.drawGroup(pose, null, group, LIGHT);
                 check(vertices.size() == group.triangles().length / 24 * 4, label + " complete QUADS stream");
                 verifyQuads(vertices);
                 for (var v : vertices) {

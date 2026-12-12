@@ -5,6 +5,7 @@ import com.lombinaxmasson.ssite.machine.LargeAodStructure;
 import com.lombinaxmasson.ssite.machine.LargeProcessReactorStructure;
 import com.lombinaxmasson.ssite.machine.VarFurnaceCore;
 import com.lombinaxmasson.ssite.machine.FluidizedBedCore;
+import com.lombinaxmasson.ssite.machine.IrradiationReactorCore;
 import com.lombinaxmasson.ssite.machine.ChemicalLoopingCore;
 import com.lombinaxmasson.ssite.machine.WindTurbineCore;
 import com.lombinaxmasson.ssite.machine.runtime.MachineClientView;
@@ -31,6 +32,10 @@ public final class MachineRenderBounds {
         }
         if (FluidizedBedCore.MACHINE_TYPE.equals(type)) return new AABB(pos).inflate(10.0D);
         if (ChemicalLoopingCore.isMachine(type)) return new AABB(pos).inflate(4.0D);
+        if (IrradiationReactorCore.MACHINE_TYPE.equals(type)) {
+            if (!view.getBoolean(IrradiationReactorCore.K_FORMED)) return new AABB(pos);
+            return IrradiationReactorRenderer.bounds(pos, entity.getBlockState().getValue(HorizontalDirectionalBlock.FACING));
+        }
         if (LargeProcessReactorStructure.MACHINE_TYPE.equals(type)) {
             if (!view.getBoolean("structure.formed")) return new AABB(pos);
             return LargeProcessReactorRenderer.bounds(pos, entity.getBlockState().getValue(HorizontalDirectionalBlock.FACING));

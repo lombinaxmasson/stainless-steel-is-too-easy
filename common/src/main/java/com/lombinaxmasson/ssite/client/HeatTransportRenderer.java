@@ -17,9 +17,9 @@ public final class HeatTransportRenderer implements BlockEntityRenderer<BlockEnt
     public static final String DUCT_MODEL = "/assets/ssite/obj/heat_duct.obj";
     public static final String PLATE_MODEL = "/assets/ssite/obj/heating_plate.obj";
     private static final ResourceLocation TEXTURE = ResourceLocation.tryBuild("ssite", "textures/machine/fluidized_bed_combustor.png");
-    private final FluidizedBedRenderer meshRenderer;
+    private final MeshSink sink;
 
-    public HeatTransportRenderer(MeshSink sink) { meshRenderer = new FluidizedBedRenderer(sink); }
+    public HeatTransportRenderer(MeshSink sink) { this.sink = sink; }
 
     @Override public void render(BlockEntity entity, float tick, PoseStack pose, MultiBufferSource buffers,
                                  int light, int overlay) {
@@ -47,6 +47,6 @@ public final class HeatTransportRenderer implements BlockEntityRenderer<BlockEnt
 
     void draw(PoseStack pose, VertexConsumer vertices, ObjMesh mesh, int mask, int light) {
         for (var group : mesh.groups())
-            if (groupVisible(group.name(), mask)) meshRenderer.draw(pose, vertices, group, light);
+            if (groupVisible(group.name(), mask)) sink.drawGroup(pose, vertices, group, light);
     }
 }

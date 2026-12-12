@@ -34,7 +34,7 @@ public final class FluidizedBedRenderTests {
         check(mesh.groups().stream().anyMatch(g -> g.name().equals("crossover_flue")), "Internal cyclone duct remains visible");
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             List<Vertex> vertices = new ArrayList<>();
-            var renderer = new FluidizedBedRenderer(recorder(vertices));
+            var sink = recorder(vertices);
             PoseStack pose = new PoseStack();
             FluidizedBedRenderer.transform(pose, facing);
             BlockPos target = FluidizedBedStructure.heatOutletTarget(BlockPos.ZERO,facing);
@@ -45,7 +45,8 @@ public final class FluidizedBedRenderTests {
                     "Rear outlet center meets the adjacent pipe face in all four facings");
             boolean outletFace = false;
             for (var group : mesh.groups()) {
-                vertices.clear(); renderer.draw(pose,null,group,LIGHT);
+                vertices.clear();
+                sink.drawGroup(pose, null, group, LIGHT);
                 check(vertices.size()==group.triangles().length/24*4, "Complete tower QUADS stream");
                 verifyQuads(vertices);
                 if (group.name().equals("skid"))
@@ -94,15 +95,18 @@ public final class FluidizedBedRenderTests {
         var contact=mesh.groups().stream().filter(g->g.name().equals("heat_contact")).findFirst().orElseThrow();
         check(contact.triangles().length==48,"One block has one two-triangle heating face");
         List<Vertex> vertices=new ArrayList<>();
-        var renderer=new FluidizedBedRenderer(recorder(vertices));
+        var sink = recorder(vertices);
         float totalArea=0;
         for (int x=0;x<3;x++) for(int z=0;z<3;z++) {
             PoseStack pose=new PoseStack(); pose.translate(x,0,z);
             for(var group:mesh.groups()) {
-                vertices.clear(); renderer.draw(pose,null,group,LIGHT); verifyQuads(vertices);
+                vertices.clear();
+                sink.drawGroup(pose, null, group, LIGHT);
+                verifyQuads(vertices);
                 for(var v:vertices) check(v.y>=0 && v.y<=1,"No plate geometry enters the furnace space above");
             }
-            vertices.clear(); renderer.draw(pose,null,contact,LIGHT);
+            vertices.clear();
+            sink.drawGroup(pose, null, contact, LIGHT);
             for(int i=0;i<vertices.size();i+=4) {
                 var a=vertices.get(i); var b=vertices.get(i+1); var c=vertices.get(i+2);
                 totalArea+=new Vector3f(b.x-a.x,b.y-a.y,b.z-a.z).cross(new Vector3f(c.x-a.x,c.y-a.y,c.z-a.z)).length()*.5F;

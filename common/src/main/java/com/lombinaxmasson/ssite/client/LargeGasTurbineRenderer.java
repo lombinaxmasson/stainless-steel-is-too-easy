@@ -52,11 +52,11 @@ public final class LargeGasTurbineRenderer {
                 .map(GasTurbineDefinitions.Grade::wall).collect(Collectors.toUnmodifiableSet());
     }
 
-    private final FluidizedBedRenderer meshRenderer;
+    private final MeshSink sink;
     private final Map<LargeGasTurbineControllerBlockEntity, Motion> motions = new WeakHashMap<>();
 
     public LargeGasTurbineRenderer(MeshSink sink) {
-        meshRenderer = new FluidizedBedRenderer(sink);
+        this.sink = sink;
     }
 
     private static ResourceLocation atlas(String palette) {
@@ -141,7 +141,7 @@ public final class LargeGasTurbineRenderer {
         for (var group : Assets.MESH.groups()) {
             Batch batch = batch(group.name());
             if (batch.rotating()) pushRotor(pose, angle);
-            meshRenderer.draw(pose, vertices, group, batch.light(light, heat), batch.color(rotorRgb, heat));
+            sink.drawGroup(pose, vertices, group, batch.light(light, heat), batch.color(rotorRgb, heat));
             if (batch.rotating()) pose.popPose();
         }
         pose.popPose();

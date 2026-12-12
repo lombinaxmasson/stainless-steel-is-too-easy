@@ -7,59 +7,40 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Checks the actual renderer vertex stream without opening a window or initializing OpenGL. */
 public final class SmallFurnaceRenderTests {
     private static final int LIGHT = 0x00D00090;
-    private static final Method DRAW;
-    private static final Method POSE_GROUP;
-    private static final Class<?> KIND;
 
-    static {
-        try {
-            DRAW = SmallFurnaceRenderer.class.getDeclaredMethod("draw", PoseStack.class,
-                    VertexConsumer.class, ObjMesh.Group.class, int.class);
-            DRAW.setAccessible(true);
-            KIND = Class.forName(SmallFurnaceRenderer.class.getName() + "$Kind");
-            POSE_GROUP = SmallFurnaceRenderer.class.getDeclaredMethod("poseGroup", PoseStack.class,
-                    String.class, KIND, float.class);
-            POSE_GROUP.setAccessible(true);
-        } catch (ReflectiveOperationException error) {
-            throw new ExceptionInInitializerError(error);
-        }
-    }
-
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
         int groups = 0;
-        for (String kind : new String[]{"aod", "var", "large_aod"}) {
-            ObjMesh mesh = ObjMesh.load("/assets/ssite/obj/" + kind + ".obj");
+        for (var kind : SmallFurnaceRenderer.Kind.values()) {
+            ObjMesh mesh = ObjMesh.load("/assets/ssite/obj/" + kind.name().toLowerCase(Locale.ROOT) + ".obj");
             check(!mesh.groups().isEmpty(), kind + " model must load");
-            Object modelKind = KIND.getEnumConstants()["aod".equals(kind) ? 0 : "var".equals(kind) ? 1 : 2];
             for (float yaw : new float[]{0, 90, 180, 270}) {
                 for (float progress : new float[]{0, .15F, .3F, .45F, .6F, .8F, 1}) {
                     RecordingSink sink = new RecordingSink();
-                    SmallFurnaceRenderer renderer = new SmallFurnaceRenderer(sink);
                     for (ObjMesh.Group group : mesh.groups()) {
                         PoseStack stack = new PoseStack();
                         stack.translate(.5, 0, .5);
                         stack.mulPose(Axis.YP.rotationDegrees(-yaw));
                         stack.translate(-.5, 0, -.5);
-                        if (kind.equals("large_aod")) stack.translate(0, -1, 2);
-                        POSE_GROUP.invoke(null, stack, group.name(), modelKind, progress);
+                        if (kind == SmallFurnaceRenderer.Kind.LARGE_AOD) stack.translate(0, -1, 2);
+                        SmallFurnaceRenderer.poseGroup(stack, group.name(), kind, progress);
                         int start = sink.vertices.size();
-                        DRAW.invoke(renderer, stack, null, group, LIGHT);
+                        sink.drawGroup(stack, null, group, LIGHT);
                         verifyGroup(group, stack, sink.vertices.subList(start, sink.vertices.size()));
                         check(sink.vertices.size() % 4 == 0, "groups must not share an incomplete quad");
                         groups++;
                     }
                 }
             }
-            if (kind.equals("large_aod")) {
+            if (kind == SmallFurnaceRenderer.Kind.LARGE_AOD) {
                 verifyLargeContacts(mesh);
-                verifyLargeAodVbo(mesh, modelKind);
+                verifyLargeAodVbo(mesh);
             } else {
                 verifyContacts(mesh);
             }
@@ -68,7 +49,7 @@ public final class SmallFurnaceRenderTests {
                 + " group/pose checks passed; three models, four facings, seven animation poses, aligned contact faces and large AOD VBO batches.");
     }
 
-    private static void verifyLargeAodVbo(ObjMesh mesh, Object kind) throws Exception {
+    private static void verifyLargeAodVbo(ObjMesh mesh) {
         var batches = ObjVboMesh.partition(SmallFurnaceRenderer.LargeAodBatch.class,
                 mesh.groups(), SmallFurnaceRenderer::largeAodBatch);
         var body = SmallFurnaceRenderer.LargeAodBatch.BODY;
@@ -92,7 +73,7 @@ public final class SmallFurnaceRenderTests {
                 var bodyPose = new Matrix4f(pose.last().pose());
                 var bodyNormal = new Matrix3f(pose.last().normal());
                 pose.pushPose();
-                POSE_GROUP.invoke(null, pose, "lid", kind, progress);
+                SmallFurnaceRenderer.poseGroup(pose, "lid", SmallFurnaceRenderer.Kind.LARGE_AOD, progress);
                 var lidPose = new Matrix4f(pose.last().pose());
                 var lidNormal = new Matrix3f(pose.last().normal());
                 pose.popPose();
@@ -169,11 +150,7 @@ public final class SmallFurnaceRenderTests {
         for (String name : new String[]{"bottom", "north", "east", "south", "west"}) {
             ObjMesh.Group group = mesh.groups().stream().filter(g -> g.name().equals("contact_" + name)).findFirst().orElseThrow();
             RecordingSink sink = new RecordingSink();
-            try {
-                DRAW.invoke(new SmallFurnaceRenderer(sink), new PoseStack(), null, group, LIGHT);
-            } catch (ReflectiveOperationException error) {
-                throw new AssertionError(error);
-            }
+            sink.drawGroup(new PoseStack(), null, group, LIGHT);
             float area = 0;
             Vector3f outward = switch (name) {
                 case "bottom" -> new Vector3f(0, -1, 0);
