@@ -59,6 +59,7 @@ public final class MaterialReportTests {
         thoriumFuelChain(rows);
         spentFuelChain(rows);
         blanketBreedingChain(rows);
+        crystalGrowth(rows);
         precisionLaserChain(rows);
         powderManufacturingChain(rows);
         fiberOpticChain(rows);
@@ -296,6 +297,92 @@ public final class MaterialReportTests {
                 "no addon row manufactures a higher U-233 form than the bred tiny charge");
     }
 
+    private static void crystalGrowth(List<RecipeDeclaration> rows) {
+        var bulk = row(rows, "gt.recipe.mixer", "m9-10/nd-yag-doping");
+        var small = row(rows, "gt.recipe.mixer", "m9-10/nd-yag-doping/small");
+        check(bulk.itemInputs().equals(List.of(material("dust", "YttriumAluminiumGarnet", 63),
+                        material("dust", "NeodymiumOxide", 1)))
+                        && bulk.itemOutputs().equals(List.of(material("dust", "NeodymiumYAG", 64)))
+                        && bulk.duration() == 200 && bulk.perTick() == 64, "bulk Nd:YAG mix");
+        check(small.itemInputs().equals(List.of(material("dust", "YttriumAluminiumGarnet", 8),
+                        material("dustTiny", "NeodymiumOxide", 1)))
+                        && small.itemOutputs().equals(List.of(material("dust", "NeodymiumYAG", 8)))
+                        && small.duration() == 60 && small.perTick() == 64, "starter Nd:YAG mix");
+
+        String crucible = "gt.recipe.crystallisationcrucible";
+        var argon = List.of(new FluidRef("GenGas_Argon", 1000));
+        var silicon = row(rows, crucible, "m9-04/boule/silicon");
+        check(silicon.itemInputs().equals(List.of(material("dust", "ElectronicGradeSilicon", 1)))
+                        && silicon.fluidInputs().equals(argon)
+                        && silicon.itemOutputs().equals(List.of(material("bouleGt", "Silicon", 1)))
+                        && silicon.duration() == 7200 && silicon.perTick() == 16, silicon.label());
+        Map.of("m9-04/boule/galliumarsenide", "GalliumArsenide",
+                "m9-04/boule/indiumphosphide", "IndiumPhosphide",
+                "m9-10/boule/neodymium-yag", "NeodymiumYAG").forEach((label, name) -> {
+            var growth = row(rows, crucible, label);
+            check(growth.itemInputs().equals(List.of(material("dust", name, 1)))
+                            && growth.fluidInputs().equals(argon)
+                            && growth.itemOutputs().equals(List.of(material("crystalBoule", name, 1)))
+                            && growth.duration() == 4800 && growth.perTick() == 64, label);
+        });
+    }
+
+    private static void opticalBlanks(List<RecipeDeclaration> rows, RecipeDeclaration module,
+                                      List<RecipeDeclaration> heads) {
+        String yag = "NeodymiumYAG";
+        var rods = row(rows, "gt.recipe.cutter", "m9-10/cut-neodymium-yag");
+        var lenses = row(rows, "gt.recipe.cutter", "m9-10/cut-neodymium-yag/lenses");
+        check(rods.itemInputs().equals(List.of(material("crystalBoule", yag, 1)))
+                        && rods.fluidInputs().equals(List.of(new FluidRef("GenLiquid_UltrapureWater", 1000))),
+                "ultrapure water keeps the single-boule rod cut");
+        check(lenses.itemInputs().equals(List.of(material("crystalBoule", yag, 2)))
+                        && lenses.fluidInputs().equals(List.of(new FluidRef("GenLiquid_FilteredWater", 2000))),
+                "filtered water selects the two-boule cut in one item slot");
+        var parts = new ArrayList<>(heads);
+        parts.add(module);
+        var demand = parts.stream().flatMap(part -> part.itemInputs().stream())
+                .filter(i -> i.material().equals(yag))
+                .collect(Collectors.groupingBy(ItemRef::prefix, Collectors.summingInt(ItemRef::count)));
+        check(demand.equals(Map.of("laserRod", 1, "opticalLens", 5)),
+                "one module plus one of each head consumes one rod and five lenses");
+        for (String prefix : demand.keySet()) {
+            String part = prefix.equals("laserRod") ? "rod" : "lens";
+            var coating = row(rows, "ssite.recipe.vacuum_coater", "m9-10/ar-coating/" + part);
+            var polished = material(prefix + "Polished", yag, 1);
+            check(coating.keptInputs().isEmpty() && coating.itemInputs().contains(polished)
+                            && coating.itemOutputs().equals(List.of(material(prefix, yag, 1))),
+                    "coating yields one finished " + part);
+            for (String abrasive : List.of("alumina", "ceriumoxide")) {
+                var polish = row(rows, "ssite.recipe.polisher", "m9-10/polish-" + part + "/" + abrasive);
+                check(polish.keptInputs().isEmpty() && polish.itemInputs().contains(material(prefix + "Blank", yag, 1))
+                                && polish.fluidInputs().equals(List.of(new FluidRef("GenLiquid_UltrapureWater", 1000)))
+                                && polish.itemOutputs().equals(List.of(polished)),
+                        "one blank yields one polished " + part);
+            }
+        }
+        checkOpticalSet(rods, demand, 5, 19);
+        checkOpticalSet(lenses, demand, 2, 0);
+    }
+
+    private static void checkOpticalSet(RecipeDeclaration cut, Map<String, Integer> demand,
+                                        int expectedBoules, int expectedSpareRods) {
+        int boules = cut.itemInputs().get(0).count();
+        check(cut.keptInputs().isEmpty() && cut.outputChances().isEmpty()
+                        && cut.perTick() == 64 && cut.duration() == 240 * boules,
+                "deterministic blanks at the same cutting cost per boule: " + cut.label());
+        int rods = cut.itemOutputs().get(0).count();
+        int lenses = cut.itemOutputs().get(1).count();
+        check(cut.itemOutputs().equals(List.of(material("laserRodBlank", "NeodymiumYAG", rods),
+                        material("opticalLensBlank", "NeodymiumYAG", lenses))),
+                "both cuts yield only rough blanks in the same slots");
+        int batches = Math.max((demand.get("laserRod") + rods - 1) / rods,
+                (demand.get("opticalLens") + lenses - 1) / lenses);
+        check(batches * boules == expectedBoules
+                        && batches * rods - demand.get("laserRod") == expectedSpareRods
+                        && batches * lenses == demand.get("opticalLens"),
+                "boule consumption and remaining blanks for one complete set: " + cut.label());
+    }
+
     private static void precisionLaserChain(List<RecipeDeclaration> rows) {
         RecipeDeclaration module = row(rows, "gt.recipe.welder", "p01/laser-module");
         check(module.itemInputs().stream().anyMatch(i -> i.prefix().equals("laserRod")
@@ -320,12 +407,14 @@ public final class MaterialReportTests {
         List<RecipeDeclaration> headRows = rows.stream().filter(r -> r.map().equals("gt.recipe.welder")
                 && r.label().startsWith("p01/head/")).toList();
         check(headRows.size() == 3 && headRows.stream().allMatch(r -> r.itemOutputs().size() == 1
-                        && r.itemOutputs().get(0).prefix().endsWith("Head")
+                        && r.itemOutputs().get(0).count() == 1
                         && r.itemInputs().stream().anyMatch(i -> i.kind() == ItemKind.SELECTOR))
+                        && headRows.stream().map(r -> r.itemOutputs().get(0).prefix()).collect(Collectors.toSet()).equals(heads)
                         && headRows.stream().map(r -> r.itemInputs().stream()
                         .filter(i -> i.kind() == ItemKind.SELECTOR).findFirst().orElseThrow().selector())
                         .distinct().count() == 3,
                 "every head has a welding source and a distinct selector keeps the rows apart");
+        opticalBlanks(rows, module, headRows);
         check(modes.stream().allMatch(r -> r.fluidInputs().size() == 1
                         && r.fluidInputs().get(0).field().equals("GenGas_Argon")),
                 "every mode uses an argon medium");

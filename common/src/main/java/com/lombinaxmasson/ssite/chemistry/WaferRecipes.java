@@ -53,7 +53,7 @@ public final class WaferRecipes {
                 .in(dust("ElectronicGradeSilicon", 1))
                 .fluidIn("GenGas_Argon", 1000)
                 .out(item("bouleGt", "Silicon", 1))
-                .add(72000, 16);
+                .add(7200, 16);
         slice("Silicon", item("bouleGt", "Silicon", 1));
         polish("Silicon");
     }
@@ -74,7 +74,7 @@ public final class WaferRecipes {
                     .in(dust(compound, 1))
                     .fluidIn("GenGas_Argon", 1000)
                     .out(item("crystalBoule", compound, 1))
-                    .add(48000, 64);
+                    .add(4800, 64);
             slice(compound, item("crystalBoule", compound, 1));
             polish(compound);
         }

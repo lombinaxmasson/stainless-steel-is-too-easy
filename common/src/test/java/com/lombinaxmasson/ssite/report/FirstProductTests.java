@@ -87,7 +87,7 @@ final class FirstProductTests {
             check(!row.map().equals("gt.recipe.calciner"), "unbound calciner recipe " + row.label());
             if (row.label().startsWith("m9-09/") || row.label().startsWith("m9-04/")
                     || row.label().startsWith("m9-05/") || row.label().startsWith("m9-06/")
-                    || row.label().startsWith("wind-turbine/")) {
+                    || row.label().startsWith("m9-10/") || row.label().startsWith("wind-turbine/")) {
                 check(equipment.containsKey(row.map()) && equipment.get(row.map()).fits(row),
                         "no suitable machine for " + row.label());
             }

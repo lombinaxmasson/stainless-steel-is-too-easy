@@ -7,18 +7,10 @@ import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.item;
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.row;
 
 /**
- * M9-10 Nd:YAG doping, crystal growth and optical forming.
+ * Nd:YAG doping, crystal growth and optical forming.
  *
- * <p>The card expected host {@code bouleGt} and {@code rod}/{@code lens}; addon materials cannot
- * carry the BOULE, GEM or GENERATE_LENS properties those prefixes require, so the doped crystal
- * uses the existing {@code crystalBoule} prefix and the rod and lens use the addon prefixes in
- * {@code OpticsMaterials}. Cutting a boule yields rough rod and lens blanks; polishing produces
- * the polished states, and coating produces the final rod and lens ids. The stages are distinct
- * items rather than a gate on the same item.</p>
- *
- * <p>The parts have no consumer in this mod: M8 disc recording and the P laser workshop are not
- * implemented, and the host laser engraver keeps its lenses and masks as catalysts. They are
- * shipped as a downstream interface, and no solid-state emitter item is registered.</p>
+ * <p>Both cuts produce rough blanks. Only the coated parts can enter the module and
+ * head recipes in {@link PrecisionRecipes}.</p>
  */
 public final class OpticsRecipes {
     private static final String ROD = "laserRod";
@@ -37,11 +29,15 @@ public final class OpticsRecipes {
     }
 
     private static void doping() {
-        // One Nd2O3 supplies two Nd for 45 Y: close to the 1 at% doping the card asks for.
+        // The oxide dust size selects the batch without a selector circuit.
         row("gt.recipe.mixer", "m9-10/nd-yag-doping")
                 .in(dust("YttriumAluminiumGarnet", 63), dust("NeodymiumOxide", 1))
                 .out(dust("NeodymiumYAG", 64))
                 .add(200, 64);
+        row("gt.recipe.mixer", "m9-10/nd-yag-doping/small")
+                .in(dust("YttriumAluminiumGarnet", 8), item("dustTiny", "NeodymiumOxide", 1))
+                .out(dust("NeodymiumYAG", 8))
+                .add(60, 64);
     }
 
     private static void crystal() {
@@ -49,16 +45,22 @@ public final class OpticsRecipes {
                 .in(dust("NeodymiumYAG", 1))
                 .fluidIn("GenGas_Argon", 1000)
                 .out(item("crystalBoule", "NeodymiumYAG", 1))
-                .add(48000, 64);
+                .add(4800, 64);
     }
 
     private static void forming() {
-        // The cutter has one item input, so the rod and the lens blank come from the same row.
+        // Coolant selects the cut without occupying a second item slot on the saw.
         row("gt.recipe.cutter", "m9-10/cut-neodymium-yag")
                 .in(item("crystalBoule", "NeodymiumYAG", 1))
                 .fluidIn("GenLiquid_UltrapureWater", 1000)
                 .out(item(ROD_BLANK, "NeodymiumYAG", 4), item(LENS_BLANK, "NeodymiumYAG", 1))
                 .add(240, 64);
+        // One module and three heads need 4.25 U of blanks, more than a single 4 U boule.
+        row("gt.recipe.cutter", "m9-10/cut-neodymium-yag/lenses")
+                .in(item("crystalBoule", "NeodymiumYAG", 2))
+                .fluidIn("GenLiquid_FilteredWater", 2000)
+                .out(item(ROD_BLANK, "NeodymiumYAG", 1), item(LENS_BLANK, "NeodymiumYAG", 5))
+                .add(480, 64);
         for (String abrasive : new String[]{"Alumina", "CeriumOxide"}) {
             String slug = abrasive.toLowerCase(Locale.ROOT);
             polish("m9-10/polish-rod/" + slug, ROD_BLANK, ROD_POLISHED, abrasive);

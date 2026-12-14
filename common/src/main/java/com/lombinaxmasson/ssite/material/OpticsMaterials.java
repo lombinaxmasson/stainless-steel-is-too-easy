@@ -10,8 +10,8 @@ import java.util.Set;
 /**
  * M9-10 optical media.
  *
- * <p>Nd:YAG keeps about 1 at% neodymium on the yttrium site; the mixer row in
- * {@code OpticsRecipes} carries that ratio. The host can only grow {@code bouleGt} for
+ * <p>Both mixer recipes in {@link com.lombinaxmasson.ssite.chemistry.OpticsRecipes}
+ * approximate 1 at% neodymium on the yttrium site. The host can only grow {@code bouleGt} for
  * materials with the BOULE property, and addon declarations cannot set properties, so the
  * doped crystal reuses the {@code crystalBoule} prefix that M9-04 declared for compounds.</p>
  *
