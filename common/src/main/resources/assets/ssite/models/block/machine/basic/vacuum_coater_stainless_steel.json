@@ -1,0 +1,9 @@
+{
+  "parent": "ssite:block/machine/process/ports_up_south_east",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "north": "ssite:block/machine/process/overlay/vacuum_coater",
+    "socket": "gt6ce:block/machines/basicmachines/electrolyzer/colored/bottom",
+    "down": "gt6ce:block/machines/basicmachines/electrolyzer/overlay/bottom"
+  }
+}

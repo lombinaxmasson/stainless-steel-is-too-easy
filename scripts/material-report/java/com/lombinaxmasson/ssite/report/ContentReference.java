@@ -246,7 +246,7 @@ final class ContentReference {
         html.append("<p>目标平台 <strong>").append(escape(catalog.platform())).append("</strong>。")
                 .append("目录从当前源码声明和打包资源生成。展示行说明设备行为。附属材料的宿主生成形态及条件流体需由实际注册表解析。")
                 .append("宿主原生配方、原版方块和其他模组可在游戏内查询。</p>")
-                .append("<p>GT6CE 1.0.7 的 <code>gt.recipe.calciner</code> 已有配方表，当前查不到可放置的对应设备。风力、供热和工况设备请查看对应的机器说明。</p>")
+                .append("<p>专用配方机的材质档共用同一工艺的配方表。选择机器时请核对动力种类和每刻用量。风力、供热和工况设备请查看对应的机器说明。</p>")
                 .append("<nav aria-label=\"目录\"><a href=\"#objects\">机器与物品</a><a href=\"#recipes\">配方</a>")
                 .append("<a href=\"#materials\">材料与流体</a><a href=\"#removals\">移除规则</a>")
                 .append("<a href=\"index.html\">材料用途详情</a><a href=\"reference.json\">完整 JSON</a></nav>");

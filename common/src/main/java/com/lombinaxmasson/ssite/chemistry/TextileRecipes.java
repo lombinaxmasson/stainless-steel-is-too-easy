@@ -33,12 +33,12 @@ public final class TextileRecipes {
     }
 
     private static void nomexCloth() {
-        row("gt.recipe.bath", "m9-08/nomex-spin")
+        row("ssite.recipe.wet_spinning_machine", "m9-08/nomex-spin")
                 .in(dust("Nomex", 1))
                 .out(item("wireFine", "Nomex", 4))
                 .fluidIn("GenLiquid_SulfuricAcid", 1000)
                 .fluidOut("GenLiquid_SulfuricAcid", 950)
-                .add(200, 1);
+                .add(200, 32);
         row("gt.recipe.loom", "m9-08/nomex-cloth")
                 .in(item("wireFine", "Nomex", 8))
                 .out(item("plate", "Nomex", 1))

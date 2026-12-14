@@ -50,14 +50,14 @@ public final class UtilityTests {
 
     private static void dehydrationLoop(List<RecipeDeclaration> rows) {
         RecipeDeclaration dehydrate = row(rows, "u01/dehydrate");
-        check(dehydrate.map().equals("gt.recipe.mixer")
+        check(dehydrate.map().equals("ssite.recipe.mixer_settler")
                         && dehydrate.fluidInputs().equals(List.of(
                         fluid("Gas_Natural", 1000), fluid("GenLiquid_TriethyleneGlycol", 20)))
                         && dehydrate.fluidOutputs().equals(List.of(
                         fluid("GenGas_DehydratedNaturalGas", 1000), fluid("GenLiquid_RichGlycol", 20))),
                 "TEG dehydration keeps the raw gas volume and returns a separate rich glycol");
         RecipeDeclaration rawDehydrate = row(rows, "u01/dehydrate-raw");
-        check(rawDehydrate.map().equals("gt.recipe.mixer")
+        check(rawDehydrate.map().equals("ssite.recipe.mixer_settler")
                         && rawDehydrate.fluidInputs().equals(List.of(
                         fluid("GenGas_RawNaturalGas", 1000), fluid("GenLiquid_TriethyleneGlycol", 20)))
                         && rawDehydrate.fluidOutputs().equals(dehydrate.fluidOutputs()),
@@ -74,7 +74,7 @@ public final class UtilityTests {
 
     private static void desulfurizationLoop(List<RecipeDeclaration> rows) {
         RecipeDeclaration desulfurize = row(rows, "u01/desulfurize");
-        check(desulfurize.map().equals("gt.recipe.mixer")
+        check(desulfurize.map().equals("ssite.recipe.mixer_settler")
                         && desulfurize.fluidInputs().equals(List.of(
                         fluid("GenGas_DehydratedNaturalGas", 1000), fluid("GenLiquid_Methyldiethanolamine", 20)))
                         && desulfurize.fluidOutputs().equals(List.of(
@@ -92,7 +92,7 @@ public final class UtilityTests {
 
     private static void sulfurRecovery(List<RecipeDeclaration> rows) {
         RecipeDeclaration claus = row(rows, "u01/claus");
-        check(claus.map().equals("gt.recipe.mixer")
+        check(claus.map().equals("ssite.recipe.tubular_reactor")
                         && claus.fluidInputs().equals(List.of(
                         fluid("GenGas_HydrogenSulfide", 10), fluid("Oxygen", 5)))
                         && claus.itemOutputs().equals(List.of(material("dust", "Sulfur", 1)))
@@ -133,7 +133,7 @@ public final class UtilityTests {
 
     private static void mediaMakeupClosesLoop(List<RecipeDeclaration> rows) {
         RecipeDeclaration teg = row(rows, "u01/teg-synthesis");
-        check(teg.map().equals("gt.recipe.mixer")
+        check(teg.map().equals("ssite.recipe.stirred_reactor")
                         && teg.itemInputs().equals(List.of(material("dust", "Alumina", 1)))
                         && teg.keptInputs().equals(List.of(0))
                         && teg.fluidInputs().equals(List.of(fluid("GenLiquid_EthyleneGlycol", 3000)))
@@ -141,7 +141,7 @@ public final class UtilityTests {
                         fluid("GenLiquid_TriethyleneGlycol", 1000), fluid("DistW", 2000))),
                 "TEG make-up is synthesized from the existing ethylene glycol line");
         RecipeDeclaration mdea = row(rows, "u01/mdea-synthesis");
-        check(mdea.map().equals("gt.recipe.mixer")
+        check(mdea.map().equals("ssite.recipe.stirred_reactor")
                         && mdea.fluidInputs().equals(List.of(
                         fluid("GenGas_Ammonia", 1000), fluid("GenLiquid_Methanol", 1000),
                         fluid("GenGas_EthyleneOxide", 2000)))
@@ -398,7 +398,7 @@ public final class UtilityTests {
                         && oxidation.fluidOutputs().equals(List.of(
                         fluid("GenGas_SulfurTrioxide", 2000))),
                 "vanadium-catalysed oxidation is the sulphur dioxide sink");
-        RecipeDeclaration hydration = row(rows, "gt.recipe.mixer", "m7/so3-hydration");
+        RecipeDeclaration hydration = row(rows, "ssite.recipe.mixer_settler", "m7/so3-hydration");
         check(hydration.fluidInputs().equals(List.of(
                         fluid("GenGas_SulfurTrioxide", 1000), fluid("DistW", 1000)))
                         && hydration.fluidOutputs().equals(List.of(

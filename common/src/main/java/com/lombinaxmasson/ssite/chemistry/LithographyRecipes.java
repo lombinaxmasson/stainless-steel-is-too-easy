@@ -11,7 +11,7 @@ import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.vanillaItem;
  *
  * <p>The host has no lithography step, so a polished {@code wafer Silicon} goes through cleaning,
  * oxidation, coating, exposure, development, etching, resist stripping, doping and metallization
- * on existing machines and comes out as {@code wafer ProcessedWafer}.</p>
+ * to produce {@code wafer ProcessedWafer}.</p>
  *
  * <p>Every stage has its own item id. The final metallisation consumes {@code DopedWafer}, so a
  * raw or polished silicon wafer cannot skip cleaning, exposure, etching or doping. The dry and wet
@@ -74,14 +74,14 @@ public final class LithographyRecipes {
                 .fluidIn("GenLiquid_UltrapureWater", 1000)
                 .fluidOut("GenLiquid_PotassiumHydroxideSolution", 1000)
                 .add(80, 16);
-        row("gt.recipe.calciner", "m9-05/boron-trioxide")
+        row("ssite.recipe.calcining_furnace", "m9-05/boron-trioxide")
                 .in(dust("HydrogenBorate", 2))
                 .fluidIn("Nitrogen", 1000)
                 .out(dust("BoronTrioxide", 1))
                 .fluidOut("Steam", 3000)
                 .add(240, 32);
         // Chrome-coated glass carries the pattern; the kept circuit is the design data.
-        row("gt.recipe.calciner", "m9-05/photomask")
+        row("ssite.recipe.vacuum_coater", "m9-05/photomask")
                 .in(vanillaItem("minecraft:glass_pane", 1), dust("Chromium", 1), circuit(1))
                 .fluidIn("GenLiquid_Photoresist", 1000)
                 .out(item("plate", "PhotomaskPlate", 1))
@@ -107,12 +107,12 @@ public final class LithographyRecipes {
 
     private static void oxidize() {
         // Both rows start from the cleaned wafer and converge on one oxidized state.
-        row("gt.recipe.calciner", "m9-05/oxidize/dry")
+        row("ssite.recipe.diffusion_furnace", "m9-05/oxidize/dry")
                 .in(item("wafer", CLEANED, 1))
                 .fluidIn("Oxygen", 1000, "Nitrogen", 1000)
                 .out(item("wafer", OXIDIZED, 1))
                 .add(600, 64);
-        row("gt.recipe.calciner", "m9-05/oxidize/wet")
+        row("ssite.recipe.diffusion_furnace", "m9-05/oxidize/wet")
                 .in(item("wafer", CLEANED, 1))
                 .fluidIn("Oxygen", 1000, "Steam", 1000)
                 .out(item("wafer", OXIDIZED, 1))
@@ -170,21 +170,21 @@ public final class LithographyRecipes {
     }
 
     private static void dope() {
-        row("gt.recipe.calciner", "m9-05/dope/phosphorus")
+        row("ssite.recipe.diffusion_furnace", "m9-05/dope/phosphorus")
                 .in(item("wafer", STRIPPED, 1))
                 .fluidIn("GenLiquid_PhosphorylChloride", 1000, "Oxygen", 1000)
                 .out(item("wafer", DOPED, 1))
                 .add(1200, 96);
-        row("gt.recipe.calciner", "m9-05/dope/boron")
+        row("ssite.recipe.diffusion_furnace", "m9-05/dope/boron")
                 .in(item("wafer", STRIPPED, 1), dust("BoronTrioxide", 1))
                 .fluidIn("Nitrogen", 1000)
                 .out(item("wafer", DOPED, 1))
                 .add(1200, 96);
     }
 
-    /** Vacuum aluminium evaporation is abstracted as one calciner row. */
+    /** Aluminium deposition requires both a doped wafer and an argon atmosphere. */
     private static void metalize() {
-        row("gt.recipe.calciner", "m9-05/metalize")
+        row("ssite.recipe.vacuum_coater", "m9-05/metalize")
                 .in(item("wafer", DOPED, 1), dust("Aluminium", 1))
                 .fluidIn("GenGas_Argon", 1000)
                 .out(item("wafer", PROCESSED, 1))

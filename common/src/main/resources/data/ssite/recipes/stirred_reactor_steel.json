@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PRP",
+    "GMG",
+    "BFB"
+  ],
+  "key": {
+    "B": {
+      "item": "gt6ce:pipe_small_steel"
+    },
+    "F": {
+      "item": "gt6ce:fire_bricks"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "M": {
+      "item": "gt6ce:casing_machine_steel"
+    },
+    "P": {
+      "item": "gt6ce:plate_steel"
+    },
+    "R": {
+      "item": "gt6ce:gear_gt_steel"
+    }
+  },
+  "result": {
+    "item": "ssite:stirred_reactor_steel",
+    "count": 1
+  }
+}

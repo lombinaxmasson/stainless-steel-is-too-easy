@@ -48,7 +48,7 @@ public final class SsiteMachines implements AddonMachineContributor {
 
     @Override
     public List<RecipeTable> recipeTables() {
-        return List.of(
+        List<RecipeTable> tables = new ArrayList<>(List.of(
                 RecipeTable.machine(LARGE_AOD_MAP)
                         .title("Large AOD Refining")
                         .gui("ssite:textures/gui/recipes/aod.png")
@@ -87,14 +87,16 @@ public final class SsiteMachines implements AddonMachineContributor {
                 CoalGasifierMachines.recipeTable(),
                 ExoticProcessMachines.table(ExoticProcessCatalog.DIGESTER),
                 ExoticProcessMachines.table(ExoticProcessCatalog.SALT),
-                ExoticProcessMachines.table(ExoticProcessCatalog.DEPOSITION),
-                ReductionFurnaceMachines.recipeTable(),
+                ExoticProcessMachines.table(ExoticProcessCatalog.DEPOSITION)));
+        for (ProcessMachines process : ProcessMachines.values()) tables.add(process.table());
+        tables.addAll(List.of(
                 PrecisionMachines.recipeTable(),
                 PowderManufacturingMachines.recipeTable(),
                 FiberOpticMachines.recipeTable(),
                 AdvancedSemiconductorMachines.implanterTable(),
                 AdvancedSemiconductorMachines.electronBeamTable(),
-                RecordMachines.recipeTable());
+                RecordMachines.recipeTable()));
+        return List.copyOf(tables);
     }
 
     @Override
@@ -102,7 +104,9 @@ public final class SsiteMachines implements AddonMachineContributor {
         List<AddonMachine> machines = new ArrayList<>();
         machines.addAll(new PrecisionMachines().addonMachines());
         machines.addAll(new FiberOpticMachines().addonMachines());
-        machines.addAll(new ReductionFurnaceMachines().addonMachines());
+        for (ProcessMachines process : ProcessMachines.values()) {
+            for (var grade : process.grades()) machines.add(process.machine(grade));
+        }
         machines.addAll(new RecordMachines().addonMachines());
         return List.copyOf(machines);
     }
@@ -154,7 +158,9 @@ public final class SsiteMachines implements AddonMachineContributor {
         machines.add(CoalGasifierCore.MACHINE_TYPE);
         machines.addAll(ExoticProcessCatalog.MACHINES);
         machines.add(LargeProcessReactorStructure.MACHINE_TYPE);
-        machines.add(ReductionFurnaceMachines.MACHINE_TYPE);
+        for (ProcessMachines process : ProcessMachines.values()) {
+            for (var grade : process.grades()) machines.add(process.machineId(grade));
+        }
         machines.add(FuelReactorCore.MACHINE_TYPE);
         machines.add(AirReactorCore.MACHINE_TYPE);
         machines.add(RecordMachines.MACHINE_TYPE);

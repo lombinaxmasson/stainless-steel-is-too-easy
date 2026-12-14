@@ -49,13 +49,13 @@ public final class UtilityRecipes {
     }
 
     private static void solventMakeup() {
-        row("gt.recipe.mixer", "u01/teg-synthesis")
+        row("ssite.recipe.stirred_reactor", "u01/teg-synthesis")
                 .in(dust("Alumina", 1))
                 .fluidIn("GenLiquid_EthyleneGlycol", 3000)
                 .fluidOut("GenLiquid_TriethyleneGlycol", 1000, "DistW", 2000)
                 .keep(0)
                 .add(160, 48);
-        row("gt.recipe.mixer", "u01/mdea-synthesis")
+        row("ssite.recipe.stirred_reactor", "u01/mdea-synthesis")
                 .fluidIn("GenGas_Ammonia", 1000, "GenLiquid_Methanol", 1000, "GenGas_EthyleneOxide", 2000)
                 .fluidOut("GenLiquid_Methyldiethanolamine", 1000, "DistW", 2000)
                 .add(200, 64);
@@ -64,11 +64,11 @@ public final class UtilityRecipes {
     private static void gasTreatment() {
         // The KU rig delivers untreated wellhead gas; host pumps still deliver Gas_Natural. Both
         // enter the same TEG dehydration, so neither can bypass treatment and burn directly.
-        row("gt.recipe.mixer", "u01/dehydrate-raw")
+        row("ssite.recipe.mixer_settler", "u01/dehydrate-raw")
                 .fluidIn("GenGas_RawNaturalGas", 1000, "GenLiquid_TriethyleneGlycol", 20)
                 .fluidOut("GenGas_DehydratedNaturalGas", 1000, "GenLiquid_RichGlycol", 20)
                 .add(80, 32);
-        row("gt.recipe.mixer", "u01/dehydrate")
+        row("ssite.recipe.mixer_settler", "u01/dehydrate")
                 .fluidIn("Gas_Natural", 1000, "GenLiquid_TriethyleneGlycol", 20)
                 .fluidOut("GenGas_DehydratedNaturalGas", 1000, "GenLiquid_RichGlycol", 20)
                 .add(80, 32);
@@ -79,7 +79,7 @@ public final class UtilityRecipes {
                 .keep(0)
                 .add(60, 16);
         // MDEA removes H2S; the loaded amine is stripped and the acid gas goes to Claus recovery.
-        row("gt.recipe.mixer", "u01/desulfurize")
+        row("ssite.recipe.mixer_settler", "u01/desulfurize")
                 .fluidIn("GenGas_DehydratedNaturalGas", 1000, "GenLiquid_Methyldiethanolamine", 20)
                 .fluidOut("GenGas_SweetNaturalGas", 1000, "GenLiquid_RichAmine", 20)
                 .add(100, 32);
@@ -89,7 +89,7 @@ public final class UtilityRecipes {
                 .fluidOut("GenLiquid_Methyldiethanolamine", 19, "GenGas_HydrogenSulfide", 10)
                 .keep(0)
                 .add(60, 16);
-        row("gt.recipe.mixer", "u01/claus")
+        row("ssite.recipe.tubular_reactor", "u01/claus")
                 .fluidIn("GenGas_HydrogenSulfide", 10, "Oxygen", 5)
                 .out(dust("Sulfur", 1))
                 .fluidOut("DistW", 10)
@@ -223,7 +223,7 @@ public final class UtilityRecipes {
      * its free iron catalyst, so this route is optional and never blocks the existing chain.
      */
     private static void catalystMaintenance() {
-        row("gt.recipe.calciner", "u06/ft-catalyst-prepare")
+        row("ssite.recipe.calcining_furnace", "u06/ft-catalyst-prepare")
                 .in(dust("Iron", 2), dust("Alumina", 1))
                 .out(dust("FischerTropschCatalyst", 2))
                 .add(160, 48);
@@ -233,7 +233,7 @@ public final class UtilityRecipes {
                 .fluidOut("GenLiquid_SyntheticOil", 1_000, "DistW", 1_000)
                 .out(dust("SpentFischerTropschCatalyst", 1))
                 .add(160, 48);
-        row("gt.recipe.calciner", "u06/ft-catalyst-regenerate")
+        row("ssite.recipe.process_furnace", "u06/ft-catalyst-regenerate")
                 .in(dust("SpentFischerTropschCatalyst", 2))
                 .out(dust("FischerTropschCatalyst", 1), dust("CatalystResidue", 1))
                 .fluidIn("Hydrogen", 1_000)

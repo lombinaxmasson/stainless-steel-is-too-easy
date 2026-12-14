@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PGP",
+    "QMQ",
+    "PRP"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "M": {
+      "item": "gt6ce:casing_machine_steel"
+    },
+    "P": {
+      "item": "gt6ce:plate_steel"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "R": {
+      "item": "gt6ce:gear_gt_steel"
+    }
+  },
+  "result": {
+    "item": "ssite:ion_exchange_column_steel",
+    "count": 1
+  }
+}

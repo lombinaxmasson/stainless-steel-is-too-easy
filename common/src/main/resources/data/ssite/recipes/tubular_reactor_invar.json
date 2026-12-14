@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FPF",
+    "PMP",
+    "FQF"
+  ],
+  "key": {
+    "F": {
+      "item": "gt6ce:fire_bricks"
+    },
+    "M": {
+      "item": "gt6ce:casing_machine_invar"
+    },
+    "P": {
+      "item": "gt6ce:plate_invar"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    }
+  },
+  "result": {
+    "item": "ssite:tubular_reactor_invar",
+    "count": 1
+  }
+}

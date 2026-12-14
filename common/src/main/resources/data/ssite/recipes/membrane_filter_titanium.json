@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PGP",
+    "CMC",
+    "PRP"
+  ],
+  "key": {
+    "C": {
+      "item": "gt6ce:cable_01_copper"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "M": {
+      "item": "gt6ce:casing_machine_titanium"
+    },
+    "P": {
+      "item": "gt6ce:plate_titanium"
+    },
+    "R": {
+      "item": "gt6ce:gear_gt_titanium"
+    }
+  },
+  "result": {
+    "item": "ssite:membrane_filter_titanium",
+    "count": 1
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BRB",
+    "PMP",
+    "BPB"
+  ],
+  "key": {
+    "B": {
+      "item": "gt6ce:pipe_small_titanium"
+    },
+    "M": {
+      "item": "gt6ce:casing_machine_titanium"
+    },
+    "P": {
+      "item": "gt6ce:plate_titanium"
+    },
+    "R": {
+      "item": "gt6ce:gear_gt_titanium"
+    }
+  },
+  "result": {
+    "item": "ssite:pressure_reactor_titanium",
+    "count": 1
+  }
+}

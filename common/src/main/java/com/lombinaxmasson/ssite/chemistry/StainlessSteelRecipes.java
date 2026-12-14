@@ -30,7 +30,7 @@ public final class StainlessSteelRecipes {
     }
 
     private static void chromium() {
-        row(ReductionFurnaceMachines.MAP, "sodium-chromate")
+        row("ssite.recipe.calcining_furnace", "sodium-chromate")
                 .in(dust("Chromite", 1), dust("SodiumCarbonate", 2))
                 .out(dust("SodiumChromate", 2), dust("Hematite", 1))
                 .fluidIn("Oxygen", 3000)
@@ -45,22 +45,22 @@ public final class StainlessSteelRecipes {
                 .in(dust("SodiumDichromate", 1), dust("Carbon", 1))
                 .out(dust("ChromiumIIIOxide", 1), dust("SodiumCarbonate", 1))
                 .add(160, 32);
-        row(ReductionFurnaceMachines.MAP, "chromium-oxide/uvarovite")
+        row("ssite.recipe.calcining_furnace", "chromium-oxide/uvarovite")
                 .in(dust("Uvarovite", 3))
                 .out(dust("ChromiumIIIOxide", 1), dust("Wollastonite", 2))
                 .add(128, 32);
 
-        // The aluminate can return three caustic per batch in the host bath.
-        row("gt.recipe.bath", "ruby-chromium/Ruby")
+        // The aluminate byproduct can return three caustic per batch.
+        row("ssite.recipe.hydrometallurgical_tank", "ruby-chromium/Ruby")
                 .in(dust("Ruby", 6), dust("SodiumHydroxide", 4))
                 .out(dust("ChromiumIIIOxide", 1), dust("SodiumAluminate", 4))
                 .fluidIn("DistW", 1000)
-                .add(120, 1);
-        row("gt.recipe.bath", "ruby-chromium/BalasRuby")
+                .add(120, 32);
+        row("ssite.recipe.hydrometallurgical_tank", "ruby-chromium/BalasRuby")
                 .in(dust("BalasRuby", 7), dust("SodiumHydroxide", 2))
                 .out(dust("ChromiumIIIOxide", 1), dust("MagnesiumOxide", 1))
                 .fluidIn("DistW", 1000)
-                .add(120, 1);
+                .add(120, 32);
 
         row(ReductionFurnaceMachines.MAP, "chromium")
                 .in(dust("ChromiumIIIOxide", 1), dust("Carbon", 1))

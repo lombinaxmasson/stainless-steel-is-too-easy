@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GQG",
+    "CMC",
+    "PRP"
+  ],
+  "key": {
+    "C": {
+      "item": "gt6ce:cable_01_copper"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "M": {
+      "item": "gt6ce:casing_machine_titanium"
+    },
+    "P": {
+      "item": "gt6ce:plate_titanium"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "R": {
+      "item": "gt6ce:gear_gt_titanium"
+    }
+  },
+  "result": {
+    "item": "ssite:vacuum_coater_titanium",
+    "count": 1
+  }
+}

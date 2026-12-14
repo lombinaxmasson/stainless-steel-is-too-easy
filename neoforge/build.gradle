@@ -82,6 +82,8 @@ dependencies {
     if (neoRuntime.isFile()) {
         // Native structure preview/tool adapters are not exposed by the addon SDK yet.
         compileOnly files(neoRuntime)
+        // Check slot and tank limits against this loader's actual recipe maps.
+        testCompileOnly files(neoRuntime)
         runtimeOnly files(neoRuntime)
     }
 }

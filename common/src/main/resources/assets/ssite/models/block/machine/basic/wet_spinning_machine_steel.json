@@ -1,0 +1,9 @@
+{
+  "parent": "ssite:block/machine/process/ports_up_south_east_west",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "north": "ssite:block/machine/process/overlay/wet_spinning_machine",
+    "socket": "gt6ce:block/machines/basicmachines/mixer/colored/bottom",
+    "down": "gt6ce:block/machines/basicmachines/mixer/overlay/bottom"
+  }
+}

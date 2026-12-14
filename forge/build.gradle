@@ -76,6 +76,8 @@ dependencies {
         runtimeOnly fg.deobf("blank:gt6ce-${minecraft_version}-forge:${gt6ce_version}")
         // Native structure preview/tool adapters are not exposed by the addon SDK yet.
         compileOnly fg.deobf("blank:gt6ce-${minecraft_version}-forge:${gt6ce_version}")
+        // Check slot and tank limits against this loader's actual recipe maps.
+        testCompileOnly fg.deobf("blank:gt6ce-${minecraft_version}-forge:${gt6ce_version}")
     }
 }
 

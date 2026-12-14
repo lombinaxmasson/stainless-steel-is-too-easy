@@ -26,19 +26,19 @@ public final class MetallurgyRecipes {
 
     private static void titaniumChlorination() {
         for (String carbon : new String[]{"Carbon", "CoalCoke"}) {
-            row("gt.recipe.calciner", "titanium/rutile-" + carbon)
+            row("ssite.recipe.process_furnace", "titanium/rutile-" + carbon)
                     .in(dust("Rutile", 1), dust(carbon, 2))
                     .fluidIn("GenGas_Chlorine", 4000)
                     .fluidOut("GenLiquid_CrudeTitaniumTetrachloride", 1000, "GenGas_CarbonMonoxide", 2000)
                     .add(160, 64);
-            row("gt.recipe.calciner", "titanium/ilmenite-" + carbon)
+            row("ssite.recipe.process_furnace", "titanium/ilmenite-" + carbon)
                     .in(dust("Ilmenite", 1), dust(carbon, 3))
                     .out(dust("FerricChloride", 1))
                     .fluidIn("GenGas_Chlorine", 7000)
                     .fluidOut("GenLiquid_CrudeTitaniumTetrachloride", 1000, "GenGas_CarbonMonoxide", 3000)
                     .add(200, 64);
         }
-        row("gt.recipe.calciner", "titanium/ferric-chloride")
+        row("gt.recipe.roaster", "titanium/ferric-chloride")
                 .in(dust("FerricChloride", 2))
                 .out(dust("Hematite", 1))
                 .fluidIn("Oxygen", 1500)
@@ -57,29 +57,29 @@ public final class MetallurgyRecipes {
                 .fluidOut("GenLiquid_TitaniumTetrachloride", 900, "GenLiquid_VanadiumOxytrichloride", 100)
                 .keep(0)
                 .add(100, 48);
-        row("gt.recipe.mixer", "vanadium/oxide")
+        row("ssite.recipe.hydrometallurgical_tank", "vanadium/oxide")
                 .out(dust("VanadiumPentoxide", 1))
                 .fluidIn("GenLiquid_VanadiumOxytrichloride", 2000, "DistW", 3000)
                 .fluidOut("GenGas_HydrochloricAcid", 6000)
                 .add(160, 48);
-        row("gt.recipe.calciner", "vanadium/magnetite")
+        row("ssite.recipe.calcining_furnace", "vanadium/magnetite")
                 .in(dust("VanadiumMagnetite", 1), dust("SodiumCarbonate", 1))
                 .out(dust("Hematite", 1), dust("VanadiumPentoxide", 1))
                 .fluidIn("Oxygen", 1000)
                 .fluidOut("CarbonDioxide", 1000)
                 .add(200, 64);
-        row("gt.recipe.calciner", "vanadium/calcium")
+        row("ssite.recipe.reduction_furnace", "vanadium/calcium")
                 .in(dust("VanadiumPentoxide", 1), dust("Calcium", 5))
                 .out(dust("Vanadium", 2), dust("Quicklime", 5))
                 .add(200, 96);
-        row("gt.recipe.calciner", "vanadium/aluminium")
+        row("ssite.recipe.reduction_furnace", "vanadium/aluminium")
                 .in(dust("VanadiumPentoxide", 3), dust("Aluminium", 10))
                 .out(dust("Vanadium", 6), dust("Alumina", 5))
                 .add(240, 96);
     }
 
     private static void kroll() {
-        row("gt.recipe.calciner", "titanium/kroll")
+        row("ssite.recipe.reduction_furnace", "titanium/kroll")
                 .in(dust("Magnesium", 2))
                 .out(dust("TitaniumSponge", 1), dust("MagnesiumChloride", 2))
                 .fluidIn("GenLiquid_TitaniumTetrachloride", 1000, "GenGas_Argon", 100)
@@ -95,14 +95,14 @@ public final class MetallurgyRecipes {
 
     private static void zirconChlorination() {
         for (String carbon : new String[]{"Carbon", "CoalCoke"}) {
-            row("gt.recipe.calciner", "zircon/chloride-" + carbon)
+            row("ssite.recipe.process_furnace", "zircon/chloride-" + carbon)
                     .in(dust("Zircon", 1), dust(carbon, 4))
                     .out(dust("CrudeZirconiumTetrachloride", 1))
                     .fluidIn("GenGas_Chlorine", 4000)
                     .fluidOut("GenLiquid_SiliconTetrachloride", 1000, "GenGas_CarbonMonoxide", 4000)
                     .add(200, 96);
         }
-        row("gt.recipe.mixer", "zircon/sicl4-hydrolysis")
+        row("ssite.recipe.hydrometallurgical_tank", "zircon/sicl4-hydrolysis")
                 .out(dust("SiliconDioxide", 1))
                 .fluidIn("GenLiquid_SiliconTetrachloride", 1000, "DistW", 2000)
                 .fluidOut("GenGas_HydrochloricAcid", 4000)
@@ -110,19 +110,19 @@ public final class MetallurgyRecipes {
     }
 
     private static void zirconHafniumSeparation() {
-        row("gt.recipe.mixer", "zircon/hydrolysis")
+        row("ssite.recipe.hydrometallurgical_tank", "zircon/hydrolysis")
                 .in(dust("CrudeZirconiumTetrachloride", 1))
                 .fluidIn("GenLiquid_DeionizedWater", 2000)
                 .fluidOut("GenLiquid_ZirconylChlorideSolution", 1000, "GenGas_HydrochloricAcid", 2000)
                 .add(120, 48);
-        row("gt.recipe.mixer", "zircon/mibk-extract")
+        row("ssite.recipe.mixer_settler", "zircon/mibk-extract")
                 .out(dust("Zirconia", 4))
                 .fluidIn("GenLiquid_ZirconylChlorideSolution", 5000,
                         "GenLiquid_MethylIsobutylKetone", 1000, "GenGas_Ammonia", 1000)
                 .fluidOut("GenLiquid_HafniumExtract", 1000, "GenLiquid_DirtyWater", 4000)
                 .add(200, 64);
-        // The centrifuge has one fluid input; the mixer fits the acid strip and MIBK return.
-        row("gt.recipe.mixer", "zircon/hafnium-strip")
+        // Separate the acid strip from the solvent return.
+        row("ssite.recipe.mixer_settler", "zircon/hafnium-strip")
                 .out(dust("Hafnia", 1))
                 .fluidIn("GenLiquid_HafniumExtract", 1000, "GenLiquid_SulfuricAcid", 500)
                 .fluidOut("GenLiquid_MethylIsobutylKetone", 950, "GenLiquid_DirtyWater", 500)
@@ -131,26 +131,26 @@ public final class MetallurgyRecipes {
 
     private static void zirconiumHafniumKroll() {
         for (String carbon : new String[]{"Carbon", "CoalCoke"}) {
-            row("gt.recipe.calciner", "zirconia/chloride-" + carbon)
+            row("ssite.recipe.process_furnace", "zirconia/chloride-" + carbon)
                     .in(dust("Zirconia", 1), dust(carbon, 2))
                     .out(dust("ZirconiumTetrachloride", 1))
                     .fluidIn("GenGas_Chlorine", 4000)
                     .fluidOut("GenGas_CarbonMonoxide", 2000)
                     .add(160, 64);
-            row("gt.recipe.calciner", "hafnia/chloride-" + carbon)
+            row("ssite.recipe.process_furnace", "hafnia/chloride-" + carbon)
                     .in(dust("Hafnia", 1), dust(carbon, 2))
                     .out(dust("HafniumTetrachloride", 1))
                     .fluidIn("GenGas_Chlorine", 4000)
                     .fluidOut("GenGas_CarbonMonoxide", 2000)
                     .add(160, 64);
         }
-        row("gt.recipe.calciner", "zirconium/kroll")
+        row("ssite.recipe.reduction_furnace", "zirconium/kroll")
                 .in(dust("ZirconiumTetrachloride", 1), dust("Magnesium", 2))
                 .out(dust("ZirconiumSponge", 1), dust("MagnesiumChloride", 2))
                 .fluidIn("GenGas_Argon", 100)
                 .fluidOut("GenGas_Argon", 100)
                 .add(240, 96);
-        row("gt.recipe.calciner", "hafnium/kroll")
+        row("ssite.recipe.reduction_furnace", "hafnium/kroll")
                 .in(dust("HafniumTetrachloride", 1), dust("Magnesium", 2))
                 .out(dust("HafniumSponge", 1), dust("MagnesiumChloride", 2))
                 .fluidIn("GenGas_Argon", 100)
@@ -165,25 +165,25 @@ public final class MetallurgyRecipes {
     }
 
     private static void niobiumTantalumLeaching() {
-        row("gt.recipe.mixer", "coltan/leach")
+        row("ssite.recipe.hydrometallurgical_tank", "coltan/leach")
                 .in(dust("Coltan", 2))
                 .out(dust("Pyrolusite", 1))
                 .fluidIn("GenGas_HydrogenFluoride", 6000, "GenLiquid_SulfuricAcid", 1000)
                 .fluidOut("GenLiquid_NbTaLeachLiquor", 2000, "GenLiquid_DirtyWater", 1000)
                 .add(200, 64);
-        row("gt.recipe.calciner", "columbite/leach")
+        row("ssite.recipe.hydrometallurgical_tank", "columbite/leach")
                 .in(dust("Columbite", 2))
                 .out(dust("NiobiumPentoxide", 1), dust("Pyrolusite", 1))
                 .fluidIn("GenGas_HydrogenFluoride", 4000, "GenLiquid_SulfuricAcid", 1000)
                 .fluidOut("GenLiquid_NbTaLeachLiquor", 1000)
                 .add(200, 64);
-        row("gt.recipe.calciner", "tantalite/leach")
+        row("ssite.recipe.hydrometallurgical_tank", "tantalite/leach")
                 .in(dust("Tantalite", 2))
                 .out(dust("TantalumPentoxide", 1), dust("Pyrolusite", 1))
                 .fluidIn("GenGas_HydrogenFluoride", 4000, "GenLiquid_SulfuricAcid", 1000)
                 .fluidOut("GenLiquid_NbTaLeachLiquor", 1000)
                 .add(200, 64);
-        row("gt.recipe.mixer", "tantalum/k2taf7")
+        row("ssite.recipe.hydrometallurgical_tank", "tantalum/k2taf7")
                 .in(dust("TantalumPentoxide", 1), dust("PotassiumFluoride", 2))
                 .out(dust("PotassiumHeptafluorotantalate", 2))
                 .fluidIn("GenGas_HydrogenFluoride", 5000)
@@ -192,16 +192,16 @@ public final class MetallurgyRecipes {
     }
 
     private static void niobiumTantalumSeparation() {
-        row("gt.recipe.mixer", "niobium-tantalum/extract")
+        row("ssite.recipe.mixer_settler", "niobium-tantalum/extract")
                 .fluidIn("GenLiquid_NbTaLeachLiquor", 2000, "GenLiquid_MethylIsobutylKetone", 2000)
                 .fluidOut("GenLiquid_NbTaMibkExtract", 2000, "GenLiquid_DirtyWater", 2000)
                 .add(160, 64);
-        row("gt.recipe.mixer", "niobium/strip")
+        row("ssite.recipe.mixer_settler", "niobium/strip")
                 .out(dust("NiobiumPentoxide", 1))
                 .fluidIn("GenLiquid_NbTaMibkExtract", 2000, "GenLiquid_DeionizedWater", 1000)
                 .fluidOut("GenLiquid_TantalumRichMibk", 2000, "GenGas_HydrogenFluoride", 2000)
                 .add(160, 64);
-        row("gt.recipe.centrifuge", "tantalum/strip")
+        row("ssite.recipe.mixer_settler", "tantalum/strip")
                 .in(dust("PotassiumFluoride", 2))
                 .out(dust("PotassiumHeptafluorotantalate", 1))
                 .fluidIn("GenLiquid_TantalumRichMibk", 2000)
@@ -210,15 +210,15 @@ public final class MetallurgyRecipes {
     }
 
     private static void niobiumTantalumReduction() {
-        row("gt.recipe.calciner", "niobium/aluminothermy")
+        row("ssite.recipe.reduction_furnace", "niobium/aluminothermy")
                 .in(dust("NiobiumPentoxide", 1), dust("Aluminium", 2))
                 .out(dust("Niobium", 2), dust("Alumina", 1))
                 .add(240, 96);
-        row("gt.recipe.calciner", "tantalum/sodium")
+        row("ssite.recipe.reduction_furnace", "tantalum/sodium")
                 .in(dust("PotassiumHeptafluorotantalate", 1), dust("Sodium", 5))
                 .out(dust("Tantalum", 1), dust("PotassiumFluoride", 2), dust("SodiumFluoride", 5))
                 .add(240, 96);
-        row("gt.recipe.mixer", "sodium-fluoride/hf")
+        row("ssite.recipe.stirred_reactor", "sodium-fluoride/hf")
                 .in(dust("SodiumFluoride", 2))
                 .out(dust("SodiumSulfate", 1))
                 .fluidIn("GenLiquid_SulfuricAcid", 1000)
@@ -261,7 +261,7 @@ public final class MetallurgyRecipes {
                 .fluidIn("Steam", 4000)
                 .fluidOut("GenLiquid_BayerLiquor", 1000)
                 .add(200, 1);
-        row("gt.recipe.calciner", "bayer/calcine")
+        row("ssite.recipe.calcining_furnace", "bayer/calcine")
                 .in(dust("AluminiumHydroxide", 2), circuit(1))
                 .out(dust("Alumina", 1))
                 .fluidOut("DistW", 3000)
@@ -270,16 +270,16 @@ public final class MetallurgyRecipes {
     }
 
     private static void redMudRecovery() {
-        row("gt.recipe.bath", "bayer/red-mud")
+        row("ssite.recipe.hydrometallurgical_tank", "bayer/red-mud")
                 .in(dust("RedMud", 3))
                 .out(dust("Hematite", 1), dust("Rutile", 1), dust("SiliconDioxide", 1))
                 .fluidIn("GenLiquid_SulfuricAcid", 2000)
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(160, 1);
+                .add(160, 32);
     }
 
     private static void gallium() {
-        row("gt.recipe.mixer", "gallium/carbonate")
+        row("ssite.recipe.hydrometallurgical_tank", "gallium/carbonate")
                 .out(dust("GalliumHydroxide", 1))
                 .fluidIn("GenLiquid_BayerLiquor", 4000, "CarbonDioxide", 1000)
                 .fluidOut("Saltwater", 1000)
@@ -293,13 +293,13 @@ public final class MetallurgyRecipes {
     }
 
     private static void aluminiumFluoride() {
-        row("gt.recipe.mixer", "alf3/hf")
+        row("ssite.recipe.stirred_reactor", "alf3/hf")
                 .in(circuit(1), dust("Alumina", 1))
                 .fluidIn("GenGas_HydrogenFluoride", 6000)
                 .fluidOut("GenLiquid_AluminiumFluoride", 2000, "DistW", 3000)
                 .keep(0)
                 .add(160, 48);
-        row("gt.recipe.mixer", "alf3/h2sif6")
+        row("ssite.recipe.stirred_reactor", "alf3/h2sif6")
                 .in(dust("Alumina", 1))
                 .out(dust("SiliconDioxide", 1))
                 .fluidIn("GenLiquid_HexafluorosilicicAcid", 3000)

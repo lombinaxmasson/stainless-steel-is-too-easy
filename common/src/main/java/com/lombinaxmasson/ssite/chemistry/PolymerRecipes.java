@@ -58,7 +58,7 @@ public final class PolymerRecipes {
     }
 
     private static void methanol() {
-        row("gt.recipe.mixer", "c1/methanol")
+        row("ssite.recipe.tubular_reactor", "c1/methanol")
                 .in(dust("Copper", 1), dust("Zinc", 1))
                 .fluidIn("GenGas_CarbonMonoxide", 1000, "Hydrogen", 2000)
                 .fluidOut("GenLiquid_Methanol", 1000)
@@ -67,7 +67,7 @@ public final class PolymerRecipes {
     }
 
     private static void formaldehyde() {
-        row("gt.recipe.mixer", "c1/formaldehyde")
+        row("gt.recipe.catalyticcracking", "c1/formaldehyde")
                 .in(dust("Silver", 1))
                 .fluidIn("GenLiquid_Methanol", 1000, "Oxygen", 500)
                 .fluidOut("GenGas_Formaldehyde", 1000, "DistW", 1000)
@@ -76,13 +76,13 @@ public final class PolymerRecipes {
     }
 
     private static void aceticAcid() {
-        row("gt.recipe.mixer", "c1/acetic-acid-monsanto")
+        row("ssite.recipe.pressure_reactor", "c1/acetic-acid-monsanto")
                 .in(dust("Rhodium", 1))
                 .fluidIn("GenLiquid_Methanol", 1000, "GenGas_CarbonMonoxide", 1000, "GenGas_Iodine", 10)
                 .fluidOut("GenLiquid_AceticAcid", 1000)
                 .keep(0)
                 .add(160, 64);
-        row("gt.recipe.mixer", "c1/acetic-acid-acetaldehyde")
+        row("ssite.recipe.stirred_reactor", "c1/acetic-acid-acetaldehyde")
                 .in(dust("Manganese", 1))
                 .fluidIn("GenLiquid_Acetaldehyde", 1000, "Oxygen", 500)
                 .fluidOut("GenLiquid_AceticAcid", 1000)
@@ -100,7 +100,7 @@ public final class PolymerRecipes {
     }
 
     private static void ethyleneOxide() {
-        row("gt.recipe.mixer", "c1/ethylene-oxide")
+        row("gt.recipe.catalyticcracking", "c1/ethylene-oxide")
                 .in(dust("Silver", 1))
                 .fluidIn("Ethylene", 1000, "Oxygen", 500)
                 .fluidOut("GenGas_EthyleneOxide", 1000)
@@ -109,20 +109,20 @@ public final class PolymerRecipes {
     }
 
     private static void ethyleneGlycol() {
-        row("gt.recipe.mixer", "c1/ethylene-glycol")
+        row("ssite.recipe.stirred_reactor", "c1/ethylene-glycol")
                 .fluidIn("GenGas_EthyleneOxide", 1000, "DistW", 1000)
                 .fluidOut("GenLiquid_EthyleneGlycol", 1000)
                 .add(120, 32);
     }
 
     private static void dichloroethane() {
-        row("gt.recipe.mixer", "c1/dichloroethane-direct")
+        row("ssite.recipe.stirred_reactor", "c1/dichloroethane-direct")
                 .in(dust("FerricChloride", 1))
                 .fluidIn("Ethylene", 1000, "GenGas_Chlorine", 1000)
                 .fluidOut("GenLiquid_Dichloroethane", 1000)
                 .keep(0)
                 .add(120, 32);
-        row("gt.recipe.mixer", "c1/dichloroethane-oxy")
+        row("ssite.recipe.tubular_reactor", "c1/dichloroethane-oxy")
                 .in(dust("Copper", 1))
                 .fluidIn("Ethylene", 1000, "GenGas_HydrochloricAcid", 2000, "Oxygen", 500)
                 .fluidOut("GenLiquid_Dichloroethane", 1000, "DistW", 1000)
@@ -131,7 +131,7 @@ public final class PolymerRecipes {
     }
 
     private static void vinylChloride() {
-        row("gt.recipe.calciner", "c1/vinyl-chloride")
+        row("ssite.recipe.tubular_reactor", "c1/vinyl-chloride")
                 .in(circuit(1))
                 .fluidIn("GenLiquid_Dichloroethane", 1000)
                 .fluidOut("GenGas_VinylChloride", 1000, "GenGas_HydrochloricAcid", 1000)
@@ -140,7 +140,7 @@ public final class PolymerRecipes {
     }
 
     private static void vinylAcetate() {
-        row("gt.recipe.mixer", "c1/vinyl-acetate")
+        row("ssite.recipe.tubular_reactor", "c1/vinyl-acetate")
                 .in(dust("Palladium", 1))
                 .fluidIn("Ethylene", 1000, "GenLiquid_AceticAcid", 1000, "Oxygen", 500)
                 .fluidOut("GenLiquid_VinylAcetate", 1000, "DistW", 1000)
@@ -160,34 +160,34 @@ public final class PolymerRecipes {
     }
 
     private static void epichlorohydrin() {
-        row("gt.recipe.calciner", "c3/allyl-chloride")
+        row("ssite.recipe.tubular_reactor", "c3/allyl-chloride")
                 .fluidIn("Propylene", 1000, "GenGas_Chlorine", 1000)
                 .fluidOut("GenLiquid_AllylChloride", 1000, "GenGas_HydrochloricAcid", 1000)
                 .add(160, 48);
-        row("gt.recipe.mixer", "c3/dichloropropanol-hypo")
+        row("ssite.recipe.stirred_reactor", "c3/dichloropropanol-hypo")
                 .fluidIn("GenLiquid_AllylChloride", 1000, "GenGas_Chlorine", 1000, "DistW", 1000)
                 .fluidOut("GenLiquid_Dichloropropanol", 1000, "GenGas_HydrochloricAcid", 1000)
                 .add(120, 32);
-        row("gt.recipe.mixer", "c3/dichloropropanol-glycerol")
+        row("ssite.recipe.stirred_reactor", "c3/dichloropropanol-glycerol")
                 .fluidIn("GenLiquid_Glycerol", 1000, "GenGas_HydrochloricAcid", 2000, "GenLiquid_AceticAcid", 50)
                 .fluidOut("GenLiquid_Dichloropropanol", 1000, "DistW", 2000)
                 .add(160, 32);
-        row("gt.recipe.bath", "c3/epichlorohydrin")
+        row("ssite.recipe.stirred_reactor", "c3/epichlorohydrin")
                 .in(dust("SodiumHydroxide", 1))
                 .out(dust("Salt", 1))
                 .fluidIn("GenLiquid_Dichloropropanol", 1000)
                 .fluidOut("GenLiquid_Epichlorohydrin", 1000, "DistW", 1000)
-                .add(120, 1);
+                .add(120, 32);
     }
 
     private static void hydrogenCyanideAcrylonitrile() {
-        row("gt.recipe.mixer", "c3/hydrogen-cyanide")
+        row("ssite.recipe.tubular_reactor", "c3/hydrogen-cyanide")
                 .in(dust("Platinum", 1))
                 .fluidIn("Methane", 1000, "GenGas_Ammonia", 1000, "Oxygen", 1500)
                 .fluidOut("GenLiquid_HydrogenCyanide", 1000, "DistW", 3000)
                 .keep(0)
                 .add(160, 64);
-        row("gt.recipe.mixer", "c3/acrylonitrile")
+        row("ssite.recipe.tubular_reactor", "c3/acrylonitrile")
                 .in(dust("Bismuth", 1), dust("Molybdenum", 1))
                 .fluidIn("Propylene", 1000, "GenGas_Ammonia", 1000, "Oxygen", 1500)
                 .fluidOut("GenLiquid_Acrylonitrile", 1000, "GenLiquid_HydrogenCyanide", 150)
@@ -196,13 +196,13 @@ public final class PolymerRecipes {
     }
 
     private static void acroleinAcrylicAcid() {
-        row("gt.recipe.mixer", "c3/acrolein")
+        row("ssite.recipe.tubular_reactor", "c3/acrolein")
                 .in(dust("Bismuth", 1), dust("Cobalt", 1))
                 .fluidIn("Propylene", 1000, "Oxygen", 1000)
                 .fluidOut("GenLiquid_Acrolein", 1000, "DistW", 1000)
                 .keep(0, 1)
                 .add(160, 48);
-        row("gt.recipe.mixer", "c3/acrylic-acid")
+        row("ssite.recipe.tubular_reactor", "c3/acrylic-acid")
                 .in(dust("Molybdenum", 1), dust("Vanadium", 1))
                 .fluidIn("GenLiquid_Acrolein", 1000, "Oxygen", 500)
                 .fluidOut("GenLiquid_AcrylicAcid", 1000)
@@ -211,32 +211,32 @@ public final class PolymerRecipes {
     }
 
     private static void methylMethacrylate() {
-        row("gt.recipe.mixer", "c3/acetone-cyanohydrin")
+        row("ssite.recipe.stirred_reactor", "c3/acetone-cyanohydrin")
                 .in(item("dustTiny", "SodiumHydroxide", 1))
                 .fluidIn("GenLiquid_Acetone", 1000, "GenLiquid_HydrogenCyanide", 1000)
                 .fluidOut("GenLiquid_AcetoneCyanohydrin", 1000)
                 .keep(0)
                 .add(120, 32);
-        row("gt.recipe.mixer", "c3/methyl-methacrylate")
+        row("ssite.recipe.stirred_reactor", "c3/methyl-methacrylate")
                 .fluidIn("GenLiquid_AcetoneCyanohydrin", 1000, "GenLiquid_Methanol", 1000, "GenLiquid_SulfuricAcid", 1000)
                 .fluidOut("GenLiquid_MethylMethacrylate", 1000, "GenLiquid_DirtyWater", 1000)
                 .add(200, 48);
     }
 
     private static void oxoAlcohols() {
-        row("gt.recipe.mixer", "c3/butyraldehyde")
+        row("ssite.recipe.pressure_reactor", "c3/butyraldehyde")
                 .in(dust("Cobalt", 1))
                 .fluidIn("Propylene", 1000, "GenGas_CarbonMonoxide", 1000, "Hydrogen", 1000)
                 .fluidOut("GenLiquid_Butyraldehyde", 1000)
                 .keep(0)
                 .add(200, 64);
-        row("gt.recipe.mixer", "c3/butanol")
+        row("ssite.recipe.pressure_reactor", "c3/butanol")
                 .in(circuit(1), dust("Nickel", 1))
                 .fluidIn("GenLiquid_Butyraldehyde", 1000, "Hydrogen", 1000)
                 .fluidOut("GenLiquid_Butanol", 1000)
                 .keep(0, 1)
                 .add(120, 32);
-        row("gt.recipe.mixer", "c3/two-ethylhexanol")
+        row("ssite.recipe.pressure_reactor", "c3/two-ethylhexanol")
                 .in(circuit(2), dust("Nickel", 1), item("dustTiny", "SodiumHydroxide", 1))
                 .fluidIn("GenLiquid_Butyraldehyde", 2000, "Hydrogen", 2000)
                 .fluidOut("GenLiquid_TwoEthylhexanol", 1000, "DistW", 1000)
@@ -245,12 +245,12 @@ public final class PolymerRecipes {
     }
 
     private static void prinsIsoprene() {
-        row("gt.recipe.calciner", "c3/solid-phosphoric-acid")
+        row("ssite.recipe.calcining_furnace", "c3/solid-phosphoric-acid")
                 .in(dust("Phosphorus", 1), dust("SiliconDioxide", 2))
                 .out(dust("SolidPhosphoricAcid", 3))
                 .fluidIn("Oxygen", 2500, "DistW", 1500)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c3/dimethyldioxane")
+        row("ssite.recipe.stirred_reactor", "c3/dimethyldioxane")
                 .fluidIn("GenGas_Isobutylene", 1000, "GenGas_Formaldehyde", 2000, "GenLiquid_SulfuricAcid", 50)
                 .fluidOut("GenLiquid_Dimethyldioxane", 1000)
                 .add(160, 32);
@@ -281,7 +281,7 @@ public final class PolymerRecipes {
     }
 
     private static void ldpe() {
-        row("gt.recipe.mixer", "c3/ldpe")
+        row("ssite.recipe.pressure_reactor", "c3/ldpe")
                 .in(circuit(1))
                 .out(dust("Plastic", 1))
                 .fluidIn("Ethylene", 1000, "Oxygen", 5)
@@ -290,7 +290,7 @@ public final class PolymerRecipes {
     }
 
     private static void uhmwpe() {
-        row("gt.recipe.mixer", "c3/uhmwpe")
+        row("ssite.recipe.pressure_reactor", "c3/uhmwpe")
                 .in(circuit(2), dust("Zirconium", 1), dust("Aluminium", 1))
                 .out(dust("UltraHighMolecularWeightPolyethylene", 1))
                 .fluidIn("Ethylene", 1000)
@@ -299,7 +299,7 @@ public final class PolymerRecipes {
     }
 
     private static void polypropylene() {
-        row("gt.recipe.mixer", "c3/polypropylene")
+        row("ssite.recipe.pressure_reactor", "c3/polypropylene")
                 .in(dust("Aluminium", 1))
                 .out(dust("Polypropylene", 1))
                 .fluidIn("GenLiquid_TitaniumTetrachloride", 10, "Propylene", 1000)
@@ -308,7 +308,7 @@ public final class PolymerRecipes {
     }
 
     private static void pvc() {
-        row("gt.recipe.mixer", "c3/pvc")
+        row("ssite.recipe.pressure_reactor", "c3/pvc")
                 .out(dust("PVC", 1))
                 .fluidIn("GenGas_VinylChloride", 1000, "GenLiquid_DeionizedWater", 1000, "GenLiquid_CumeneHydroperoxide", 10)
                 .fluidOut("DistW", 1000)
@@ -316,7 +316,7 @@ public final class PolymerRecipes {
     }
 
     private static void pvac() {
-        row("gt.recipe.mixer", "c3/pvac")
+        row("ssite.recipe.pressure_reactor", "c3/pvac")
                 .in(circuit(1))
                 .out(dust("PolyvinylAcetate", 1))
                 .fluidIn("GenLiquid_VinylAcetate", 1000, "GenLiquid_CumeneHydroperoxide", 10)
@@ -325,7 +325,7 @@ public final class PolymerRecipes {
     }
 
     private static void eva() {
-        row("gt.recipe.mixer", "c3/eva")
+        row("ssite.recipe.pressure_reactor", "c3/eva")
                 .in(circuit(2))
                 .out(dust("EthyleneVinylAcetate", 4))
                 .fluidIn("Ethylene", 3000, "GenLiquid_VinylAcetate", 1000, "GenLiquid_CumeneHydroperoxide", 10)
@@ -403,7 +403,7 @@ public final class PolymerRecipes {
     }
 
     private static void divinylbenzene() {
-        row("gt.recipe.mixer", "c4/diethylbenzene")
+        row("gt.recipe.catalyticcracking", "c4/diethylbenzene")
                 .in(dust("ZSM5", 1))
                 .fluidIn("GenLiquid_Ethylbenzene", 1000, "Ethylene", 1000)
                 .fluidOut("GenLiquid_Diethylbenzene", 1000)
@@ -418,7 +418,7 @@ public final class PolymerRecipes {
     }
 
     private static void polystyrene() {
-        row("gt.recipe.mixer", "c4/polystyrene")
+        row("ssite.recipe.pressure_reactor", "c4/polystyrene")
                 .in(circuit(1))
                 .out(dust("Polystyrene", 1))
                 .fluidIn("GenLiquid_Styrene", 1000, "GenLiquid_CumeneHydroperoxide", 10)
@@ -427,7 +427,7 @@ public final class PolymerRecipes {
     }
 
     private static void crosslinkedBeads() {
-        row("gt.recipe.mixer", "c4/crosslinked-polystyrene")
+        row("ssite.recipe.pressure_reactor", "c4/crosslinked-polystyrene")
                 .in(circuit(2))
                 .out(dust("CrosslinkedPolystyrene", 1))
                 .fluidIn("GenLiquid_Styrene", 900, "GenLiquid_Divinylbenzene", 100)
@@ -447,13 +447,13 @@ public final class PolymerRecipes {
     }
 
     private static void anionResin() {
-        row("gt.recipe.mixer", "c4/chloromethylated-polystyrene")
+        row("ssite.recipe.stirred_reactor", "c4/chloromethylated-polystyrene")
                 .in(dust("CrosslinkedPolystyrene", 1))
                 .out(dust("ChloromethylatedPolystyrene", 1))
                 .fluidIn("GenGas_Formaldehyde", 1000, "GenGas_HydrochloricAcid", 1000, "GenLiquid_Methanol", 100)
                 .fluidOut("DistW", 1000)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c4/anion-resin")
+        row("ssite.recipe.stirred_reactor", "c4/anion-resin")
                 .in(dust("ChloromethylatedPolystyrene", 1))
                 .out(dust("AnionExchangeResin", 1))
                 .fluidIn("GenLiquid_Methanol", 3000, "GenGas_Ammonia", 1000)
@@ -462,16 +462,16 @@ public final class PolymerRecipes {
     }
 
     private static void resinDeionizedWater() {
-        row("gt.recipe.bath", "c4/resin-deionized-water")
+        row("ssite.recipe.ion_exchange_column", "c4/resin-deionized-water")
                 .in(dust("CationExchangeResin", 1), dust("AnionExchangeResin", 1))
                 .fluidIn("GenLiquid_DemineralizedWater", 4000)
                 .fluidOut("GenLiquid_DeionizedWater", 3950, "Saltwater", 50)
                 .keep(0, 1)
-                .add(120, 1);
+                .add(120, 32);
     }
 
     private static void resinBisphenolA() {
-        row("gt.recipe.mixer", "c4/resin-bisphenol-a")
+        row("ssite.recipe.stirred_reactor", "c4/resin-bisphenol-a")
                 .in(dust("CationExchangeResin", 1))
                 .out(dust("BisphenolA", 1))
                 .fluidIn("GenLiquid_Phenol", 2000, "GenLiquid_Acetone", 1000)
@@ -481,7 +481,7 @@ public final class PolymerRecipes {
     }
 
     private static void pmma() {
-        row("gt.recipe.mixer", "c4/pmma")
+        row("ssite.recipe.pressure_reactor", "c4/pmma")
                 .out(dust("PolymethylMethacrylate", 1))
                 .fluidIn("GenLiquid_MethylMethacrylate", 1000, "GenLiquid_CumeneHydroperoxide", 10)
                 .add(160, 32);
@@ -501,7 +501,7 @@ public final class PolymerRecipes {
     }
 
     private static void phthalicAnhydride() {
-        row("gt.recipe.mixer", "c5/phthalic-anhydride")
+        row("gt.recipe.catalyticcracking", "c5/phthalic-anhydride")
                 .in(dust("VanadiumPentoxide", 1))
                 .out(dust("PhthalicAnhydride", 1))
                 .fluidIn("GenLiquid_OrthoXylene", 1000, "Oxygen", 3000)
@@ -511,7 +511,7 @@ public final class PolymerRecipes {
     }
 
     private static void terephthalicAcid() {
-        row("gt.recipe.mixer", "c5/terephthalic-acid")
+        row("ssite.recipe.stirred_reactor", "c5/terephthalic-acid")
                 .in(dust("Cobalt", 1), dust("Manganese", 1), dust("ParaXylene", 1))
                 .out(dust("TerephthalicAcid", 1))
                 .fluidIn("GenLiquid_AceticAcid", 100, "GenGas_Bromine", 10, "Oxygen", 3000)
@@ -521,7 +521,7 @@ public final class PolymerRecipes {
     }
 
     private static void isophthalicAcid() {
-        row("gt.recipe.mixer", "c5/isophthalic-acid")
+        row("ssite.recipe.stirred_reactor", "c5/isophthalic-acid")
                 .in(dust("Cobalt", 1), dust("Manganese", 1))
                 .out(dust("IsophthalicAcid", 1))
                 .fluidIn("GenLiquid_MetaXylene", 1000, "GenLiquid_AceticAcid", 100)
@@ -532,7 +532,7 @@ public final class PolymerRecipes {
     }
 
     private static void phosgene() {
-        row("gt.recipe.mixer", "c5/phosgene")
+        row("gt.recipe.catalyticcracking", "c5/phosgene")
                 .in(dust("Charcoal", 1))
                 .fluidIn("GenGas_CarbonMonoxide", 1000, "GenGas_Chlorine", 1000)
                 .fluidOut("GenGas_Phosgene", 1000)
@@ -541,7 +541,7 @@ public final class PolymerRecipes {
     }
 
     private static void pet() {
-        row("gt.recipe.mixer", "c5/pet")
+        row("ssite.recipe.pressure_reactor", "c5/pet")
                 .in(dust("Antimony", 1), dust("TerephthalicAcid", 1))
                 .out(dust("PolyethyleneTerephthalate", 1))
                 .fluidIn("GenLiquid_EthyleneGlycol", 1000)
@@ -551,7 +551,7 @@ public final class PolymerRecipes {
     }
 
     private static void polycarbonate() {
-        row("gt.recipe.mixer", "c5/polycarbonate")
+        row("ssite.recipe.pressure_reactor", "c5/polycarbonate")
                 .in(dust("BisphenolA", 1), dust("SodiumHydroxide", 2))
                 .out(dust("Polycarbonate", 1))
                 .fluidIn("GenGas_Phosgene", 1000)
@@ -587,7 +587,7 @@ public final class PolymerRecipes {
     }
 
     private static void phenolicResin() {
-        row("gt.recipe.mixer", "c6/phenolic-resin")
+        row("ssite.recipe.pressure_reactor", "c6/phenolic-resin")
                 .in(item("dustTiny", "SodiumHydroxide", 1))
                 .fluidIn("GenLiquid_Phenol", 1000, "GenGas_Formaldehyde", 1000)
                 .fluidOut("GenLiquid_PhenolicResin", 1000)
@@ -605,7 +605,7 @@ public final class PolymerRecipes {
     }
 
     private static void glassFiber() {
-        row("gt.recipe.calciner", "c6/glass-fiber")
+        row("ssite.recipe.melting_furnace", "c6/glass-fiber")
                 .in(dust("Glass", 4), dust("Borax", 1), dust("Quicklime", 1))
                 .out(dust("GlassFiber", 6))
                 .add(300, 64);
@@ -616,12 +616,12 @@ public final class PolymerRecipes {
     }
 
     private static void dgebaEpoxy() {
-        row("gt.recipe.mixer", "c6/epoxy-resin")
+        row("ssite.recipe.pressure_reactor", "c6/epoxy-resin")
                 .in(dust("BisphenolA", 1), dust("SodiumHydroxide", 2))
                 .fluidIn("GenLiquid_Epichlorohydrin", 2000)
                 .fluidOut("GenLiquid_EpoxyResin", 1000, "Saltwater", 2000)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c6/epoxy-cure")
+        row("ssite.recipe.pressure_reactor", "c6/epoxy-cure")
                 .in(dust("PhthalicAnhydride", 1))
                 .out(dust("Epoxy", 1))
                 .fluidIn("GenLiquid_EpoxyResin", 1000)
@@ -634,13 +634,13 @@ public final class PolymerRecipes {
     }
 
     private static void brominatedEpoxy() {
-        row("gt.recipe.mixer", "c6/tetrabromobisphenol-a")
+        row("ssite.recipe.stirred_reactor", "c6/tetrabromobisphenol-a")
                 .in(dust("BisphenolA", 1))
                 .out(dust("TetrabromobisphenolA", 1))
                 .fluidIn("GenGas_Bromine", 2000, "GenGas_HydrogenPeroxide", 2000)
                 .fluidOut("DistW", 4000)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c6/flame-retardant-epoxy-resin")
+        row("ssite.recipe.pressure_reactor", "c6/flame-retardant-epoxy-resin")
                 .in(dust("TetrabromobisphenolA", 1), dust("SodiumHydroxide", 2))
                 .fluidIn("GenLiquid_Epichlorohydrin", 2000)
                 .fluidOut("GenLiquid_FlameRetardantEpoxyResin", 1000, "Saltwater", 2000)
@@ -659,7 +659,7 @@ public final class PolymerRecipes {
                 .fluidOut("GenLiquid_Cresol", 300, "GenLiquid_Phenol", 200)
                 .keep(0)
                 .add(120, 32);
-        row("gt.recipe.mixer", "c6/epoxy-cresol-novolac")
+        row("ssite.recipe.pressure_reactor", "c6/epoxy-cresol-novolac")
                 .in(dust("SodiumHydroxide", 2))
                 .out(dust("EpoxyCresolNovolac", 1))
                 .fluidIn("GenLiquid_Cresol", 1000, "GenGas_Formaldehyde", 1000, "GenLiquid_Epichlorohydrin", 2000)
@@ -668,15 +668,15 @@ public final class PolymerRecipes {
     }
 
     private static void cycloaliphaticEpoxy() {
-        row("gt.recipe.mixer", "c6/peracetic-acid")
+        row("ssite.recipe.stirred_reactor", "c6/peracetic-acid")
                 .fluidIn("GenLiquid_AceticAcid", 1000, "GenGas_HydrogenPeroxide", 1000, "GenLiquid_SulfuricAcid", 10)
                 .fluidOut("GenLiquid_PeraceticAcid", 1000, "DistW", 1000)
                 .add(120, 32);
-        row("gt.recipe.mixer", "c6/tetrahydrobenzaldehyde")
+        row("ssite.recipe.stirred_reactor", "c6/tetrahydrobenzaldehyde")
                 .fluidIn("GenGas_Butadiene", 1000, "GenLiquid_Acrolein", 1000)
                 .fluidOut("GenLiquid_Tetrahydrobenzaldehyde", 1000)
                 .add(160, 32);
-        row("gt.recipe.mixer", "c6/cycloaliphatic-epoxy")
+        row("ssite.recipe.stirred_reactor", "c6/cycloaliphatic-epoxy")
                 .in(dust("Aluminium", 1))
                 .fluidIn("GenLiquid_Tetrahydrobenzaldehyde", 2000, "GenLiquid_PeraceticAcid", 2000)
                 .fluidOut("GenLiquid_CycloaliphaticEpoxy", 1000, "GenLiquid_AceticAcid", 2000)
@@ -697,11 +697,11 @@ public final class PolymerRecipes {
     }
 
     private static void aniline() {
-        row("gt.recipe.mixer", "c7/nitrobenzene")
+        row("ssite.recipe.stirred_reactor", "c7/nitrobenzene")
                 .fluidIn("GenLiquid_Benzene", 1000, "GenLiquid_NitricAcid", 1000, "GenLiquid_SulfuricAcid", 100)
                 .fluidOut("GenLiquid_Nitrobenzene", 1000, "DistW", 1000)
                 .add(160, 48);
-        row("gt.recipe.mixer", "c7/aniline")
+        row("ssite.recipe.pressure_reactor", "c7/aniline")
                 .in(dust("Nickel", 1))
                 .fluidIn("GenLiquid_Nitrobenzene", 1000, "Hydrogen", 3000)
                 .fluidOut("GenLiquid_Aniline", 1000, "DistW", 2000)
@@ -710,12 +710,12 @@ public final class PolymerRecipes {
     }
 
     private static void mdi() {
-        row("gt.recipe.mixer", "c7/methylenedianiline")
+        row("ssite.recipe.stirred_reactor", "c7/methylenedianiline")
                 .out(dust("Methylenedianiline", 1))
                 .fluidIn("GenLiquid_Aniline", 2000, "GenGas_Formaldehyde", 1000, "GenGas_HydrochloricAcid", 100)
                 .fluidOut("DistW", 1000)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c7/mdi")
+        row("ssite.recipe.stirred_reactor", "c7/mdi")
                 .in(dust("Methylenedianiline", 1))
                 .fluidIn("GenGas_Phosgene", 2000)
                 .fluidOut("GenLiquid_MethyleneDiphenylDiisocyanate", 1000, "GenGas_HydrochloricAcid", 4000)
@@ -723,7 +723,7 @@ public final class PolymerRecipes {
     }
 
     private static void polyetherPolyol() {
-        row("gt.recipe.mixer", "c7/polyether-polyol")
+        row("ssite.recipe.pressure_reactor", "c7/polyether-polyol")
                 .in(item("dustTiny", "PotassiumHydroxide", 1))
                 .fluidIn("GenLiquid_Glycerol", 1000, "GenGas_EthyleneOxide", 3000)
                 .fluidOut("GenLiquid_PolyetherPolyol", 1000)
@@ -732,13 +732,13 @@ public final class PolymerRecipes {
     }
 
     private static void polyurethane() {
-        row("gt.recipe.mixer", "c7/polyurethane-polyol")
+        row("ssite.recipe.pressure_reactor", "c7/polyurethane-polyol")
                 .in(circuit(1))
                 .out(dust("Polyurethane", 2))
                 .fluidIn("GenLiquid_MethyleneDiphenylDiisocyanate", 1000, "GenLiquid_PolyetherPolyol", 1000)
                 .keep(0)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c7/polyurethane-glycol")
+        row("ssite.recipe.pressure_reactor", "c7/polyurethane-glycol")
                 .in(circuit(2))
                 .out(dust("Polyurethane", 1))
                 .fluidIn("GenLiquid_MethyleneDiphenylDiisocyanate", 1000, "GenLiquid_EthyleneGlycol", 1000)
@@ -747,7 +747,7 @@ public final class PolymerRecipes {
     }
 
     private static void sponge() {
-        row("gt.recipe.mixer", "c7/sponge")
+        row("ssite.recipe.pressure_reactor", "c7/sponge")
                 .in(vanillaItem("minecraft:yellow_dye", 1))
                 .out(vanillaItem("minecraft:sponge", 1))
                 .fluidIn("GenLiquid_MethyleneDiphenylDiisocyanate", 250, "GenLiquid_PolyetherPolyol", 250, "CarbonDioxide", 500)
@@ -755,12 +755,12 @@ public final class PolymerRecipes {
     }
 
     private static void petroleumResin() {
-        row("gt.recipe.calciner", "c7/petroleum-resin")
+        row("ssite.recipe.pressure_reactor", "c7/petroleum-resin")
                 .in(dust("Norbornene", 1))
                 .out(dust("PetroleumResin", 3))
                 .fluidIn("GenLiquid_Dicyclopentadiene", 1000, "GenLiquid_Benzene", 1000)
                 .add(240, 48);
-        row("gt.recipe.mixer", "c7/hydrogenated-petroleum-resin")
+        row("ssite.recipe.pressure_reactor", "c7/hydrogenated-petroleum-resin")
                 .in(dust("Palladium", 1), dust("PetroleumResin", 1))
                 .out(dust("HydrogenatedPetroleumResin", 1))
                 .fluidIn("Hydrogen", 1000)
@@ -781,12 +781,12 @@ public final class PolymerRecipes {
     }
 
     private static void carbonBlack() {
-        row("gt.recipe.calciner", "c8/carbon-black-furnace")
+        row("ssite.recipe.tubular_reactor", "c8/carbon-black-furnace")
                 .out(dust("CarbonBlack", 2))
                 .fluidIn("Fuel", 1000, "Oxygen", 500)
                 .fluidOut("CarbonDioxide", 500)
                 .add(160, 48);
-        row("gt.recipe.calciner", "c8/carbon-black-thermal")
+        row("ssite.recipe.tubular_reactor", "c8/carbon-black-thermal")
                 .in(circuit(1))
                 .out(dust("CarbonBlack", 1))
                 .fluidIn("Methane", 1000)
@@ -804,7 +804,7 @@ public final class PolymerRecipes {
     }
 
     private static void magnesiumOxide() {
-        row("gt.recipe.calciner", "c8/magnesium-oxide")
+        row("ssite.recipe.calcining_furnace", "c8/magnesium-oxide")
                 .in(circuit(1), dust("MagnesiumHydroxide", 1))
                 .out(dust("MagnesiumOxide", 1))
                 .fluidOut("Steam", 1000)
@@ -813,35 +813,35 @@ public final class PolymerRecipes {
     }
 
     private static void rawRubbers() {
-        row("gt.recipe.mixer", "c8/raw-polyisoprene")
+        row("ssite.recipe.pressure_reactor", "c8/raw-polyisoprene")
                 .in(dust("Aluminium", 1))
                 .out(dust("RawPolyisoprene", 1))
                 .fluidIn("GenLiquid_TitaniumTetrachloride", 10, "GenLiquid_Isoprene", 1000)
                 .keep(0)
                 .add(200, 64);
-        row("gt.recipe.mixer", "c8/raw-sbr")
+        row("ssite.recipe.pressure_reactor", "c8/raw-sbr")
                 .out(dust("RawStyreneButadieneRubber", 1))
                 .fluidIn("GenGas_Butadiene", 750, "GenLiquid_Styrene", 250)
                 .fluidIn("GenLiquid_DeionizedWater", 1000, "GenLiquid_CumeneHydroperoxide", 10)
                 .fluidOut("DistW", 1000)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c8/raw-nbr")
+        row("ssite.recipe.pressure_reactor", "c8/raw-nbr")
                 .out(dust("RawNitrileRubber", 1))
                 .fluidIn("GenGas_Butadiene", 700, "GenLiquid_Acrylonitrile", 300)
                 .fluidIn("GenLiquid_DeionizedWater", 1000, "GenLiquid_CumeneHydroperoxide", 10)
                 .fluidOut("DistW", 1000)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c8/dichlorobutene")
+        row("ssite.recipe.stirred_reactor", "c8/dichlorobutene")
                 .fluidIn("GenGas_Butadiene", 1000, "GenGas_Chlorine", 1000)
                 .fluidOut("GenLiquid_Dichlorobutene", 1000)
                 .add(120, 32);
-        row("gt.recipe.bath", "c8/chloroprene")
+        row("ssite.recipe.stirred_reactor", "c8/chloroprene")
                 .in(dust("SodiumHydroxide", 1))
                 .out(dust("Salt", 1))
                 .fluidIn("GenLiquid_Dichlorobutene", 1000)
                 .fluidOut("GenLiquid_Chloroprene", 1000, "DistW", 1000)
-                .add(120, 1);
-        row("gt.recipe.mixer", "c8/raw-neoprene")
+                .add(120, 32);
+        row("ssite.recipe.pressure_reactor", "c8/raw-neoprene")
                 .out(dust("RawNeoprene", 1))
                 .fluidIn("GenLiquid_Chloroprene", 1000, "GenLiquid_DeionizedWater", 1000, "GenLiquid_CumeneHydroperoxide", 10)
                 .fluidOut("DistW", 1000)
@@ -849,43 +849,43 @@ public final class PolymerRecipes {
     }
 
     private static void silicones() {
-        row("gt.recipe.mixer", "c8/chloromethane")
+        row("ssite.recipe.stirred_reactor", "c8/chloromethane")
                 .in(circuit(1))
                 .fluidIn("GenLiquid_Methanol", 1000, "GenGas_HydrochloricAcid", 1000)
                 .fluidOut("GenGas_Chloromethane", 1000, "DistW", 1000)
                 .keep(0)
                 .add(120, 32);
-        row("gt.recipe.mixer", "c8/dimethyldichlorosilane")
+        row("ssite.recipe.process_furnace", "c8/dimethyldichlorosilane")
                 .in(dust("Copper", 1), dust("Silicon", 1))
                 .fluidIn("GenGas_Chloromethane", 2000)
                 .fluidOut("GenLiquid_Dimethyldichlorosilane", 1000)
                 .keep(0)
                 .add(200, 64);
-        row("gt.recipe.mixer", "c8/polydimethylsiloxane")
+        row("ssite.recipe.pressure_reactor", "c8/polydimethylsiloxane")
                 .fluidIn("GenLiquid_Dimethyldichlorosilane", 1000, "DistW", 1000)
                 .fluidOut("GenLiquid_Polydimethylsiloxane", 1000, "GenGas_HydrochloricAcid", 2000)
                 .add(160, 32);
     }
 
     private static void vulcanize() {
-        row("gt.recipe.mixer", "c8/vulcanize-polyisoprene")
+        row("ssite.recipe.internal_mixer", "c8/vulcanize-polyisoprene")
                 .in(dust("RawPolyisoprene", 1), item("dustSmall", "CarbonBlack", 1), item("dustTiny", "Sulfur", 1), dust("ZincOxide", 1))
                 .out(item("ingot", "Rubber", 1))
                 .keep(3)
                 .add(200, 48);
         vulcanizeStandard("RawStyreneButadieneRubber", "StyreneButadieneRubber");
         vulcanizeStandard("RawNitrileRubber", "NitrileRubber");
-        row("gt.recipe.mixer", "c8/vulcanize-neoprene")
+        row("ssite.recipe.internal_mixer", "c8/vulcanize-neoprene")
                 .in(dust("RawNeoprene", 1), item("dustSmall", "CarbonBlack", 1), dust("MagnesiumOxide", 1), dust("ZincOxide", 1))
                 .out(item("ingot", "Neoprene", 1))
                 .keep(2, 3)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c8/vulcanize-silicone")
+        row("ssite.recipe.internal_mixer", "c8/vulcanize-silicone")
                 .in(dust("SiliconDioxide", 1))
                 .out(item("ingot", "SiliconeRubber", 1))
                 .fluidIn("GenLiquid_Polydimethylsiloxane", 1000, "GenLiquid_CumeneHydroperoxide", 10)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c8/ebonite")
+        row("ssite.recipe.internal_mixer", "c8/ebonite")
                 .in(circuit(1), dust("RawPolyisoprene", 1), dust("Sulfur", 1), dust("ZincOxide", 1))
                 .out(dust("Ebonite", 1))
                 .keep(0, 3)
@@ -893,7 +893,7 @@ public final class PolymerRecipes {
     }
 
     private static void vulcanizeStandard(String raw, String cured) {
-        row("gt.recipe.mixer", "c8/vulcanize-" + raw.toLowerCase())
+        row("ssite.recipe.internal_mixer", "c8/vulcanize-" + raw.toLowerCase())
                 .in(dust(raw, 1), item("dustSmall", "CarbonBlack", 1), item("dustTiny", "Sulfur", 1), dust("ZincOxide", 1))
                 .out(item("ingot", cured, 1))
                 .keep(3)
@@ -911,19 +911,19 @@ public final class PolymerRecipes {
     }
 
     private static void cyclohexanone() {
-        row("gt.recipe.mixer", "c9/cyclohexane")
+        row("ssite.recipe.pressure_reactor", "c9/cyclohexane")
                 .in(dust("Nickel", 1))
                 .fluidIn("GenLiquid_Benzene", 1000, "Hydrogen", 3000)
                 .fluidOut("GenLiquid_Cyclohexane", 1000)
                 .keep(0)
                 .add(160, 48);
-        row("gt.recipe.mixer", "c9/cyclohexanone-air")
+        row("ssite.recipe.stirred_reactor", "c9/cyclohexanone-air")
                 .in(dust("Cobalt", 1))
                 .fluidIn("GenLiquid_Cyclohexane", 1000, "Oxygen", 1000)
                 .fluidOut("GenLiquid_Cyclohexanone", 1000, "DistW", 1000)
                 .keep(0)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c9/cyclohexanone-phenol")
+        row("ssite.recipe.pressure_reactor", "c9/cyclohexanone-phenol")
                 .in(dust("Palladium", 1))
                 .fluidIn("GenLiquid_Phenol", 1000, "Hydrogen", 2000)
                 .fluidOut("GenLiquid_Cyclohexanone", 1000)
@@ -932,25 +932,25 @@ public final class PolymerRecipes {
     }
 
     private static void caprolactam() {
-        row("gt.recipe.mixer", "c9/hydroxylammonium-sulfate")
+        row("ssite.recipe.pressure_reactor", "c9/hydroxylammonium-sulfate")
                 .in(dust("Platinum", 1))
                 .out(dust("HydroxylammoniumSulfate", 1))
                 .fluidIn("GenGas_NitrogenMonoxide", 2000, "Hydrogen", 3000, "GenLiquid_SulfuricAcid", 1000)
                 .keep(0)
                 .add(200, 64);
-        row("gt.recipe.mixer", "c9/cyclohexanone-oxime")
+        row("ssite.recipe.stirred_reactor", "c9/cyclohexanone-oxime")
                 .in(dust("HydroxylammoniumSulfate", 1))
                 .out(dust("CyclohexanoneOxime", 2))
                 .fluidIn("GenLiquid_Cyclohexanone", 2000, "GenGas_Ammonia", 2000)
                 .fluidOut("GenLiquid_DirtyWater", 2000)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c9/caprolactam")
+        row("ssite.recipe.stirred_reactor", "c9/caprolactam")
                 .in(dust("CyclohexanoneOxime", 1))
                 .out(dust("Caprolactam", 1))
                 .fluidIn("GenLiquid_DisulfuricAcid", 500, "GenGas_Ammonia", 1000)
                 .fluidOut("GenLiquid_DirtyWater", 1000)
                 .add(160, 48);
-        row("gt.recipe.mixer", "c9/nylon6")
+        row("ssite.recipe.pressure_reactor", "c9/nylon6")
                 .in(dust("Caprolactam", 1))
                 .out(dust("Polycaprolactam", 1))
                 .fluidIn("DistW", 10)
@@ -958,19 +958,19 @@ public final class PolymerRecipes {
     }
 
     private static void carbonFiber() {
-        row("gt.recipe.mixer", "c9/polyacrylonitrile")
+        row("ssite.recipe.pressure_reactor", "c9/polyacrylonitrile")
                 .in(circuit(1))
                 .out(dust("Polyacrylonitrile", 1))
                 .fluidIn("GenLiquid_Acrylonitrile", 1000, "GenLiquid_DeionizedWater", 1000, "GenLiquid_CumeneHydroperoxide", 10)
                 .fluidOut("DistW", 1000)
                 .keep(0)
                 .add(200, 48);
-        row("gt.recipe.calciner", "c9/oxidize-pan")
+        row("ssite.recipe.heat_treatment_furnace", "c9/oxidize-pan")
                 .in(item("wireFine", "Polyacrylonitrile", 16))
                 .out(item("wireFine", "OxidizedPolyacrylonitrile", 16))
                 .fluidIn("Air", 1000)
                 .add(400, 64);
-        row("gt.recipe.calciner", "c9/carbonize")
+        row("ssite.recipe.heat_treatment_furnace", "c9/carbonize")
                 .in(item("wireFine", "OxidizedPolyacrylonitrile", 16))
                 .out(item("wireFine", "CarbonFiber", 8))
                 .fluidIn("Nitrogen", 1000)
@@ -998,13 +998,13 @@ public final class PolymerRecipes {
     }
 
     private static void paraPhenylenediamine() {
-        row("gt.recipe.mixer", "c10/chlorobenzene")
+        row("ssite.recipe.stirred_reactor", "c10/chlorobenzene")
                 .in(dust("FerricChloride", 1))
                 .fluidIn("GenLiquid_Benzene", 1000, "GenGas_Chlorine", 1000)
                 .fluidOut("GenLiquid_Chlorobenzene", 1000, "GenGas_HydrochloricAcid", 1000)
                 .keep(0)
                 .add(120, 32);
-        row("gt.recipe.mixer", "c10/para-nitrochlorobenzene")
+        row("ssite.recipe.stirred_reactor", "c10/para-nitrochlorobenzene")
                 .out(dust("ParaNitrochlorobenzene", 1))
                 .fluidIn("GenLiquid_Chlorobenzene", 1000, "GenLiquid_NitricAcid", 1000, "GenLiquid_SulfuricAcid", 100)
                 .fluidOut("DistW", 1000)
@@ -1015,7 +1015,7 @@ public final class PolymerRecipes {
                 .fluidIn("GenGas_Ammonia", 2000)
                 .keep(0)
                 .add(200, 1);
-        row("gt.recipe.mixer", "c10/para-phenylenediamine")
+        row("ssite.recipe.pressure_reactor", "c10/para-phenylenediamine")
                 .in(dust("Nickel", 1), dust("ParaNitroaniline", 1))
                 .out(dust("ParaPhenylenediamine", 1))
                 .fluidIn("Hydrogen", 3000)
@@ -1025,12 +1025,12 @@ public final class PolymerRecipes {
     }
 
     private static void metaPhenylenediamine() {
-        row("gt.recipe.mixer", "c10/meta-dinitrobenzene")
+        row("ssite.recipe.stirred_reactor", "c10/meta-dinitrobenzene")
                 .out(dust("MetaDinitrobenzene", 1))
                 .fluidIn("GenLiquid_Nitrobenzene", 1000, "GenLiquid_NitricAcid", 1000, "GenLiquid_SulfuricAcid", 200)
                 .fluidOut("DistW", 1000)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c10/meta-phenylenediamine")
+        row("ssite.recipe.pressure_reactor", "c10/meta-phenylenediamine")
                 .in(dust("Nickel", 1), dust("MetaDinitrobenzene", 1))
                 .out(dust("MetaPhenylenediamine", 1))
                 .fluidIn("Hydrogen", 6000)
@@ -1040,13 +1040,13 @@ public final class PolymerRecipes {
     }
 
     private static void diacylChlorides() {
-        row("gt.recipe.mixer", "c10/terephthaloyl-chloride")
+        row("ssite.recipe.stirred_reactor", "c10/terephthaloyl-chloride")
                 .in(dust("TerephthalicAcid", 1))
                 .out(dust("TerephthaloylChloride", 1))
                 .fluidIn("GenGas_Phosgene", 2000)
                 .fluidOut("CarbonDioxide", 2000, "GenGas_HydrochloricAcid", 2000)
                 .add(160, 48);
-        row("gt.recipe.mixer", "c10/isophthaloyl-chloride")
+        row("ssite.recipe.stirred_reactor", "c10/isophthaloyl-chloride")
                 .in(dust("IsophthalicAcid", 1))
                 .out(dust("IsophthaloylChloride", 1))
                 .fluidIn("GenGas_Phosgene", 2000)
@@ -1055,18 +1055,18 @@ public final class PolymerRecipes {
     }
 
     private static void kevlar() {
-        row("gt.recipe.mixer", "c10/kevlar")
+        row("ssite.recipe.pressure_reactor", "c10/kevlar")
                 .in(dust("CalciumChloride", 1), dust("ParaPhenylenediamine", 1), dust("TerephthaloylChloride", 1))
                 .out(dust("Kevlar", 1))
                 .fluidOut("GenGas_HydrochloricAcid", 2000)
                 .keep(0)
                 .add(300, 96);
-        row("gt.recipe.bath", "c10/kevlar-spin")
+        row("ssite.recipe.wet_spinning_machine", "c10/kevlar-spin")
                 .in(dust("Kevlar", 1))
                 .out(item("wireFine", "Kevlar", 4))
                 .fluidIn("GenLiquid_SulfuricAcid", 1000)
                 .fluidOut("GenLiquid_SulfuricAcid", 950)
-                .add(200, 1);
+                .add(200, 32);
         row("gt.recipe.loom", "c10/kevlar-cloth")
                 .in(item("wireFine", "Kevlar", 8))
                 .out(item("plate", "Kevlar", 1))
@@ -1078,7 +1078,7 @@ public final class PolymerRecipes {
     }
 
     private static void nomex() {
-        row("gt.recipe.mixer", "c10/nomex")
+        row("ssite.recipe.pressure_reactor", "c10/nomex")
                 .in(dust("CalciumChloride", 1), dust("MetaPhenylenediamine", 1), dust("IsophthaloylChloride", 1))
                 .out(dust("Nomex", 1))
                 .fluidOut("GenGas_HydrochloricAcid", 2000)
@@ -1099,23 +1099,23 @@ public final class PolymerRecipes {
     }
 
     private static void tetrafluoroethylene() {
-        row("gt.recipe.calciner", "c11/chloroform")
+        row("ssite.recipe.tubular_reactor", "c11/chloroform")
                 .fluidIn("Methane", 1000, "GenGas_Chlorine", 3000)
                 .fluidOut("GenLiquid_Chloroform", 1000, "GenGas_HydrochloricAcid", 3000)
                 .add(160, 48);
-        row("gt.recipe.mixer", "c11/chlorodifluoromethane")
+        row("ssite.recipe.stirred_reactor", "c11/chlorodifluoromethane")
                 .in(dust("Antimony", 1))
                 .fluidIn("GenLiquid_Chloroform", 1000, "GenGas_HydrogenFluoride", 2000)
                 .fluidOut("GenGas_Chlorodifluoromethane", 1000, "GenGas_HydrochloricAcid", 2000)
                 .keep(0)
                 .add(200, 64);
-        row("gt.recipe.calciner", "c11/tetrafluoroethylene")
+        row("ssite.recipe.tubular_reactor", "c11/tetrafluoroethylene")
                 .in(circuit(1))
                 .fluidIn("GenGas_Chlorodifluoromethane", 2000)
                 .fluidOut("GenGas_Tetrafluoroethylene", 1000, "GenGas_HydrochloricAcid", 2000)
                 .keep(0)
                 .add(200, 96);
-        row("gt.recipe.calciner", "c11/hexafluoropropylene")
+        row("ssite.recipe.tubular_reactor", "c11/hexafluoropropylene")
                 .in(circuit(1))
                 .fluidIn("GenGas_Tetrafluoroethylene", 3000)
                 .fluidOut("GenGas_Hexafluoropropylene", 2000)
@@ -1124,19 +1124,19 @@ public final class PolymerRecipes {
     }
 
     private static void vinylideneFluoride() {
-        row("gt.recipe.mixer", "c11/trichloroethane")
+        row("ssite.recipe.stirred_reactor", "c11/trichloroethane")
                 .in(dust("FerricChloride", 1))
                 .fluidIn("GenGas_VinylChloride", 1000, "GenGas_HydrochloricAcid", 1000, "GenGas_Chlorine", 1000)
                 .fluidOut("GenLiquid_Trichloroethane", 1000, "GenGas_HydrochloricAcid", 1000)
                 .keep(0)
                 .add(160, 48);
-        row("gt.recipe.mixer", "c11/chlorodifluoroethane")
+        row("ssite.recipe.stirred_reactor", "c11/chlorodifluoroethane")
                 .in(dust("Antimony", 1))
                 .fluidIn("GenLiquid_Trichloroethane", 1000, "GenGas_HydrogenFluoride", 2000)
                 .fluidOut("GenGas_Chlorodifluoroethane", 1000, "GenGas_HydrochloricAcid", 2000)
                 .keep(0)
                 .add(200, 64);
-        row("gt.recipe.calciner", "c11/vinylidene-fluoride")
+        row("ssite.recipe.tubular_reactor", "c11/vinylidene-fluoride")
                 .in(circuit(1))
                 .fluidIn("GenGas_Chlorodifluoroethane", 1000)
                 .fluidOut("GenGas_VinylideneFluoride", 1000, "GenGas_HydrochloricAcid", 1000)
@@ -1145,7 +1145,7 @@ public final class PolymerRecipes {
     }
 
     private static void perfluorosulfonylVinylEther() {
-        row("gt.recipe.mixer", "c11/perfluorosulfonyl-vinyl-ether")
+        row("ssite.recipe.stirred_reactor", "c11/perfluorosulfonyl-vinyl-ether")
                 .fluidIn("GenGas_Tetrafluoroethylene", 2000, "GenGas_Hexafluoropropylene", 1000, "GenGas_SulfurTrioxide", 1000)
                 .fluidOut("GenLiquid_PerfluorosulfonylVinylEther", 1000)
                 .add(300, 96);
@@ -1169,7 +1169,7 @@ public final class PolymerRecipes {
     }
 
     private static ChemistryRecipes.Row emulsionPolymer(String label, int circuit, String product) {
-        return row("gt.recipe.mixer", label)
+        return row("ssite.recipe.pressure_reactor", label)
                 .in(circuit(circuit), item("dustTiny", "SodiumPersulfate", 1))
                 .out(dust(product, 1))
                 .fluidOut("DistW", 1000)
@@ -1177,7 +1177,7 @@ public final class PolymerRecipes {
     }
 
     private static void vulcanizeViton() {
-        row("gt.recipe.mixer", "c11/viton")
+        row("ssite.recipe.internal_mixer", "c11/viton")
                 .in(dust("RawViton", 1), item("dustSmall", "CarbonBlack", 1), item("dustTiny", "BisphenolA", 1), dust("MagnesiumOxide", 1))
                 .out(item("ingot", "Viton", 1))
                 .keep(3)
@@ -1198,14 +1198,14 @@ public final class PolymerRecipes {
     }
 
     private static void pps() {
-        row("gt.recipe.mixer", "c12/para-dichlorobenzene")
+        row("ssite.recipe.stirred_reactor", "c12/para-dichlorobenzene")
                 .in(dust("FerricChloride", 1))
                 .out(dust("ParaDichlorobenzene", 1))
                 .fluidIn("GenLiquid_Chlorobenzene", 1000, "GenGas_Chlorine", 1000)
                 .fluidOut("GenGas_HydrochloricAcid", 1000)
                 .keep(0)
                 .add(120, 32);
-        row("gt.recipe.mixer", "c12/pps")
+        row("ssite.recipe.pressure_reactor", "c12/pps")
                 .in(dust("ParaDichlorobenzene", 1), dust("SodiumSulfide", 1))
                 .out(dust("PolyphenyleneSulfide", 1))
                 .fluidIn("DistW", 1000)
@@ -1214,12 +1214,12 @@ public final class PolymerRecipes {
     }
 
     private static void polysulfone() {
-        row("gt.recipe.mixer", "c12/dichlorodiphenylsulfone")
+        row("ssite.recipe.stirred_reactor", "c12/dichlorodiphenylsulfone")
                 .out(dust("Dichlorodiphenylsulfone", 1))
                 .fluidIn("GenLiquid_Chlorobenzene", 2000, "GenGas_SulfurTrioxide", 1000)
                 .fluidOut("DistW", 1000)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c12/polysulfone")
+        row("ssite.recipe.pressure_reactor", "c12/polysulfone")
                 .in(dust("Dichlorodiphenylsulfone", 1), dust("BisphenolA", 1), dust("SodiumHydroxide", 2))
                 .out(dust("Polysulfone", 1))
                 .fluidOut("Saltwater", 2000)
@@ -1227,26 +1227,26 @@ public final class PolymerRecipes {
     }
 
     private static void peek() {
-        row("gt.recipe.mixer", "c12/hydroquinone")
+        row("ssite.recipe.stirred_reactor", "c12/hydroquinone")
                 .in(dust("ZSM5", 1))
                 .out(dust("Hydroquinone", 1))
                 .fluidIn("GenLiquid_Phenol", 1000, "GenGas_HydrogenPeroxide", 1000)
                 .fluidOut("DistW", 1000)
                 .keep(0)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c12/fluorobenzene")
+        row("ssite.recipe.stirred_reactor", "c12/fluorobenzene")
                 .in(dust("PotassiumFluoride", 1))
                 .fluidIn("GenLiquid_Chlorobenzene", 1000)
                 .fluidOut("GenLiquid_Fluorobenzene", 1000)
                 .add(200, 64);
-        row("gt.recipe.mixer", "c12/difluorobenzophenone")
+        row("ssite.recipe.stirred_reactor", "c12/difluorobenzophenone")
                 .in(dust("FerricChloride", 1))
                 .out(dust("Difluorobenzophenone", 1))
                 .fluidIn("GenLiquid_Fluorobenzene", 2000, "GenGas_Phosgene", 1000)
                 .fluidOut("GenGas_HydrochloricAcid", 2000)
                 .keep(0)
                 .add(200, 64);
-        row("gt.recipe.mixer", "c12/peek")
+        row("ssite.recipe.pressure_reactor", "c12/peek")
                 .in(dust("Difluorobenzophenone", 1), dust("Hydroquinone", 1), dust("PotassiumCarbonate", 1))
                 .out(dust("PolyetherEtherKetone", 1))
                 .fluidOut("CarbonDioxide", 1000, "DistW", 1000)
@@ -1254,28 +1254,28 @@ public final class PolymerRecipes {
     }
 
     private static void kapton() {
-        row("gt.recipe.mixer", "c12/durene")
+        row("gt.recipe.catalyticcracking", "c12/durene")
                 .in(dust("ZSM5", 1))
                 .out(dust("Durene", 1))
                 .fluidIn("GenLiquid_Xylene", 1000, "GenLiquid_Methanol", 2000)
                 .fluidOut("DistW", 2000)
                 .keep(0)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c12/pyromellitic-dianhydride")
+        row("ssite.recipe.tubular_reactor", "c12/pyromellitic-dianhydride")
                 .in(dust("VanadiumPentoxide", 1), dust("Durene", 1))
                 .out(dust("PyromelliticDianhydride", 1))
                 .fluidIn("Oxygen", 6000)
                 .fluidOut("DistW", 6000)
                 .keep(0)
                 .add(300, 96);
-        row("gt.recipe.mixer", "c12/oxydianiline")
+        row("ssite.recipe.pressure_reactor", "c12/oxydianiline")
                 .in(dust("Nickel", 1), dust("ParaNitrochlorobenzene", 2), dust("SodiumHydroxide", 2))
                 .out(dust("Oxydianiline", 1))
                 .fluidIn("Hydrogen", 6000)
                 .fluidOut("Saltwater", 2000)
                 .keep(0)
                 .add(300, 96);
-        row("gt.recipe.mixer", "c12/kapton")
+        row("ssite.recipe.pressure_reactor", "c12/kapton")
                 .in(dust("PyromelliticDianhydride", 1), dust("Oxydianiline", 1))
                 .out(dust("Kapton", 1))
                 .fluidOut("DistW", 2000)
@@ -1292,7 +1292,7 @@ public final class PolymerRecipes {
     }
 
     private static void mibk() {
-        row("gt.recipe.mixer", "c13/mibk")
+        row("ssite.recipe.pressure_reactor", "c13/mibk")
                 .in(dust("CationExchangeResin", 1), dust("Palladium", 1))
                 .fluidIn("GenLiquid_Acetone", 2000, "Hydrogen", 1000)
                 .fluidOut("GenLiquid_MethylIsobutylKetone", 1000, "DistW", 1000)
@@ -1301,42 +1301,42 @@ public final class PolymerRecipes {
     }
 
     private static void phosphorusExtractants() {
-        row("gt.recipe.mixer", "c13/phosphoryl-chloride")
+        row("ssite.recipe.process_furnace", "c13/phosphoryl-chloride")
                 .in(dust("Phosphorus", 1))
                 .fluidIn("GenGas_Chlorine", 3000, "Oxygen", 500)
                 .fluidOut("GenLiquid_PhosphorylChloride", 1000)
                 .add(160, 48);
-        row("gt.recipe.mixer", "c13/tributyl-phosphate")
+        row("ssite.recipe.stirred_reactor", "c13/tributyl-phosphate")
                 .fluidIn("GenLiquid_PhosphorylChloride", 1000, "GenLiquid_Butanol", 3000)
                 .fluidOut("GenLiquid_TributylPhosphate", 1000, "GenGas_HydrochloricAcid", 3000)
                 .add(200, 48);
-        row("gt.recipe.mixer", "c13/p204")
+        row("ssite.recipe.stirred_reactor", "c13/p204")
                 .fluidIn("GenLiquid_PhosphorylChloride", 1000, "GenLiquid_TwoEthylhexanol", 2000, "DistW", 1000)
                 .fluidOut("GenLiquid_DiethylhexylPhosphoricAcid", 1000, "GenGas_HydrochloricAcid", 3000)
                 .add(200, 48);
     }
 
     private static void amineExtractants() {
-        row("gt.recipe.mixer", "c13/octanol")
+        row("ssite.recipe.stirred_reactor", "c13/octanol")
                 .in(dust("Aluminium", 1))
                 .fluidIn("Ethylene", 4000, "Oxygen", 500, "DistW", 1000)
                 .fluidOut("GenLiquid_Octanol", 1000)
                 .keep(0)
                 .add(240, 64);
-        row("gt.recipe.mixer", "c13/trioctylamine")
+        row("ssite.recipe.stirred_reactor", "c13/trioctylamine")
                 .in(dust("Nickel", 1))
                 .fluidIn("GenLiquid_Octanol", 3000, "GenGas_Ammonia", 1000)
                 .fluidOut("GenLiquid_Trioctylamine", 1000, "DistW", 3000)
                 .keep(0)
                 .add(240, 64);
-        row("gt.recipe.mixer", "c13/aliquat")
+        row("ssite.recipe.stirred_reactor", "c13/aliquat")
                 .fluidIn("GenLiquid_Trioctylamine", 1000, "GenGas_Chloromethane", 1000)
                 .fluidOut("GenLiquid_Aliquat", 1000)
                 .add(160, 48);
     }
 
     private static void lubricants() {
-        row("gt.recipe.mixer", "c13/alpha-olefins")
+        row("ssite.recipe.pressure_reactor", "c13/alpha-olefins")
                 .in(circuit(1), dust("Aluminium", 1))
                 .fluidIn("Ethylene", 4000)
                 .fluidOut("GenLiquid_AlphaOlefins", 1000)
@@ -1347,13 +1347,13 @@ public final class PolymerRecipes {
                 .fluidOut("GenGas_OneButene", 250, "GenLiquid_OneOctene", 300)
                 .fluidOut("GenLiquid_OneDecene", 250, "Fuel", 200)
                 .add(160, 64);
-        row("gt.recipe.mixer", "c13/pao")
+        row("ssite.recipe.tubular_reactor", "c13/pao")
                 .in(dust("SolidPhosphoricAcid", 1), dust("Nickel", 1))
                 .fluidIn("GenLiquid_OneDecene", 3000, "Hydrogen", 1000)
                 .fluidOut("GenLiquid_Polyalphaolefin", 1000)
                 .keep(0, 1)
                 .add(240, 64);
-        row("gt.recipe.mixer", "c13/polyisobutylene")
+        row("ssite.recipe.pressure_reactor", "c13/polyisobutylene")
                 .in(dust("FerricChloride", 1))
                 .fluidIn("GenGas_Isobutylene", 1000)
                 .fluidOut("GenLiquid_Polyisobutylene", 1000)
@@ -1381,17 +1381,17 @@ public final class PolymerRecipes {
     }
 
     private static void propyleneOxide() {
-        row("gt.recipe.mixer", "c14/propylene-oxide")
+        row("ssite.recipe.stirred_reactor", "c14/propylene-oxide")
                 .in(dust("ZSM5", 1))
                 .fluidIn("Propylene", 1000, "GenGas_HydrogenPeroxide", 1000)
                 .fluidOut("GenLiquid_PropyleneOxide", 1000, "DistW", 1000)
                 .keep(0)
                 .add(160, 48);
-        row("gt.recipe.mixer", "c14/propylene-glycol")
+        row("ssite.recipe.stirred_reactor", "c14/propylene-glycol")
                 .fluidIn("GenLiquid_PropyleneOxide", 1000, "DistW", 1000)
                 .fluidOut("GenLiquid_PropyleneGlycol", 1000)
                 .add(100, 32);
-        row("gt.recipe.mixer", "c14/polyether-polyol-po")
+        row("ssite.recipe.pressure_reactor", "c14/polyether-polyol-po")
                 .in(circuit(2), item("dustTiny", "PotassiumHydroxide", 1))
                 .fluidIn("GenLiquid_Glycerol", 1000, "GenLiquid_PropyleneOxide", 3000)
                 .fluidOut("GenLiquid_PolyetherPolyol", 1000)
@@ -1400,25 +1400,25 @@ public final class PolymerRecipes {
     }
 
     private static void adipicNylon66() {
-        row("gt.recipe.mixer", "c14/adipic-acid")
+        row("ssite.recipe.stirred_reactor", "c14/adipic-acid")
                 .in(dust("VanadiumPentoxide", 1))
                 .out(dust("AdipicAcid", 1))
                 .fluidIn("GenLiquid_Cyclohexanone", 1000, "GenLiquid_NitricAcid", 2000)
                 .fluidOut("GenGas_NitrogenMonoxide", 1000, "DistW", 1000)
                 .keep(0)
                 .add(240, 96);
-        row("gt.recipe.calciner", "c14/adiponitrile")
+        row("ssite.recipe.tubular_reactor", "c14/adiponitrile")
                 .in(dust("AdipicAcid", 1))
                 .fluidIn("GenGas_Ammonia", 2000)
                 .fluidOut("GenLiquid_Adiponitrile", 1000, "DistW", 4000)
                 .add(240, 96);
-        row("gt.recipe.mixer", "c14/hexamethylenediamine")
+        row("ssite.recipe.pressure_reactor", "c14/hexamethylenediamine")
                 .in(dust("Nickel", 1))
                 .out(dust("Hexamethylenediamine", 1))
                 .fluidIn("GenLiquid_Adiponitrile", 1000, "Hydrogen", 4000)
                 .keep(0)
                 .add(200, 64);
-        row("gt.recipe.mixer", "c14/nylon-66")
+        row("ssite.recipe.pressure_reactor", "c14/nylon-66")
                 .in(dust("AdipicAcid", 1), dust("Hexamethylenediamine", 1))
                 .out(dust("PolyhexamethyleneAdipamide", 1))
                 .fluidOut("DistW", 2000)
@@ -1426,24 +1426,24 @@ public final class PolymerRecipes {
     }
 
     private static void tdi() {
-        row("gt.recipe.mixer", "c14/dinitrotoluene")
+        row("ssite.recipe.stirred_reactor", "c14/dinitrotoluene")
                 .out(dust("Dinitrotoluene", 1))
                 .fluidIn("GenLiquid_Toluene", 1000, "GenLiquid_NitricAcid", 2000, "GenLiquid_SulfuricAcid", 100)
                 .fluidOut("DistW", 2000)
                 .add(200, 64);
-        row("gt.recipe.mixer", "c14/toluenediamine")
+        row("ssite.recipe.pressure_reactor", "c14/toluenediamine")
                 .in(dust("Nickel", 1), dust("Dinitrotoluene", 1))
                 .out(dust("Toluenediamine", 1))
                 .fluidIn("Hydrogen", 6000)
                 .fluidOut("DistW", 4000)
                 .keep(0)
                 .add(200, 64);
-        row("gt.recipe.mixer", "c14/tdi")
+        row("ssite.recipe.stirred_reactor", "c14/tdi")
                 .in(dust("Toluenediamine", 1))
                 .fluidIn("GenGas_Phosgene", 2000)
                 .fluidOut("GenLiquid_TolueneDiisocyanate", 1000, "GenGas_HydrochloricAcid", 4000)
                 .add(200, 64);
-        row("gt.recipe.mixer", "c14/polyurethane-tdi")
+        row("ssite.recipe.pressure_reactor", "c14/polyurethane-tdi")
                 .in(circuit(3))
                 .out(dust("Polyurethane", 2))
                 .fluidIn("GenLiquid_TolueneDiisocyanate", 1000, "GenLiquid_PolyetherPolyol", 1000)
@@ -1452,14 +1452,14 @@ public final class PolymerRecipes {
     }
 
     private static void ppo() {
-        row("gt.recipe.mixer", "c14/dimethylphenol")
+        row("gt.recipe.catalyticcracking", "c14/dimethylphenol")
                 .in(dust("ZSM5", 1))
                 .out(dust("Dimethylphenol", 1))
                 .fluidIn("GenLiquid_Phenol", 1000, "GenLiquid_Methanol", 2000)
                 .fluidOut("DistW", 2000)
                 .keep(0)
                 .add(240, 64);
-        row("gt.recipe.mixer", "c14/ppo")
+        row("ssite.recipe.pressure_reactor", "c14/ppo")
                 .in(dust("Copper", 1), dust("Dimethylphenol", 1))
                 .out(dust("PolyphenyleneOxide", 1))
                 .fluidIn("Oxygen", 1000)
@@ -1469,12 +1469,12 @@ public final class PolymerRecipes {
     }
 
     private static void pei() {
-        row("gt.recipe.mixer", "c14/bpada")
+        row("ssite.recipe.stirred_reactor", "c14/bpada")
                 .in(dust("BisphenolA", 1), dust("PhthalicAnhydride", 2))
                 .out(dust("BisphenolADianhydride", 1))
                 .fluidOut("DistW", 2000)
                 .add(300, 96);
-        row("gt.recipe.mixer", "c14/pei")
+        row("ssite.recipe.pressure_reactor", "c14/pei")
                 .in(dust("BisphenolADianhydride", 1), dust("MetaPhenylenediamine", 1))
                 .out(dust("Polyetherimide", 1))
                 .fluidOut("DistW", 2000)
@@ -1482,18 +1482,18 @@ public final class PolymerRecipes {
     }
 
     private static void dicyandiamide() {
-        row("gt.recipe.calciner", "c14/calcium-cyanamide")
+        row("ssite.recipe.process_furnace", "c14/calcium-cyanamide")
                 .in(dust("Quicklime", 1), dust("CoalCoke", 3))
                 .out(dust("CalciumCyanamide", 1))
                 .fluidIn("Nitrogen", 1000)
                 .fluidOut("GenGas_CarbonMonoxide", 1000)
                 .add(300, 96);
-        row("gt.recipe.calciner", "c14/dicyandiamide")
+        row("ssite.recipe.stirred_reactor", "c14/dicyandiamide")
                 .in(dust("CalciumCyanamide", 2))
                 .out(dust("Dicyandiamide", 1), dust("Calcite", 2))
                 .fluidIn("DistW", 2000, "CarbonDioxide", 2000)
                 .add(200, 64);
-        row("gt.recipe.mixer", "c14/epoxy-dicyandiamide")
+        row("ssite.recipe.pressure_reactor", "c14/epoxy-dicyandiamide")
                 .in(dust("Dicyandiamide", 1))
                 .out(dust("Epoxy", 1))
                 .fluidIn("GenLiquid_EpoxyResin", 1000)

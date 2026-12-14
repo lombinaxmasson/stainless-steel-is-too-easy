@@ -15,9 +15,6 @@ import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.row;
  * densification sequence with a separate id for every state; the ablative route uses phenolic
  * resin and curing, so it cannot be substituted for the carbonized carbon-carbon route. The spent
  * backing only yields carbon dust, never a new backing.</p>
- *
- * <p>All steps use existing host machines: mixer, press, calciner, cutter, bath, autoclave and
- * shredder. No new furnace is introduced.</p>
  */
 public final class EngineeringMaterialRecipes {
     private static final String CERAMIC = EngineeringMaterials.CERAMIC;
@@ -46,7 +43,7 @@ public final class EngineeringMaterialRecipes {
                 .add(120, 48);
         // Two green bodies yield one sintered body plus trim alumina; the returned dust is smaller
         // than the original charge so the loop cannot grow.
-        row("gt.recipe.calciner", "p06a/ceramic-sinter")
+        row("ssite.recipe.heat_treatment_furnace", "p06a/ceramic-sinter")
                 .in(item("ceramicGreenBody", CERAMIC, 2))
                 .fluidIn("Oxygen", 1000)
                 .out(item("ceramicSintered", CERAMIC, 1), dust("Alumina", 1))
@@ -63,20 +60,19 @@ public final class EngineeringMaterialRecipes {
                 .in(item("wireFine", "CarbonFiber", 16), dust("Carbon", 1))
                 .out(item("carbonFiberPreform", CARBON_CARBON, 1))
                 .add(200, 48);
-        row("gt.recipe.mixer", "p06b/impregnate")
+        row("gt.recipe.bath", "p06b/impregnate")
                 .in(item("carbonFiberPreform", CARBON_CARBON, 1), dust("Carbon", 2))
                 .fluidIn("DistW", 1000)
                 .out(item("carbonCarbonImpregnated", CARBON_CARBON, 1))
                 .fluidOut("GenLiquid_DirtyWater", 1000)
-                .add(200, 48);
-        row("gt.recipe.calciner", "p06b/carbonize")
+                .add(200, 1);
+        row("ssite.recipe.heat_treatment_furnace", "p06b/carbonize")
                 .in(item("carbonCarbonImpregnated", CARBON_CARBON, 1))
                 .fluidIn("Nitrogen", 1000)
                 .out(item("carbonCarbonCarbonized", CARBON_CARBON, 1))
                 .add(600, 128);
-        // The second impregnation and carbonization are folded into one furnace pass because the
-        // host calciner has two item inputs; the state id still records that this cycle happened.
-        row("gt.recipe.calciner", "p06b/densify")
+        // Densification repeats impregnation and carbonization in one pass under nitrogen.
+        row("ssite.recipe.heat_treatment_furnace", "p06b/densify")
                 .in(item("carbonCarbonCarbonized", CARBON_CARBON, 1), dust("Carbon", 2))
                 .fluidIn("Nitrogen", 1000)
                 .out(item("carbonCarbonDensified", CARBON_CARBON, 1))

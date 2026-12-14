@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FQF",
+    "PMP",
+    "FQF"
+  ],
+  "key": {
+    "F": {
+      "item": "gt6ce:fire_bricks"
+    },
+    "M": {
+      "item": "gt6ce:casing_machine_titanium"
+    },
+    "P": {
+      "item": "gt6ce:plate_titanium"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    }
+  },
+  "result": {
+    "item": "ssite:diffusion_furnace_titanium",
+    "count": 1
+  }
+}

@@ -44,11 +44,11 @@ public final class PetrochemRecipes {
     // ── Card 3: BTX furfural extraction and solvent recycle ──
 
     private static void btxExtraction() {
-        row("gt.recipe.bath", "furfural")
+        row("ssite.recipe.stirred_reactor", "furfural")
                 .in(dust("Wood", 4))
                 .fluidIn("GenLiquid_SulfuricAcid", 250)
                 .fluidOut("GenLiquid_Furfural", 500, "GenLiquid_DirtyWater", 500)
-                .add(160, 1);
+                .add(160, 32);
         furfuralExtract("pygas", "GenLiquid_PyrolysisGasoline", 2200, 800);
         furfuralExtract("reformate", "GenLiquid_Reformate", 2400, 600);
         row("gt.recipe.distillery", "furfural/strip")
@@ -80,7 +80,7 @@ public final class PetrochemRecipes {
     }
 
     private static void furfuralExtract(String label, String feed, int extractAmount, int raffinateAmount) {
-        row("gt.recipe.mixer", "furfural/extract-" + label)
+        row("ssite.recipe.mixer_settler", "furfural/extract-" + label)
                 .fluidIn(feed, 2000, "GenLiquid_Furfural", 1000)
                 .fluidOut("GenLiquid_FurfuralExtract", extractAmount, "GenLiquid_Raffinate", raffinateAmount)
                 .add(160, 48);
@@ -89,7 +89,7 @@ public final class PetrochemRecipes {
     // ── Card 4: C4 butadiene, butene split, dehydrogenation, sulfolane ──
 
     private static void cFourChain() {
-        row("gt.recipe.mixer", "c4/extract-butadiene")
+        row("ssite.recipe.mixer_settler", "c4/extract-butadiene")
                 .fluidIn("GenGas_CFourFraction", 1000, "GenLiquid_Furfural", 50)
                 .fluidOut("GenGas_Butadiene", 400, "GenGas_Butene", 600)
                 .add(120, 32);
@@ -107,7 +107,7 @@ public final class PetrochemRecipes {
         oxydehydro("TwoButene");
         ethanolDehydro("", "BioEthanol");
         ethanolDehydro("-pure", "GenLiquid_Ethanol");
-        row("gt.recipe.mixer", "c4/sulfolane")
+        row("ssite.recipe.pressure_reactor", "c4/sulfolane")
                 .in(dust("Nickel", 1))
                 .fluidIn("GenGas_Butadiene", 1000, "GenGas_SulfurDioxide", 1000, "Hydrogen", 2000)
                 .fluidOut("GenLiquid_Sulfolane", 1000)
@@ -138,7 +138,7 @@ public final class PetrochemRecipes {
                 .fluidOut("GenLiquid_Acetaldehyde", 900, "Hydrogen", 900)
                 .keep(0)
                 .add(120, 32);
-        var condensation = row("gt.recipe.mixer", "c4/ethanol-condense" + suffix);
+        var condensation = row("gt.recipe.catalyticcracking", "c4/ethanol-condense" + suffix);
         if (!suffix.isEmpty()) condensation.requiresDistinctFluids(ethanol, "BioEthanol");
         condensation
                 .in(dust("Tantalum", 1))
@@ -149,7 +149,7 @@ public final class PetrochemRecipes {
     }
 
     private static void oxydehydro(String butene) {
-        row("gt.recipe.mixer", "c4/oxydehydro-" + butene.toLowerCase())
+        row("gt.recipe.catalyticcracking", "c4/oxydehydro-" + butene.toLowerCase())
                 .in(dust("Molybdenum", 1))
                 .fluidIn("GenGas_" + butene, 1000, "Oxygen", 500)
                 .fluidOut("GenGas_Butadiene", 900, "DistW", 1000)
@@ -158,7 +158,7 @@ public final class PetrochemRecipes {
     }
 
     private static void sulfolaneExtract(String label, String feed, int extractAmount, int raffinateAmount) {
-        row("gt.recipe.mixer", "sulfolane/extract-" + label)
+        row("ssite.recipe.mixer_settler", "sulfolane/extract-" + label)
                 .fluidIn(feed, 2000, "GenLiquid_Sulfolane", 1000)
                 .fluidOut("GenLiquid_SulfolaneExtract", extractAmount, "GenLiquid_Raffinate", raffinateAmount)
                 .add(160, 48);
@@ -186,7 +186,7 @@ public final class PetrochemRecipes {
                 .in(dust("ParaXylene", 1))
                 .fluidOut("GenLiquid_ParaXylene", 1000)
                 .add(40, 16);
-        row("gt.recipe.mixer", "xylene/isomerize")
+        row("gt.recipe.catalyticcracking", "xylene/isomerize")
                 .in(dust("ZSM5", 1))
                 .fluidIn("GenLiquid_MetaXylene", 1000, "Hydrogen", 50)
                 .fluidOut("GenLiquid_ParaXylene", 1000)
@@ -198,12 +198,12 @@ public final class PetrochemRecipes {
                 .fluidOut("GenLiquid_Benzene", 1000, "GenLiquid_Xylene", 1000)
                 .keep(0)
                 .add(200, 48);
-        row("gt.recipe.calciner", "toluene/hydrodealkylate")
+        row("ssite.recipe.tubular_reactor", "toluene/hydrodealkylate")
                 .out(item("dustSmall", "Biphenyl", 1))
                 .fluidIn("GenLiquid_Toluene", 1000, "Hydrogen", 1000)
                 .fluidOut("GenLiquid_Benzene", 900, "Methane", 1000)
                 .add(160, 64);
-        row("gt.recipe.mixer", "ethylbenzene/alkylate")
+        row("gt.recipe.catalyticcracking", "ethylbenzene/alkylate")
                 .in(dust("ZSM5", 1))
                 .fluidIn("GenLiquid_Benzene", 1000, "Ethylene", 1000)
                 .fluidOut("GenLiquid_Ethylbenzene", 1000)
@@ -214,7 +214,7 @@ public final class PetrochemRecipes {
     // ── Card 6: C5 thermal dimerization, DCPD, norbornene, pentane recycle ──
 
     private static void cFiveChain() {
-        row("gt.recipe.calciner", "c5/dimerize")
+        row("ssite.recipe.stirred_reactor", "c5/dimerize")
                 .in(circuit(1))
                 .fluidIn("GenLiquid_CFiveFraction", 1000)
                 .fluidOut("GenLiquid_DimerizedCFiveFraction", 1000)
@@ -225,13 +225,13 @@ public final class PetrochemRecipes {
                 .fluidOut("GenLiquid_Isoprene", 360, "GenLiquid_Pentane", 380)
                 .fluidOut("GenLiquid_Dicyclopentadiene", 130, "GenLiquid_Naphtha", 130)
                 .add(160, 64);
-        row("gt.recipe.calciner", "c5/dcpd-crack")
+        row("ssite.recipe.tubular_reactor", "c5/dcpd-crack")
                 .in(circuit(1))
                 .fluidIn("GenLiquid_Dicyclopentadiene", 1000)
                 .fluidOut("GenLiquid_Cyclopentadiene", 2000)
                 .keep(0)
                 .add(160, 48);
-        row("gt.recipe.mixer", "c5/norbornene")
+        row("ssite.recipe.stirred_reactor", "c5/norbornene")
                 .out(dust("Norbornene", 1))
                 .fluidIn("GenLiquid_Cyclopentadiene", 1000, "Ethylene", 1000)
                 .add(200, 32);
@@ -245,25 +245,25 @@ public final class PetrochemRecipes {
     // ── Card 7: cumene-process phenol/acetone and bisphenol A ──
 
     private static void cumenePhenol() {
-        row("gt.recipe.mixer", "cumene/alkylate")
+        row("gt.recipe.catalyticcracking", "cumene/alkylate")
                 .in(dust("ZSM5", 1))
                 .fluidIn("GenLiquid_Benzene", 1000, "Propylene", 1000)
                 .fluidOut("GenLiquid_Cumene", 1000)
                 .keep(0)
                 .add(160, 32);
-        row("gt.recipe.mixer", "cumene/oxidize-oxygen")
+        row("ssite.recipe.stirred_reactor", "cumene/oxidize-oxygen")
                 .fluidIn("GenLiquid_Cumene", 1000, "Oxygen", 1000)
                 .fluidOut("GenLiquid_CumeneHydroperoxide", 1000)
                 .add(200, 32);
-        row("gt.recipe.mixer", "cumene/oxidize-air")
+        row("ssite.recipe.stirred_reactor", "cumene/oxidize-air")
                 .fluidIn("GenLiquid_Cumene", 1000, "Air", 5000)
                 .fluidOut("GenLiquid_CumeneHydroperoxide", 1000, "Nitrogen", 4000)
                 .add(400, 32);
-        row("gt.recipe.mixer", "cumene/cleave")
+        row("ssite.recipe.stirred_reactor", "cumene/cleave")
                 .fluidIn("GenLiquid_CumeneHydroperoxide", 1000, "GenLiquid_SulfuricAcid", 50)
                 .fluidOut("GenLiquid_Phenol", 1000, "GenLiquid_Acetone", 1000)
                 .add(120, 48);
-        row("gt.recipe.mixer", "bisphenol-a")
+        row("ssite.recipe.stirred_reactor", "bisphenol-a")
                 .out(dust("BisphenolA", 1))
                 .fluidIn("GenLiquid_Phenol", 2000, "GenLiquid_Acetone", 1000, "GenGas_HydrochloricAcid", 100)
                 .fluidOut("DistW", 1000)

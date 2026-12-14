@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GCG",
+    "QMQ",
+    "BCB"
+  ],
+  "key": {
+    "B": {
+      "item": "gt6ce:pipe_small_stainless_steel"
+    },
+    "C": {
+      "item": "gt6ce:cable_01_copper"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "M": {
+      "item": "gt6ce:casing_machine_stainlesssteel"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    }
+  },
+  "result": {
+    "item": "ssite:uv_oxidizer_stainless_steel",
+    "count": 1
+  }
+}

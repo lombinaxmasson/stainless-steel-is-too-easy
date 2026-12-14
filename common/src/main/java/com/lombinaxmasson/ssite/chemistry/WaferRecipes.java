@@ -27,7 +27,7 @@ public final class WaferRecipes {
     }
 
     private static void siliconPurification() {
-        row("gt.recipe.mixer", "m9-04/trichlorosilane-synthesis")
+        row("ssite.recipe.process_furnace", "m9-04/trichlorosilane-synthesis")
                 .in(dust("Silicon", 1))
                 .fluidIn("GenGas_HydrochloricAcid", 3000)
                 .fluidOut("GenLiquid_Trichlorosilane", 1000, "GenGas_Hydrogen", 2000)
@@ -37,12 +37,12 @@ public final class WaferRecipes {
                 .fluidIn("GenLiquid_Trichlorosilane", 1000)
                 .fluidOut("GenLiquid_Trichlorosilane", 800, "GenLiquid_SiliconTetrachloride", 200)
                 .add(120, 48);
-        row("gt.recipe.calciner", "m9-04/siemens-reduction")
+        row("ssite.recipe.diffusion_furnace", "m9-04/siemens-reduction")
                 .fluidIn("GenLiquid_Trichlorosilane", 1000, "GenGas_Hydrogen", 2000)
                 .out(dust("ElectronicGradeSilicon", 1))
                 .fluidOut("GenGas_HydrochloricAcid", 3000)
                 .add(400, 96);
-        row("gt.recipe.calciner", "m9-04/trichlorosilane-recycle")
+        row("ssite.recipe.process_furnace", "m9-04/trichlorosilane-recycle")
                 .fluidIn("GenLiquid_SiliconTetrachloride", 1000, "GenGas_Hydrogen", 1000)
                 .fluidOut("GenLiquid_Trichlorosilane", 1000, "GenGas_HydrochloricAcid", 1000)
                 .add(240, 64);
@@ -91,13 +91,13 @@ public final class WaferRecipes {
 
     private static void polish(String material) {
         for (String abrasive : new String[]{"Alumina", "CeriumOxide"}) {
-            row("gt.recipe.bath", "m9-04/polish/" + abrasive.toLowerCase(Locale.ROOT) + "/"
+            row("ssite.recipe.polisher", "m9-04/polish/" + abrasive.toLowerCase(Locale.ROOT) + "/"
                     + material.toLowerCase(Locale.ROOT))
                     .in(item("wafer", material, 1), dust(abrasive, 1))
                     .fluidIn("GenLiquid_UltrapureWater", 1000)
                     .fluidOut("GenLiquid_DirtyWater", 800)
                     .out(item("wafer", material, 1))
-                    .add(120, 1);
+                    .add(120, 32);
         }
     }
 }

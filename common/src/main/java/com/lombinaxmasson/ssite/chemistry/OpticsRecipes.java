@@ -65,22 +65,22 @@ public final class OpticsRecipes {
             polish("m9-10/polish-lens/" + slug, LENS_BLANK, LENS_POLISHED, abrasive);
         }
         // Antireflection coating turns the polished parts into the final optical ids.
-        row("gt.recipe.calciner", "m9-10/ar-coating/rod")
+        row("ssite.recipe.vacuum_coater", "m9-10/ar-coating/rod")
                 .in(item(ROD_POLISHED, "NeodymiumYAG", 1), item("dustTiny", "SiliconDioxide", 1))
                 .out(item(ROD, "NeodymiumYAG", 1))
                 .add(240, 48);
-        row("gt.recipe.calciner", "m9-10/ar-coating/lens")
+        row("ssite.recipe.vacuum_coater", "m9-10/ar-coating/lens")
                 .in(item(LENS_POLISHED, "NeodymiumYAG", 1), item("dustTiny", "SiliconDioxide", 1))
                 .out(item(LENS, "NeodymiumYAG", 1))
                 .add(240, 48);
     }
 
     private static void polish(String label, String input, String output, String abrasive) {
-        row("gt.recipe.bath", label)
+        row("ssite.recipe.polisher", label)
                 .in(item(input, "NeodymiumYAG", 1), dust(abrasive, 1))
                 .fluidIn("GenLiquid_UltrapureWater", 1000)
                 .fluidOut("GenLiquid_DirtyWater", 800)
                 .out(item(output, "NeodymiumYAG", 1))
-                .add(120, 1);
+                .add(120, 32);
     }
 }

@@ -4,6 +4,8 @@ import com.lombinaxmasson.ssite.machine.ExoticProcessCatalog;
 import com.lombinaxmasson.ssite.material.ExoticMetallurgyMaterials;
 
 import java.util.HashSet;
+import java.util.HashMap;
+import com.lombinaxmasson.ssite.machine.ProcessMachines;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -43,7 +45,7 @@ public final class ExoticMetallurgyTests {
         required(rows, r -> !r.label().equals("exotic/trinium-degassing"), "i:ingot:Trinium", "deposit degassing");
         check(rows.stream().filter(r -> r.map().equals("gt.recipe.bath")).allMatch(r -> r.perTick() == 1),
                 "automatic-time baths use one TIME per tick");
-        check(rows.stream().filter(r -> r.map().startsWith("ssite.recipe.")).allMatch(RecipeDeclaration::displayOnly),
+        check(rows.stream().filter(r -> ExoticProcessCatalog.MACHINES.stream().anyMatch(m -> r.map().equals(ExoticProcessCatalog.map(m)))).allMatch(RecipeDeclaration::displayOnly),
                 "controlled steps cannot execute as unconditional map recipes");
         metalConservation(rows);
         recycleLosses(rows);
@@ -151,14 +153,19 @@ public final class ExoticMetallurgyTests {
 
     private static void machineCapacity(List<RecipeDeclaration> rows) {
         // GT6CE 1.0.7 final RecipeDump limits, including the automatic-time bath contract.
-        Map<String, int[]> limits = Map.of(
+        Map<String, int[]> limits = new HashMap<>(Map.of(
                 "gt.recipe.bath", new int[]{6, 6, 1, 3, 1, 1, 2},
-                "gt.recipe.calciner", new int[]{3, 3, 3, 3, 0, 0, 2},
                 "gt.recipe.mixer", new int[]{6, 1, 6, 2, 0, 0, 2},
                 "gt.recipe.centrifuge", new int[]{1, 6, 1, 6, 0, 0, 0},
                 "gt.recipe.electrolyzer", new int[]{2, 6, 2, 6, 0, 0, 1},
                 "gt.recipe.distillationtower", new int[]{1, 3, 1, 9, 0, 0, 1},
-                "gt.recipe.compressor", new int[]{1, 1, 0, 0, 1, 0, 0});
+                "gt.recipe.compressor", new int[]{1, 1, 0, 0, 1, 0, 0}));
+        for (var process : ProcessMachines.values()) {
+            var table = process.table();
+            limits.put(table.name(), new int[]{table.inputItems(), table.outputItems(),
+                    table.inputFluids(), table.outputFluids(), table.minimalInputItems(),
+                    table.minimalInputFluids(), table.minimalInputs()});
+        }
         for (RecipeDeclaration row : rows) {
             if (row.displayOnly()) continue;
             int[] cap = limits.get(row.map());

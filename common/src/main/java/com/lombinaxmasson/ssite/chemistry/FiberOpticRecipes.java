@@ -33,7 +33,7 @@ public final class FiberOpticRecipes {
     }
 
     private static void preform() {
-        row("gt.recipe.calciner", "p02/preform")
+        row("ssite.recipe.melting_furnace", "p02/preform")
                 .in(dust("OpticalGlassFrit", 10))
                 .fluidIn("GenGas_Argon", 250)
                 .out(item("fiberPreform", "OpticalFiber", 1))
@@ -66,7 +66,7 @@ public final class FiberOpticRecipes {
 
     /** Two units of scrap return one unit of frit; the 50% loss prevents a closed recycling loop. */
     private static void scrapRecovery() {
-        row("gt.recipe.calciner", "p02/scrap-recovery")
+        row("ssite.recipe.melting_furnace", "p02/scrap-recovery")
                 .in(dust("OpticalGlassScrap", 2))
                 .fluidIn("GenGas_Argon", 250)
                 .out(dust("OpticalGlassFrit", 1))

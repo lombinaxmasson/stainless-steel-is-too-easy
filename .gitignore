@@ -18,8 +18,8 @@ logs/
 __pycache__/
 
 # Local-only notes and one-off development tooling.
-# Interactive previews are generated locally and opened from the working copy.
-/art/**/*.html
+# Local source artwork and previews. Packaged textures live under common/src/main/resources.
+/art/
 /docs/
 /scripts/models/
 /scripts/testing/

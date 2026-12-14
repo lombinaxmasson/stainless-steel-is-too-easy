@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RQR",
+    "PMP",
+    "BSB"
+  ],
+  "key": {
+    "B": {
+      "item": "gt6ce:pipe_small_titanium"
+    },
+    "M": {
+      "item": "gt6ce:casing_machine_titanium"
+    },
+    "P": {
+      "item": "gt6ce:plate_titanium"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "R": {
+      "item": "gt6ce:gear_gt_titanium"
+    },
+    "S": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "result": {
+    "item": "ssite:polisher_titanium",
+    "count": 1
+  }
+}

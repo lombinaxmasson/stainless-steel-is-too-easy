@@ -23,18 +23,18 @@ public final class WaterRecipes {
 
     private static void alum() {
         // Alunite leaching; the hydroxide + sulphuric-acid route collides with a built-in GT6CE row.
-        row("gt.recipe.bath", "alum/alunite")
+        row("ssite.recipe.hydrometallurgical_tank", "alum/alunite")
                 .in(dust("Alunite", 2))
                 .out(dust("Alum", 2), dust("SiliconDioxide", 1))
                 .fluidIn("GenLiquid_SulfuricAcid", 1000)
-                .add(100, 1);
+                .add(100, 32);
     }
 
     private static void celluloseAcetate() {
         for (String pulp : new String[]{"Wood", "Paper"}) {
             for (String vinegar : new String[]{"Vinegar_Grape", "Vinegar_Apple"}) {
                 boolean grape = vinegar.equals("Vinegar_Grape");
-                var recipe = row("gt.recipe.mixer", "cellulose-acetate/" + (grape ? "" : "apple/") + pulp)
+                var recipe = row("ssite.recipe.stirred_reactor", "cellulose-acetate/" + (grape ? "" : "apple/") + pulp)
                         .in(dust(pulp, 2))
                         .out(dust("CelluloseAcetate", 2))
                         .fluidIn(vinegar, 2000, "GenLiquid_SulfuricAcid", 250)
@@ -75,11 +75,11 @@ public final class WaterRecipes {
         for (String source : new String[]{"Water", "GenLiquid_DirtyWater"}) {
             String label = source.equals("GenLiquid_DirtyWater") ? "DirtyWater" : source;
             for (String flocculant : new String[]{"Alum", "VitriolOfClay"}) {
-                row("gt.recipe.bath", "clarified/" + label + "/" + flocculant)
+                row("ssite.recipe.hydrometallurgical_tank", "clarified/" + label + "/" + flocculant)
                         .in(dust(flocculant, 1))
                         .fluidIn(source, 4000)
                         .fluidOut("GenLiquid_ClarifiedWater", 3600, "GenLiquid_Sludge", 400)
-                        .add(100, 1);
+                        .add(100, 32);
             }
         }
     }
@@ -99,13 +99,13 @@ public final class WaterRecipes {
     }
 
     private static void demineralizedWater() {
-        row("gt.recipe.bath", "demineralized/soften")
+        row("ssite.recipe.hydrometallurgical_tank", "demineralized/soften")
                 .in(dust("QuartzSand", 1), item("dustTiny", "SodiumCarbonate", 1))
                 .out(item("dustSmall", "Calcite", 1), item("dustTiny", "MagnesiumCarbonate", 1))
                 .fluidIn("GenLiquid_ClarifiedWater", 4000)
                 .fluidOut("GenLiquid_DemineralizedWater", 3800)
                 .keep(0)
-                .add(120, 1);
+                .add(120, 32);
         row("gt.recipe.distillery", "demineralized/distill")
                 .in(circuit(1))
                 .fluidIn("GenLiquid_DemineralizedWater", 1000)
@@ -114,28 +114,28 @@ public final class WaterRecipes {
     }
 
     private static void deionizedWater() {
-        row("gt.recipe.bath", "deionized")
+        row("ssite.recipe.ion_exchange_column", "deionized")
                 .in(dust("Zeolite", 1), item("dustTiny", "SodiumHydroxide", 1))
                 .fluidIn("GenLiquid_DemineralizedWater", 4000)
                 .fluidOut("GenLiquid_DeionizedWater", 3800, "Saltwater", 200)
                 .keep(0)
-                .add(120, 1);
+                .add(120, 32);
     }
 
     private static void filteredWater() {
-        row("gt.recipe.autoclave", "filtered/ro")
+        row("ssite.recipe.membrane_filter", "filtered/ro")
                 .in(item("foil", "CelluloseAcetate", 1), circuit(1))
                 .out(item("dustTiny", "Salt", 1))
                 .fluidIn("GenLiquid_DeionizedWater", 4000)
                 .fluidOut("GenLiquid_FilteredWater", 3600)
                 .chances(1000)
                 .keep(0, 1)
-                .add(160, 1);
+                .add(160, 32);
     }
 
     private static void ultrapureWater() {
         for (String lens : new String[]{"Sapphire", "Diamond"}) {
-            row("gt.recipe.mixer", "ultrapure/" + lens)
+            row("ssite.recipe.uv_oxidizer", "ultrapure/" + lens)
                     .in(item("lens", lens, 1))
                     .fluidIn("GenLiquid_FilteredWater", 4000, "GenGas_Ozone", 250)
                     .fluidOut("GenLiquid_UltrapureWater", 4000, "Oxygen", 375)
@@ -172,12 +172,12 @@ public final class WaterRecipes {
                 .out(dust("CalciumHydroxide", 1))
                 .fluidIn("Water", 1000)
                 .add(40, 1);
-        row("gt.recipe.bath", "brine/remove-mg-ca")
+        row("ssite.recipe.hydrometallurgical_tank", "brine/remove-mg-ca")
                 .in(dust("CalciumHydroxide", 1), dust("SodiumCarbonate", 1))
                 .out(dust("MagnesiumHydroxide", 1), dust("Calcite", 1))
                 .fluidIn("GenLiquid_Brine", 4000)
                 .fluidOut("GenLiquid_DecalcifiedBrine", 3600)
-                .add(120, 1);
+                .add(120, 32);
         row("gt.recipe.bath", "brine/magnesium-chloride")
                 .in(dust("MagnesiumHydroxide", 1))
                 .out(dust("MagnesiumChloride", 1))
@@ -187,7 +187,7 @@ public final class WaterRecipes {
     }
 
     private static void blowBromine() {
-        row("gt.recipe.mixer", "brine/blow-bromine")
+        row("ssite.recipe.mixer_settler", "brine/blow-bromine")
                 .fluidIn("GenLiquid_DecalcifiedBrine", 4000, "GenGas_Chlorine", 1000, "GenLiquid_SulfuricAcid", 250)
                 .fluidOut("GenGas_CrudeBromine", 1000, "GenLiquid_LithiumRichBrine", 3000)
                 .add(160, 48);
@@ -204,12 +204,12 @@ public final class WaterRecipes {
     }
 
     private static void precipitateLithium() {
-        row("gt.recipe.bath", "brine/lithium-carbonate")
+        row("ssite.recipe.hydrometallurgical_tank", "brine/lithium-carbonate")
                 .in(dust("SodiumCarbonate", 2))
                 .out(dust("LithiumCarbonate", 1), dust("Salt", 2))
                 .fluidIn("GenLiquid_LithiumRichBrine", 3000)
                 .fluidOut("DistW", 2000)
-                .add(140, 1);
+                .add(140, 32);
         row("gt.recipe.bath", "brine/lithium-chloride")
                 .in(dust("LithiumCarbonate", 1))
                 .out(dust("LithiumChloride", 2))

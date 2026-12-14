@@ -83,7 +83,7 @@ public final class PowderManufacturingRecipes {
                 .add(200, 64);
         // The independent desupported blank id is the only part the heat treatment accepts; the
         // P-06 carbon-carbon setter is the retained kiln furniture, not a consumed input.
-        row("gt.recipe.calciner", "p05/heat-treat")
+        row("ssite.recipe.heat_treatment_furnace", "p05/heat-treat")
                 .in(item("desupportedBlank", ALLOY, 1),
                         item("carbonCarbonSetter", EngineeringMaterials.CARBON_CARBON, 1))
                 .keep(1)

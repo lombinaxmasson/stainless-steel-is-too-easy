@@ -1,12 +1,9 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "ssite:block/machine/process/ports_up_south_east_west",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "down": "ssite:block/machine/reduction_furnace/bottom",
-    "up": "ssite:block/machine/reduction_furnace/top",
-    "north": "ssite:block/machine/reduction_furnace/front",
-    "south": "ssite:block/machine/reduction_furnace/back",
-    "east": "ssite:block/machine/reduction_furnace/side",
-    "west": "ssite:block/machine/reduction_furnace/side",
-    "particle": "ssite:block/machine/reduction_furnace/side"
+    "north": "ssite:block/machine/process/overlay/reduction_furnace",
+    "socket": "gt6ce:block/machines/basicmachines/roaster/colored/bottom",
+    "down": "gt6ce:block/machines/basicmachines/roaster/overlay/bottom"
   }
 }

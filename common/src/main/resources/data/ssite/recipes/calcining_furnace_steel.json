@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FQF",
+    "PMP",
+    "FBF"
+  ],
+  "key": {
+    "B": {
+      "item": "gt6ce:pipe_small_steel"
+    },
+    "F": {
+      "item": "gt6ce:fire_bricks"
+    },
+    "M": {
+      "item": "gt6ce:casing_machine_steel"
+    },
+    "P": {
+      "item": "gt6ce:plate_steel"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    }
+  },
+  "result": {
+    "item": "ssite:calcining_furnace_steel",
+    "count": 1
+  }
+}

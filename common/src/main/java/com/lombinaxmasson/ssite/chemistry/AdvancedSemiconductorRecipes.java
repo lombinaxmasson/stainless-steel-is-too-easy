@@ -46,7 +46,7 @@ public final class AdvancedSemiconductorRecipes {
                 .out(item(WAFER, AdvancedSemiconductorMaterials.CLEANED, 1))
                 .fluidOut("GenLiquid_DirtyWater", 1000)
                 .add(200, 1);
-        row("gt.recipe.calciner", "p03/oxidize")
+        row("ssite.recipe.diffusion_furnace", "p03/oxidize")
                 .in(item(WAFER, AdvancedSemiconductorMaterials.CLEANED, 1))
                 .fluidIn("Oxygen", 1000, "Nitrogen", 1000)
                 .out(item(WAFER, AdvancedSemiconductorMaterials.OXIDIZED, 1))
@@ -100,7 +100,7 @@ public final class AdvancedSemiconductorRecipes {
 
     private static void anneal() {
         // Only the implanted state can be annealed; a stripped wafer cannot enter this row.
-        row("gt.recipe.calciner", "p03/anneal")
+        row("ssite.recipe.diffusion_furnace", "p03/anneal")
                 .in(item(WAFER, AdvancedSemiconductorMaterials.IMPLANTED, 1))
                 .fluidIn("GenGas_Argon", 1000)
                 .out(item(WAFER, AdvancedSemiconductorMaterials.ANNEALED, 1))
@@ -108,7 +108,7 @@ public final class AdvancedSemiconductorRecipes {
     }
 
     private static void metalize() {
-        row("gt.recipe.calciner", "p03/metalize")
+        row("ssite.recipe.vacuum_coater", "p03/metalize")
                 .in(item(WAFER, AdvancedSemiconductorMaterials.ANNEALED, 1), dust("Aluminium", 1))
                 .fluidIn("GenGas_Argon", 1000)
                 .out(item(WAFER, AdvancedSemiconductorMaterials.PROCESSED, 1))

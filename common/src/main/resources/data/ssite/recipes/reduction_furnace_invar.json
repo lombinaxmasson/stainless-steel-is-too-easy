@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FPF",
+    "RMR",
+    "FPF"
+  ],
+  "key": {
+    "F": {
+      "item": "gt6ce:fire_bricks"
+    },
+    "M": {
+      "item": "gt6ce:casing_machine_invar"
+    },
+    "P": {
+      "item": "gt6ce:plate_invar"
+    },
+    "R": {
+      "item": "gt6ce:gear_gt_invar"
+    }
+  },
+  "result": {
+    "item": "ssite:reduction_furnace_invar",
+    "count": 1
+  }
+}

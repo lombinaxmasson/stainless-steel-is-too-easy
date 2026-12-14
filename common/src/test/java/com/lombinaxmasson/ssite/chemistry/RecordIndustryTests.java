@@ -85,7 +85,7 @@ public final class RecordIndustryTests {
                 check(!stages.get(i).equals(stages.get(j)), "vinyl stages are separate items");
             }
         }
-        check(row(rows, "gt.recipe.mixer", "m8-01/vinyl-compound").itemOutputs()
+        check(row(rows, "ssite.recipe.internal_mixer", "m8-01/vinyl-compound").itemOutputs()
                         .equals(List.of(material("dust", "Vinyl", 2))),
                 "the compound is the vinyl dust");
     }

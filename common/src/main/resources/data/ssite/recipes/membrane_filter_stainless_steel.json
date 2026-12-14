@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PGP",
+    "CMC",
+    "PRP"
+  ],
+  "key": {
+    "C": {
+      "item": "gt6ce:cable_01_copper"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "M": {
+      "item": "gt6ce:casing_machine_stainlesssteel"
+    },
+    "P": {
+      "item": "gt6ce:plate_stainlesssteel"
+    },
+    "R": {
+      "item": "gt6ce:gear_gt_stainlesssteel"
+    }
+  },
+  "result": {
+    "item": "ssite:membrane_filter_stainless_steel",
+    "count": 1
+  }
+}

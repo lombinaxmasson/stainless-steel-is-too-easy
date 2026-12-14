@@ -1,16 +1,20 @@
 {
   "variants": {
     "facing=north,lit=false,running=false": {
-      "model": "ssite:block/machine/basic/reduction_furnace"
+      "model": "ssite:block/machine/basic/reduction_furnace",
+      "y": 0
     },
     "facing=north,lit=false,running=true": {
-      "model": "ssite:block/machine/basic/reduction_furnace_running"
+      "model": "ssite:block/machine/basic/reduction_furnace_running",
+      "y": 0
     },
     "facing=north,lit=true,running=false": {
-      "model": "ssite:block/machine/basic/reduction_furnace_active"
+      "model": "ssite:block/machine/basic/reduction_furnace_active",
+      "y": 0
     },
     "facing=north,lit=true,running=true": {
-      "model": "ssite:block/machine/basic/reduction_furnace_active"
+      "model": "ssite:block/machine/basic/reduction_furnace_active",
+      "y": 0
     },
     "facing=east,lit=false,running=false": {
       "model": "ssite:block/machine/basic/reduction_furnace",

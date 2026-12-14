@@ -36,7 +36,7 @@ public final class ElectrochemistryRecipes {
 
     private static void activeMaterials() {
         // 2 Li2CO3 + 4 Co + 3 O2 -> 4 LiCoO2 + 2 CO2, halved.
-        row("gt.recipe.calciner", "m9-07/lithium-cobalt-oxide")
+        row("ssite.recipe.calcining_furnace", "m9-07/lithium-cobalt-oxide")
                 .in(dust("LithiumCarbonate", 1), dust("Cobalt", 2))
                 .fluidIn("Oxygen", 1500)
                 .out(dust("LithiumCobaltOxide", 2))
@@ -73,13 +73,13 @@ public final class ElectrochemistryRecipes {
 
     private static void electrolyte() {
         // 2 LiCl + 2 P + 6 F2 -> 2 LiPF6 + Cl2, folding the LiF intermediate into one pot.
-        row("gt.recipe.mixer", "m9-07/lithium-hexafluorophosphate")
+        row("ssite.recipe.process_furnace", "m9-07/lithium-hexafluorophosphate")
                 .in(dust("LithiumChloride", 2), dust("Phosphorus", 2))
                 .fluidIn("GenGas_Fluorine", 6000)
                 .out(dust("LithiumHexafluorophosphate", 2))
                 .fluidOut("GenGas_Chlorine", 1000)
                 .add(300, 64);
-        row("gt.recipe.mixer", "m9-07/ethylene-carbonate")
+        row("ssite.recipe.stirred_reactor", "m9-07/ethylene-carbonate")
                 .fluidIn("GenGas_EthyleneOxide", 1000, "CarbonDioxide", 1000)
                 .fluidOut("GenLiquid_EthyleneCarbonate", 1000)
                 .add(240, 48);
@@ -105,7 +105,7 @@ public final class ElectrochemistryRecipes {
     }
 
     private static void flowBatteryMaterials() {
-        row("gt.recipe.calciner", "m9-07/carbon-paper")
+        row("ssite.recipe.heat_treatment_furnace", "m9-07/carbon-paper")
                 .in(item("wireFine", "CarbonFiber", 8))
                 .fluidIn("Nitrogen", 1000)
                 .out(item("foil", "CarbonPaper", 1))

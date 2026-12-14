@@ -41,7 +41,7 @@ public final class RecordRecipes {
     }
 
     private static void vinylFeedstock() {
-        row("gt.recipe.mixer", "m8-01/vinyl-compound")
+        row("ssite.recipe.internal_mixer", "m8-01/vinyl-compound")
                 .in(dust("PVC", 4), dust("PolyvinylAcetate", 1),
                         item("dustSmall", "CarbonBlack", 1), item("dustTiny", "CalciumStearate", 1))
                 .out(dust("Vinyl", 2))
@@ -52,13 +52,13 @@ public final class RecordRecipes {
                 .out(item("recordBlank", "Vinyl", 1))
                 .add(120, 16);
         // Minimal heat-stabiliser chain: oxidised wax gives the fatty acid, lime neutralises it.
-        row("gt.recipe.mixer", "m8-01/stearic-acid")
+        row("ssite.recipe.stirred_reactor", "m8-01/stearic-acid")
                 .in(dust("Wax", 1))
                 .fluidIn("Oxygen", 2000)
                 .out(dust("StearicAcid", 1))
                 .fluidOut("DistW", 1000)
                 .add(200, 32);
-        row("gt.recipe.mixer", "m8-01/calcium-stearate")
+        row("ssite.recipe.stirred_reactor", "m8-01/calcium-stearate")
                 .in(dust("StearicAcid", 2), dust("CalciumHydroxide", 1))
                 .out(dust("CalciumStearate", 1))
                 .fluidOut("DistW", 1000)
@@ -66,7 +66,7 @@ public final class RecordRecipes {
     }
 
     private static void vinylMastering() {
-        row("gt.recipe.mixer", "m8-01/nitrocellulose")
+        row("ssite.recipe.stirred_reactor", "m8-01/nitrocellulose")
                 .in(vanillaItem("minecraft:paper", 1))
                 .fluidIn("GenLiquid_NitricAcid", 1000, "GenLiquid_SulfuricAcid", 1000)
                 .out(dust("Nitrocellulose", 1))
@@ -109,7 +109,7 @@ public final class RecordRecipes {
                 .keep(1)
                 .out(item("discBase", "Polycarbonate", 1))
                 .add(100, 24);
-        row("gt.recipe.mixer", "m8-02/phthalocyanine-dye")
+        row("ssite.recipe.stirred_reactor", "m8-02/phthalocyanine-dye")
                 .in(dust("PhthalicAnhydride", 4), dust("Urea", 4), dust("CopperSulfate", 1))
                 .out(dust("PhthalocyanineDye", 2))
                 .add(300, 48);
@@ -140,12 +140,12 @@ public final class RecordRecipes {
                 .out(vanillaItem("ssite:" + RecordCatalog.CD_ITEM, 1))
                 .displayWithTrackFrom(1, 200, 64);
         // Dye precursors: urea from ammonia and CO2, copper sulfate from copper and acid.
-        row("gt.recipe.mixer", "m8-02/urea")
+        row("ssite.recipe.pressure_reactor", "m8-02/urea")
                 .fluidIn("GenGas_Ammonia", 2000, "CarbonDioxide", 1000)
                 .out(dust("Urea", 1))
                 .fluidOut("DistW", 1000)
                 .add(200, 32);
-        row("gt.recipe.mixer", "m8-02/copper-sulfate")
+        row("ssite.recipe.hydrometallurgical_tank", "m8-02/copper-sulfate")
                 .in(dust("Copper", 1))
                 .fluidIn("GenLiquid_SulfuricAcid", 1000, "Oxygen", 1000)
                 .out(dust("CopperSulfate", 1))
