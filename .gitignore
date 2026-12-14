@@ -18,6 +18,8 @@ logs/
 __pycache__/
 
 # Local-only notes and one-off development tooling.
+# Local Claude entry point; the shared guide is AGENTS.md.
+/CLAUDE.md
 # Local source artwork and previews. Packaged textures live under common/src/main/resources.
 /art/
 /docs/
