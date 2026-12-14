@@ -5,6 +5,7 @@
 package com.lombinaxmasson.ssite.client;
 
 import com.lombinaxmasson.ssite.machine.LargeProcessReactorStructure;
+import com.lombinaxmasson.ssite.machine.LogisticsDevice;
 import com.lombinaxmasson.ssite.machine.runtime.MachineDefinition;
 import com.lombinaxmasson.ssite.machine.runtime.MachineGui;
 import com.lombinaxmasson.ssite.machine.runtime.MachineMenu;
@@ -64,6 +65,8 @@ public class MachineScreen extends MachineContainerScreen<MachineMenu> implement
     private final MachineProgressRenderer progressRenderer = new MachineProgressRenderer();
 
     public static MachineScreen create(MachineMenu menu, Inventory inventory, Component title) {
+        var device = LogisticsDevice.find(menu.machine().machineType());
+        if (device != null) return new MachineLogisticsScreen(menu, inventory, title, device);
         if (LargeProcessReactorStructure.MACHINE_TYPE.equals(menu.machine().machineType()))
             return new LargeProcessReactorScreen(menu, inventory, title);
         return new MachineScreen(menu, inventory, title);
@@ -85,7 +88,6 @@ public class MachineScreen extends MachineContainerScreen<MachineMenu> implement
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        hovers.clear();
         toggles.clear();
         if (texture != null) GuiTemplates.background(graphics, texture, leftPos, topPos, imageWidth, imageHeight, menu.slots);
         for (int i = 0; i < menu.machineSlotCount(); i++) {
@@ -94,10 +96,15 @@ public class MachineScreen extends MachineContainerScreen<MachineMenu> implement
                     MachineGui.UV_SLOT_U, MachineGui.UV_SLOT_V,
                     MachineGui.SLOT, MachineGui.SLOT);
         }
-        drawEnergy(graphics);
-        for (int tank = 0; tank < declaration.fluids().size(); tank++) drawTank(graphics, tank);
+        drawGauges(graphics);
         drawProgress(graphics);
         for (int toggle = 0; toggle < declaration.toggles().size(); toggle++) drawToggle(graphics, toggle);
+    }
+
+    protected void drawGauges(GuiGraphics graphics) {
+        hovers.clear();
+        drawEnergy(graphics);
+        for (int tank = 0; tank < declaration.fluids().size(); tank++) drawTank(graphics, tank);
     }
 
     @Override

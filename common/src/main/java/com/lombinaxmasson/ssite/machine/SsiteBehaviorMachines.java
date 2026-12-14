@@ -1,12 +1,15 @@
 package com.lombinaxmasson.ssite.machine;
 
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehavior;
+import com.lombinaxmasson.ssite.machine.runtime.LogisticsBehavior;
 
 /** Creates the behavior for a placed addon machine. */
 public final class SsiteBehaviorMachines {
     private SsiteBehaviorMachines() {}
 
     public static MachineBehavior create(String machineType) {
+        var logistics = LogisticsDevice.find(machineType);
+        if (logistics != null) return new LogisticsBehavior(logistics);
         if (ExoticProcessCatalog.MACHINES.contains(machineType) || LargeProcessReactorStructure.MACHINE_TYPE.equals(machineType))
             return new ExoticProcessBehavior(machineType);
         if (FluidizedBedCore.MACHINE_TYPE.equals(machineType)) return new FluidizedBedBehavior();

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PTP",
+    "TMT",
+    "WCW"
+  ],
+  "key": {
+    "M": {
+      "item": "gt6ce:casing_machine_stainlesssteel"
+    },
+    "P": {
+      "item": "gt6ce:plate_stainlesssteel"
+    },
+    "T": {
+      "item": "gt6ce:pipe_small_stainless_steel"
+    },
+    "W": {
+      "item": "gt6ce:tank_wall"
+    },
+    "C": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "item": "ssite:process_buffer_medium",
+    "count": 1
+  }
+}

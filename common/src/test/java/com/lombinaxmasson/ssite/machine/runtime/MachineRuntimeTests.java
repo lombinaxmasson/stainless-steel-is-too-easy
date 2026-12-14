@@ -1,6 +1,7 @@
 package com.lombinaxmasson.ssite.machine.runtime;
 
 import com.lombinaxmasson.ssite.machine.SsiteMachines;
+import com.lombinaxmasson.ssite.machine.LogisticsDevice;
 import gregtech.api.energy.EnergyType;
 
 import java.util.List;
@@ -8,12 +9,60 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static com.lombinaxmasson.ssite.machine.LogisticsDevice.*;
+import static com.lombinaxmasson.ssite.machine.LogisticsSettings.*;
+
 public final class MachineRuntimeTests {
     public static void main(String[] args) {
         MachineMenuDataTests.run();
         stateChanges();
         energyDeclarations();
+        logistics();
         System.out.println("MachineRuntimeTests: all checks passed.");
+    }
+
+    private static void logistics() {
+        var definitions = SsiteMachines.machineDefinitions().stream()
+                .collect(Collectors.toMap(machine -> machine.casing().machineType(), machine -> machine));
+        for (var device : LogisticsDevice.values()) {
+            var def = definitions.get(device.id);
+            assert def != null && LogisticsDevice.find(device.id) == device;
+            assert def.fluids().size() == (device == PROCESS_INTERLOCK ? 0 : 1);
+            assert def.signalOutput() == (device == PROCESS_INTERLOCK);
+            if (device.pump()) {
+                assert def.energy().type().equals(device == METERING_PUMP_TITANIUM ? EnergyType.EU : EnergyType.RU);
+                assert def.capacity() == device.power;
+            } else assert def.energy() == null;
+            var state = new MachineState(List.of(), () -> {});
+            assert !adjust(device, state, -1) && !adjust(device, state, ADJUST + fields(device) * 10);
+            for (int i = 0; i < fields(device); i++) {
+                assert value(device, state, i) == initial(device, i);
+            }
+        }
+        var state = new MachineState(List.of(), () -> {});
+        assert !adjust(METERING_PUMP_BRONZE, state, ADJUST);
+        assert adjust(METERING_PUMP_BRONZE, state, ADJUST + 1);
+        assert value(METERING_PUMP_BRONZE, state, FIRST) == 90;
+        state.setBoolean(ACTIVE, true);
+        assert !adjust(METERING_PUMP_BRONZE, state, ADJUST + 6);
+        set(LEVEL_VALVE, state, FIRST, 0);
+        assert value(LEVEL_VALVE, state, FIRST) == 0;
+        assert adjust(LEVEL_VALVE, state, ADJUST + 9);
+        assert value(LEVEL_VALVE, state, FIRST) == 3999;
+        assert adjust(LEVEL_VALVE, state, ADJUST + 14);
+        assert value(LEVEL_VALVE, state, SECOND) == 4000;
+        assert !open(false, 3999, 2000, 4000, true);
+        assert open(false, 4000, 2000, 4000, true);
+        assert open(true, 2001, 2000, 4000, true);
+        assert !open(true, 2000, 2000, 4000, true);
+        assert !open(true, 5000, 2000, 4000, false);
+        assert quota(2000, 1950, 1000) == 50 && quota(2000, 2100, 1000) == 0;
+        assert drainLimit(2550, 2000, false) == 550 && drainLimit(2000, 2000, false) == 0;
+        assert drainLimit(2000, 2000, true) == 2000;
+        assert adjust(PROCESS_BUFFER_LARGE, state, ADJUST + 9);
+        assert value(PROCESS_BUFFER_LARGE, state, FIRST) == 4000;
+        set(PROCESS_INTERLOCK, state, THIRD, 99);
+        assert value(PROCESS_INTERLOCK, state, THIRD) == 64;
     }
 
     private static void energyDeclarations() {

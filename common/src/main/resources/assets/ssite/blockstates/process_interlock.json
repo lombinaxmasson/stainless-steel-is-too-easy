@@ -1,0 +1,84 @@
+{
+  "variants": {
+    "facing=north,lamp=0": {
+      "model": "ssite:block/machine/parts/process_interlock",
+      "y": 0
+    },
+    "facing=east,lamp=0": {
+      "model": "ssite:block/machine/parts/process_interlock",
+      "y": 90
+    },
+    "facing=south,lamp=0": {
+      "model": "ssite:block/machine/parts/process_interlock",
+      "y": 180
+    },
+    "facing=west,lamp=0": {
+      "model": "ssite:block/machine/parts/process_interlock",
+      "y": 270
+    },
+    "facing=north,lamp=1": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_1",
+      "y": 0
+    },
+    "facing=east,lamp=1": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_1",
+      "y": 90
+    },
+    "facing=south,lamp=1": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_1",
+      "y": 180
+    },
+    "facing=west,lamp=1": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_1",
+      "y": 270
+    },
+    "facing=north,lamp=2": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_2",
+      "y": 0
+    },
+    "facing=east,lamp=2": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_2",
+      "y": 90
+    },
+    "facing=south,lamp=2": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_2",
+      "y": 180
+    },
+    "facing=west,lamp=2": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_2",
+      "y": 270
+    },
+    "facing=north,lamp=3": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_3",
+      "y": 0
+    },
+    "facing=east,lamp=3": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_3",
+      "y": 90
+    },
+    "facing=south,lamp=3": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_3",
+      "y": 180
+    },
+    "facing=west,lamp=3": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_3",
+      "y": 270
+    },
+    "facing=north,lamp=4": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_4",
+      "y": 0
+    },
+    "facing=east,lamp=4": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_4",
+      "y": 90
+    },
+    "facing=south,lamp=4": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_4",
+      "y": 180
+    },
+    "facing=west,lamp=4": {
+      "model": "ssite:block/machine/parts/process_interlock_lamp_4",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "ssite:block/machine/parts/metering_pump_titanium",
+      "y": 0
+    },
+    "facing=east,lit=false": {
+      "model": "ssite:block/machine/parts/metering_pump_titanium",
+      "y": 90
+    },
+    "facing=south,lit=false": {
+      "model": "ssite:block/machine/parts/metering_pump_titanium",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "ssite:block/machine/parts/metering_pump_titanium",
+      "y": 270
+    },
+    "facing=north,lit=true": {
+      "model": "ssite:block/machine/parts/metering_pump_titanium_running",
+      "y": 0
+    },
+    "facing=east,lit=true": {
+      "model": "ssite:block/machine/parts/metering_pump_titanium_running",
+      "y": 90
+    },
+    "facing=south,lit=true": {
+      "model": "ssite:block/machine/parts/metering_pump_titanium_running",
+      "y": 180
+    },
+    "facing=west,lit=true": {
+      "model": "ssite:block/machine/parts/metering_pump_titanium_running",
+      "y": 270
+    }
+  }
+}

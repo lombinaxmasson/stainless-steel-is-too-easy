@@ -540,6 +540,14 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
         };
     }
 
+    boolean logisticsButton(int id) {
+        return behavior instanceof LogisticsBehavior logistics && logistics.button(context, id);
+    }
+
+    int logisticsValue(int index) {
+        return behavior instanceof LogisticsBehavior logistics ? logistics.display(context, index) : 0;
+    }
+
     private int menuValue(int index) {
         if (index == MachineMenuData.CAPPED_ENERGY) return (int) Math.min(Integer.MAX_VALUE, stored);
         if (index == MachineMenuData.PROGRESS) return panel.progressUnits();

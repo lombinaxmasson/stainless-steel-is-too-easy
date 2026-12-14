@@ -3,8 +3,11 @@ package com.lombinaxmasson.ssite.chemistry;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.FluidRef;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.ItemKind;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.ItemRef;
+import com.lombinaxmasson.ssite.machine.CoalGasifierCore;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Pure JVM checks of the U-01 gas loop, U-04 methanation, U-05 Fischer-Tropsch/biomass branch and
@@ -28,6 +31,7 @@ public final class UtilityTests {
         pipelineFuelRow(rows);
         mediaMakeupClosesLoop(rows);
         pipelineMethaneFeedsReforming(rows);
+        independentMethanolDeliveries(rows);
         energyLedger(rows);
         methanationRow(rows);
         reformingRoundTripLosesEnergy(rows);
@@ -45,7 +49,7 @@ public final class UtilityTests {
         sulfurDioxideSink(rows);
         ftCatalystChain(rows);
         newMaterialsHaveConsumers(rows);
-        System.out.println("UtilityTests: all 24 checks passed.");
+        System.out.println("UtilityTests: all 25 checks passed.");
     }
 
     private static void dehydrationLoop(List<RecipeDeclaration> rows) {
@@ -160,6 +164,48 @@ public final class UtilityTests {
         RecipeDeclaration reforming = row(rows, "c1/methane-reforming");
         check(reforming.fluidInputs().stream().anyMatch(f -> f.field().equals("Methane")),
                 "the existing steam-reforming row is the U-14 hydrogen interface");
+    }
+
+    private static void independentMethanolDeliveries(List<RecipeDeclaration> rows) {
+        // Gasification is a behavior machine. Its display row cannot produce the feed.
+        var coal = new HashMap<String, Integer>();
+        coal.put("GenGas_CrudeSyngas", Math.toIntExact(3 * CoalGasifierCore.RAW_GAS));
+        process(coal, row(rows, "u03/crude-gas-purify"), 3);
+        process(coal, row(rows, "u03/clean-gas-separate"), 3);
+
+        // Start the order with charged solvents. No CO, hydrogen or methanol carries over from startup.
+        var field = new HashMap<String, Integer>();
+        field.put("GenGas_RawNaturalGas", 3000);
+        field.put("GenLiquid_TriethyleneGlycol", 60);
+        field.put("GenLiquid_Methyldiethanolamine", 60);
+        field.put("Steam", 2000);
+        process(field, row(rows, "u01/dehydrate-raw"), 3);
+        process(field, row(rows, "u01/desulfurize"), 3);
+        process(field, row(rows, "u01/stabilize"), 3);
+        process(field, row(rows, "u01/pipeline-methane"), 2);
+        check(field.get("GenGas_PipelineGas") == 550 && field.get("Methane") == 2000,
+                "only the surplus after two methane batches is fuel");
+        process(field, row(rows, "u01/fuel/pipeline-gas"), 110);
+        check(field.get("GenGas_PipelineGas") == 0, "the surplus makes whole fuel batches");
+        process(field, row(rows, "c1/methane-reforming"), 2);
+        check(field.get("GenGas_CarbonMonoxide") == 2000, "reforming alone is one CO batch short");
+        process(field, row(rows, "ferrochromium/Carbon"), 1);
+
+        for (var stock : List.of(coal, field)) {
+            process(stock, row(rows, "ssite.recipe.tubular_reactor", "c1/methanol"), 3);
+            check(stock.get("GenLiquid_Methanol") == 3000 && stock.get("GenGas_CarbonMonoxide") == 0
+                            && stock.get("Hydrogen") == 0,
+                    "each route independently supplies the same methanol order");
+        }
+    }
+
+    private static void process(Map<String, Integer> stock, RecipeDeclaration row, int batches) {
+        check(!row.displayOnly(), "non-executable step " + row.label());
+        for (var in : row.fluidInputs()) {
+            int left = stock.merge(in.field(), -batches * in.amount(), Integer::sum);
+            check(left >= 0, row.label() + " short of " + in.field() + " by " + -left + " mB");
+        }
+        for (var out : row.fluidOutputs()) stock.merge(out.field(), batches * out.amount(), Integer::sum);
     }
 
     private static void energyLedger(List<RecipeDeclaration> rows) {

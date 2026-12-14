@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RLR",
+    "CMC",
+    "PWP"
+  ],
+  "key": {
+    "M": {
+      "item": "gt6ce:casing_machine_steel"
+    },
+    "P": {
+      "item": "gt6ce:plate_steel"
+    },
+    "R": {
+      "item": "minecraft:comparator"
+    },
+    "L": {
+      "item": "minecraft:redstone_lamp"
+    },
+    "C": {
+      "item": "gt6ce:circuit_basic"
+    },
+    "W": {
+      "item": "gt6ce:wire_01_copper"
+    }
+  },
+  "result": {
+    "item": "ssite:process_interlock",
+    "count": 1
+  }
+}

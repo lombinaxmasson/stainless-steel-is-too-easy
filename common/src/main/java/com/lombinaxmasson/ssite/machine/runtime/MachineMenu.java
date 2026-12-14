@@ -4,6 +4,8 @@
 
 package com.lombinaxmasson.ssite.machine.runtime;
 
+import com.lombinaxmasson.ssite.machine.LogisticsDevice;
+import com.lombinaxmasson.ssite.machine.LogisticsSettings;
 import gregtech.engine.inventory.MultiblockMenuAccess;
 import gregtech.engine.stack.StackCompat;
 import net.minecraft.core.BlockPos;
@@ -31,6 +33,7 @@ public final class MachineMenu extends AbstractContainerMenu implements Multiblo
     private static final int PLAYER_SLOTS = 36;
     private final MachineBlockEntity machine;
     private final ContainerData data;
+    private final ContainerData logistics;
     private final MultiblockMenuAccess menuAccess;
     private final int machineSlots;
 
@@ -45,6 +48,15 @@ public final class MachineMenu extends AbstractContainerMenu implements Multiblo
                 ? new SimpleContainerData(MachineMenuData.valueCount(machine.tanks())) : machine.menuData();
         this.menuAccess = new MultiblockMenuAccess(machine);
         addDataSlots(new MachineMenuData(data));
+        if (LogisticsDevice.find(machine.machineType()) != null) {
+            logistics = inventory.player.level().isClientSide ? new SimpleContainerData(LogisticsSettings.FIELDS)
+                    : new ContainerData() {
+                @Override public int get(int index) { return machine.logisticsValue(index); }
+                @Override public void set(int index, int value) {}
+                @Override public int getCount() { return LogisticsSettings.FIELDS; }
+            };
+            addDataSlots(new MachineMenuData(logistics));
+        } else logistics = null;
         MachineDefinition declaration = machine.declaration();
         for (int slot = 0; slot < declaration.items().size(); slot++) {
             var placed = declaration.items().get(slot);
@@ -79,6 +91,7 @@ public final class MachineMenu extends AbstractContainerMenu implements Multiblo
     }
 
     public MachineBlockEntity machine() { return machine; }
+    public int logisticsValue(int index) { return logistics == null ? 0 : logistics.get(index); }
     public int machineSlotCount() { return machineSlots; }
     public long storedEnergy() { return MachineMenuData.storedEnergy(data, machine.tanks()); }
     public float progress() { return data.get(MachineMenuData.PROGRESS) / 1000.0F; }
@@ -94,7 +107,10 @@ public final class MachineMenu extends AbstractContainerMenu implements Multiblo
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        return stillValid(player) && machine.flip(id);
+        if (!stillValid(player)) return false;
+        if (logistics != null) return !player.isSpectator() && !player.level().isClientSide
+                && player.mayBuild() && !machine.isRemoved() && machine.logisticsButton(id);
+        return machine.flip(id);
     }
 
     @Override

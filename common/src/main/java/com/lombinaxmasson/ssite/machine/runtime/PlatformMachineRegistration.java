@@ -38,7 +38,7 @@ public final class PlatformMachineRegistration {
         for (MachineDefinition definition : SsiteMachines.machineDefinitions()) {
             String path = definition.casing().id();
             var block = MachineStructure.registerController(definition,
-                    () -> new MachineBlock(definition, MachineStructure.hasLayout(definition),
+                    () -> LogisticsBlock.create(definition,
                             BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
                                     .strength(5.0F, 5.0F).requiresCorrectToolForDrops()),
                     BLOCKS::register);

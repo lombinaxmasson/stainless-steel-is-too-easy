@@ -36,12 +36,12 @@ final class MachineIOPorts {
     private final MachineTanks fluidAccess;
     private final Tank[] tanks;
     private final PipeItems pipeItems = new PipeItems();
-    private final PipeFluids pipeFluids = new PipeFluids();
+    private final IFluidHandler pipeFluids;
     private final IItemHandler[] itemSides = new IItemHandler[6];
     private final IFluidHandler[] fluidSides = new IFluidHandler[6];
 //? if <1.21.1 {
     private final LazyOptional<IItemHandler> itemCap = LazyOptional.of(() -> pipeItems);
-    private final LazyOptional<IFluidHandler> fluidCap = LazyOptional.of(() -> pipeFluids);
+    private final LazyOptional<IFluidHandler> fluidCap = LazyOptional.of(this::fluids);
     @SuppressWarnings("unchecked")
     private final LazyOptional<IItemHandler>[] sidedItemCaps = new LazyOptional[6];
     @SuppressWarnings("unchecked")
@@ -57,6 +57,8 @@ final class MachineIOPorts {
         this.items = items;
         this.fluidAccess = fluidAccess;
         this.tanks = fluidAccess.entries();
+        this.pipeFluids = behavior instanceof LogisticsBehavior flow && tanks.length > 0
+                ? new LogisticsPort(context, flow.device(), null) : new PipeFluids();
     }
 
     IItemHandler items() { return pipeItems; }
@@ -85,7 +87,8 @@ final class MachineIOPorts {
         boolean drain = FaceConfig.has(declaration.fluidOutputFaces(), rel);
         if (!fill && !drain) return null;
         IFluidHandler cached = fluidSides[rel];
-        if (cached == null) fluidSides[rel] = cached = new PipeFluids(fill, drain);
+        if (cached == null) fluidSides[rel] = cached = behavior instanceof LogisticsBehavior flow
+                ? new LogisticsPort(context, flow.device(), faceAt(rel)) : new PipeFluids(fill, drain);
         return cached;
     }
 
@@ -278,6 +281,7 @@ final class MachineIOPorts {
     }
 
     IFluidHandler portFluids(MultiblockLayout.Role role) {
+        if (behavior instanceof LogisticsBehavior) return null;
         if ((!fluidInput(role) && !fluidOutput(role)) || tanks.length == 0) return null;
         return new IFluidHandler() {
             @Override public int getTanks() { return tanks.length; }
@@ -328,6 +332,7 @@ final class MachineIOPorts {
     }
 
     IFluidHandler portFluidTank(MultiblockLayout.Role role, int tank) {
+        if (behavior instanceof LogisticsBehavior) return null;
         if (tank < 0 || tank >= tanks.length) return null;
         return new IFluidHandler() {
             public int getTanks() { return 1; }

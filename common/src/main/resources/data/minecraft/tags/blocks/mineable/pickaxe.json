@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "ssite:batch_diverter",
+    "ssite:level_valve",
+    "ssite:metering_pump_bronze",
+    "ssite:metering_pump_stainless_steel",
+    "ssite:metering_pump_titanium",
+    "ssite:process_buffer_small",
+    "ssite:process_buffer_medium",
+    "ssite:process_buffer_large",
+    "ssite:process_interlock"
+  ]
+}

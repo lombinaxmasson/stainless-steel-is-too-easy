@@ -145,6 +145,12 @@ tasks.named('processResources', ProcessResources).configure {
     filesMatching(['data/*/tags/items/**']) {
         path = path.replace('tags/items/', 'tags/item/')
     }
+    filesMatching('data/*/tags/blocks/**') {
+        path = path.replace('tags/blocks/', 'tags/block/')
+    }
+    filesMatching('data/ssite/loot_tables/**') {
+        path = path.replace('loot_tables/', 'loot_table/')
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

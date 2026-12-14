@@ -130,6 +130,7 @@ public final class SsiteMachines implements AddonMachineContributor {
         machines.addAll(ChemicalLoopingMachines.machineDefinitions());
         machines.add(windTurbine());
         machines.addAll(HeatTransportMachines.machineDefinitions());
+        for (LogisticsDevice device : LogisticsDevice.values()) machines.add(device.definition());
         return List.copyOf(machines);
     }
 

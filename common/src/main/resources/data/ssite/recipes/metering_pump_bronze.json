@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PHP",
+    "TMT",
+    "GCG"
+  ],
+  "key": {
+    "M": {
+      "item": "gt6ce:casing_machine_bronze"
+    },
+    "P": {
+      "item": "gt6ce:plate_bronze"
+    },
+    "T": {
+      "item": "gt6ce:pipe_small_bronze"
+    },
+    "G": {
+      "item": "gt6ce:gear_gt_bronze"
+    },
+    "H": {
+      "item": "minecraft:piston"
+    },
+    "C": {
+      "item": "minecraft:repeater"
+    }
+  },
+  "result": {
+    "item": "ssite:metering_pump_bronze",
+    "count": 1
+  }
+}
