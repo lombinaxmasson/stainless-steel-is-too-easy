@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["PCP", "WRW", "PBP"],
+  "key": {
+    "P": {"item": "gt6ce:plate_curved_trinitanium"},
+    "C": {"tag": "gt6ce:circuits_tier_8_plus"},
+    "W": {"item": "gt6ce:wire_01_graphene"},
+    "R": {"item": "ssite:large_process_reactor_zpm"},
+    "B": {"item": "gt6ce:casing_machine_trinitanium"}
+  },
+  "result": {
+    "item": "ssite:large_process_reactor_uv",
+    "count": 1
+  }
+}

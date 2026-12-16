@@ -1,0 +1,28 @@
+{
+  "multipart": [
+    {"when":{"facing":"north"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument"}},
+    {"when":{"facing":"east"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument","y":90}},
+    {"when":{"facing":"south"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument","y":180}},
+    {"when":{"facing":"west"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument","y":270}},
+    {"when":{"facing":"north","mode":"temperature"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_temperature"}},
+    {"when":{"facing":"east","mode":"temperature"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_temperature","y":90}},
+    {"when":{"facing":"south","mode":"temperature"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_temperature","y":180}},
+    {"when":{"facing":"west","mode":"temperature"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_temperature","y":270}},
+    {"when":{"facing":"north","mode":"pressure"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_pressure"}},
+    {"when":{"facing":"east","mode":"pressure"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_pressure","y":90}},
+    {"when":{"facing":"south","mode":"pressure"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_pressure","y":180}},
+    {"when":{"facing":"west","mode":"pressure"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_pressure","y":270}},
+    {"when":{"facing":"north","mode":"cooling"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_cooling"}},
+    {"when":{"facing":"east","mode":"cooling"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_cooling","y":90}},
+    {"when":{"facing":"south","mode":"cooling"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_cooling","y":180}},
+    {"when":{"facing":"west","mode":"cooling"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_cooling","y":270}},
+    {"when":{"facing":"north","mode":"vent"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_vent"}},
+    {"when":{"facing":"east","mode":"vent"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_vent","y":90}},
+    {"when":{"facing":"south","mode":"vent"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_vent","y":180}},
+    {"when":{"facing":"west","mode":"vent"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_vent","y":270}},
+    {"when":{"facing":"north","lit":"true"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_lit"}},
+    {"when":{"facing":"east","lit":"true"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_lit","y":90}},
+    {"when":{"facing":"south","lit":"true"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_lit","y":180}},
+    {"when":{"facing":"west","lit":"true"},"apply":{"model":"ssite:block/machine/parts/reactor_instrument_lit","y":270}}
+  ]
+}

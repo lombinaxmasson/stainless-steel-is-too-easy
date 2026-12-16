@@ -61,7 +61,8 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
     static final Pattern STATE_KEY = Pattern.compile("[a-z0-9_.]{1,64}");
     private static final Pattern TRANSLATION_KEY = Pattern.compile("[a-z0-9_.]+");
     private static final int MIN_GUI_WIDTH = 176;
-    private static final int MAX_GUI_WIDTH = 256;
+    // The panel template has its own dimensions, independent of the 256 px widget atlas.
+    private static final int MAX_GUI_WIDTH = 320;
     private static final int MIN_GUI_HEIGHT = 166;
     private static final int MAX_GUI_HEIGHT = 512;
     private static final int MAX_ITEM_SLOTS = 54;

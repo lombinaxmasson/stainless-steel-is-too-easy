@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "ssite:block/machine/parts/large_process_reactor_luv", "y": 0},
+    "facing=east": {"model": "ssite:block/machine/parts/large_process_reactor_luv", "y": 90},
+    "facing=south": {"model": "ssite:block/machine/parts/large_process_reactor_luv", "y": 180},
+    "facing=west": {"model": "ssite:block/machine/parts/large_process_reactor_luv", "y": 270}
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#casing",
+    "casing": "ssite:block/machine/large_process_reactor/casing",
+    "bezel": "minecraft:block/iron_block",
+    "screen": "minecraft:block/black_concrete",
+    "pin": "minecraft:block/gold_block",
+    "lamp": "minecraft:block/gray_concrete"
+  },
+  "elements": [
+    {"from":[0,0,0],"to":[16,16,16],"faces":{
+      "north":{"texture":"#casing"},"south":{"texture":"#casing","cullface":"south"},
+      "up":{"texture":"#casing","cullface":"up"},"down":{"texture":"#casing","cullface":"down"},
+      "east":{"texture":"#casing","cullface":"east"},"west":{"texture":"#casing","cullface":"west"}
+    }},
+    {"from":[1.5,1.5,-0.05],"to":[14.5,14.5,0],"faces":{"north":{"texture":"#bezel"}}},
+    {"from":[2,4,-0.1],"to":[14,14,0],"faces":{"north":{"texture":"#screen"}}},
+    {"from":[3,2,-0.1],"to":[5,3,0],"faces":{"north":{"texture":"#lamp"}}},
+    {"from":[6,2,-0.1],"to":[8,3,0],"faces":{"north":{"texture":"#lamp"}}},
+    {"from":[10,2,-0.1],"to":[13,3,0],"faces":{"north":{"texture":"#pin"}}},
+    {"from":[3,6,-0.15],"to":[4,7,0],"faces":{"north":{"texture":"#pin"}}},
+    {"from":[3,9,-0.15],"to":[4,10,0],"faces":{"north":{"texture":"#pin"}}},
+    {"from":[3,12,-0.15],"to":[4,13,0],"faces":{"north":{"texture":"#pin"}}},
+    {"from":[12,6,-0.15],"to":[13,7,0],"faces":{"north":{"texture":"#pin"}}},
+    {"from":[12,9,-0.15],"to":[13,10,0],"faces":{"north":{"texture":"#pin"}}},
+    {"from":[12,12,-0.15],"to":[13,13,0],"faces":{"north":{"texture":"#pin"}}}
+  ]
+}

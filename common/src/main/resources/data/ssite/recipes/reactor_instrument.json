@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["PCP", "RER", "PMP"],
+  "key": {
+    "P": {"item": "ssite:plate_stainlesssteel316l"},
+    "C": {"item": "ssite:chip_chipelite"},
+    "R": {"item": "minecraft:comparator"},
+    "E": {"item": "ssite:process_interlock"},
+    "M": {"item": "ssite:large_process_reactor_casing"}
+  },
+  "result": {"item": "ssite:reactor_instrument", "count": 4}
+}

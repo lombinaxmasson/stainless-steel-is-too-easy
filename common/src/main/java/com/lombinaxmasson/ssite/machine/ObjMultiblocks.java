@@ -17,7 +17,7 @@ public final class ObjMultiblocks {
 
     public static boolean isMachine(String type) {
         return LargeAodStructure.tier(type) != null || FluidizedBedCore.MACHINE_TYPE.equals(type)
-                || LargeProcessReactorStructure.MACHINE_TYPE.equals(type);
+                || ReactorTier.of(type) != null;
     }
 
     public static boolean isPart(String name) {
@@ -29,12 +29,13 @@ public final class ObjMultiblocks {
         var tier = LargeAodStructure.tier(type);
         if (tier != null) return LargeAodStructure.preview(tier);
         if (FluidizedBedCore.MACHINE_TYPE.equals(type)) return FluidizedBedStructure.preview();
-        if (LargeProcessReactorStructure.MACHINE_TYPE.equals(type)) return LargeProcessReactorStructure.preview();
+        ReactorTier reactor = ReactorTier.of(type);
+        if (reactor != null) return LargeProcessReactorStructure.preview(reactor);
         return Map.of();
     }
 
     public static String messagePrefix(String type) {
-        if (LargeProcessReactorStructure.MACHINE_TYPE.equals(type)) return "ssite.large_process_reactor";
+        if (ReactorTier.of(type) != null) return "ssite.large_process_reactor";
         return FluidizedBedCore.MACHINE_TYPE.equals(type) ? "ssite.fluidized_bed" : "ssite.aod";
     }
 

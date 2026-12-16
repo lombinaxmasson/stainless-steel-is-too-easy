@@ -616,9 +616,11 @@ public final class MaterialReportTests {
                         Map.entry("ssite.recipe.powder_bed", 1L), Map.entry("ssite.recipe.gasifier", 2L),
                         Map.entry("ssite.recipe.record_lathe", 1L), Map.entry("gt.recipe.electrolyzer", 1L),
                         Map.entry("gt.recipe.press", 1L), Map.entry("gt.recipe.laserengraver", 1L),
-                        Map.entry("ssite.recipe.pressure_digester", 1L),
-                        Map.entry("ssite.recipe.molten_salt_reactor", 3L),
-                        Map.entry("ssite.recipe.iodide_deposition_furnace", 1L))),
+                        Map.entry("ssite.recipe.molten_salt_reactor", 2L),
+                        Map.entry("ssite.recipe.large_process_reactor", 3L),
+                        Map.entry("ssite.recipe.large_process_reactor_luv", 6L),
+                        Map.entry("ssite.recipe.large_process_reactor_zpm", 10L),
+                        Map.entry("ssite.recipe.large_process_reactor_uv", 13L))),
                 "behavior groups and all four track-bearing manufacturing maps retain their exact display-row counts");
         List<RecipeDeclaration> records = rows.stream()
                 .filter(r -> r.trackSource() != null).toList();

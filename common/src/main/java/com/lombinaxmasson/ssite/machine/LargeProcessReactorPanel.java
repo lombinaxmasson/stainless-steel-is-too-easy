@@ -7,18 +7,21 @@ import static com.lombinaxmasson.ssite.machine.runtime.MachineDefinition.SlotRol
 
 /** Native menu coordinates; slot and tank order are shared with the batch adapter. */
 public final class LargeProcessReactorPanel {
-    public static final int WIDTH = 240, HEIGHT = 228;
+    public static final int WING = 70, WIDTH = 176 + 2 * WING, HEIGHT = 210;
+    public static final int BAR_X = WING + 7, BAR_Y = 90, BAR_WIDTH = 162, BAR_HEIGHT = 14;
+    public static final int KEYS_Y = 107, BATCH_X = WING + 90, BATCH_WIDTH = BAR_X + BAR_WIDTH - BATCH_X;
+    public static final int EU_X = WING + 121, ARGON_X = EU_X + 18, WATER_X = ARGON_X + 18;
     private static final int TANK = ExoticProcessCore.TANK_CAPACITY;
 
     private LargeProcessReactorPanel() {}
 
     static MachineDefinition.Builder layout(MachineDefinition.Builder builder) {
         return builder.guiSize(WIDTH, HEIGHT).gui("ssite:textures/gui/large_process_reactor.png")
-                .energyGauge(137, 73).progress(108, 129)
-                .item(15, 74, INPUT).item(15, 100, INPUT)
-                .item(165, 74, OUTPUT).item(165, 100, OUTPUT)
-                .fluid(TANK, 38, 73, INPUT).fluid(TANK, 60, 73, INPUT)
-                .fluid(TANK, 182, 73, OUTPUT).fluid(TANK, 204, 73, OUTPUT)
-                .fluid(TANK, 94, 73, INPUT).fluid(TANK, 115, 73, INPUT);
+                .energyGauge(EU_X - 5, 33).progress(BAR_X, BAR_Y)
+                .item(6, 51, INPUT).item(6, 69, INPUT)
+                .item(293, 51, OUTPUT).item(293, 69, OUTPUT)
+                .fluid(TANK, 26, 41, INPUT).fluid(TANK, 46, 41, INPUT)
+                .fluid(TANK, 250, 41, OUTPUT).fluid(TANK, 270, 41, OUTPUT)
+                .fluid(TANK, ARGON_X - 9, 33, INPUT).fluid(TANK, WATER_X - 9, 33, INPUT);
     }
 }

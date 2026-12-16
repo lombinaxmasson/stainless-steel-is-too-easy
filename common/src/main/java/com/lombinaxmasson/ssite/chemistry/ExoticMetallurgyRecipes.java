@@ -1,6 +1,7 @@
 package com.lombinaxmasson.ssite.chemistry;
 
 import com.lombinaxmasson.ssite.machine.ExoticProcessCatalog;
+import com.lombinaxmasson.ssite.machine.ReactorTier;
 
 import static com.lombinaxmasson.ssite.chemistry.ChemistryRecipes.*;
 
@@ -257,15 +258,28 @@ public final class ExoticMetallurgyRecipes {
     }
 
     private static void processDisplays() {
-        for (ExoticProcessCatalog.Recipe recipe : ExoticProcessCatalog.RECIPES) {
-            ChemistryRecipes.Row display = row(ExoticProcessCatalog.map(recipe.machine()), recipe.id())
+        displays(ExoticProcessCatalog.SALT, 1);
+        for (ReactorTier tier : ReactorTier.values())
+            for (int portions : new int[]{4, 8, 16}) displays(tier.type(), portions);
+    }
+
+    private static void displays(String type, int portions) {
+        for (var base : ExoticProcessCatalog.RECIPES) {
+            if (!ExoticProcessCatalog.canStart(type, base, portions)) continue;
+            var recipe = ExoticProcessCatalog.scaled(base, portions);
+            boolean first = portions == 1 || portions == 4 && ExoticProcessCatalog.minimum(base).type().equals(type)
+                    && !ExoticProcessCatalog.canStart(ExoticProcessCatalog.SALT, base, 1);
+            String id = first ? base.id() : base.id() + "-" + type + "-" + portions;
+            ChemistryRecipes.Row display = row(ExoticProcessCatalog.map(type), id)
                     .in(recipe.inputs().stream().map(s -> item(s.prefix(), s.material(), s.count()))
                             .toArray(RecipeDeclaration.ItemRef[]::new))
                     .out(recipe.outputs().stream().map(s -> item(s.prefix(), s.material(), s.count()))
                             .toArray(RecipeDeclaration.ItemRef[]::new));
             for (var fluid : recipe.fluidInputs()) display.fluidIn(fluid.name(), fluid.amount());
             for (var fluid : recipe.fluidOutputs()) display.fluidOut(fluid.name(), fluid.amount());
-            display.display(recipe.ticks(), recipe.euPerTick());
+            // The recipe viewer expects ticks, while the closed loop accumulates 20 points per nominal step.
+            display.display(ExoticProcessCatalog.DIGESTER.equals(base.machine())
+                    ? recipe.ticks() / 4 : recipe.ticks(), recipe.euPerTick());
         }
     }
 }

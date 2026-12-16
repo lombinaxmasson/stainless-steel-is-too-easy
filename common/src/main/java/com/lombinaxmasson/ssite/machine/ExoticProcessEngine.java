@@ -4,12 +4,31 @@ package com.lombinaxmasson.ssite.machine;
 public final class ExoticProcessEngine {
     public static final int IDLE = 0, WORKING = 1, NO_ENERGY = 2, INPUT = 3, OUTPUT = 4,
             HEATING = 5, PRESSURE = 6, ARGON = 7, COOLANT = 8, DONE = 9, FROZEN = 10, INVALID = 11,
-            NO_HEAT = 12, NO_KU = 13, UNFORMED = 14;
+            NO_HEAT = 12, NO_KU = 13, UNFORMED = 14, OUTSIDE = 15;
     public static final int AMBIENT_C = 20, ATMOSPHERE_PA = 101_325;
+    private static final int STEP_TICKS = 5, DRIFT_TICKS = 16 * STEP_TICKS;
 
     public static final class State {
         public int batch, progress, temperature = AMBIENT_C, hot = AMBIENT_C, pressure = ATMOSPHERE_PA;
         public boolean done;
+        public int portions = 1;
+        // x and y retain the fractional control targets while the chamber coasts during a supply loss.
+        public int x, y, dx, dy, cooling, vent, commands, rng, cycle, heatDrift, gasDrift;
+
+        public boolean controlled() {
+            return portions >= 4 && (batch == ExoticProcessCatalog.LEACH || batch == ExoticProcessCatalog.TRIAL);
+        }
+
+        public boolean external() {
+            return controlled() && !done && temperature == targetTemperature() && pressure == targetPressure();
+        }
+
+        private int targetTemperature() { return 200 + x / 20; }
+        private int targetPressure() { return 2_500_000 + y * 1_250; }
+
+        private void resetControl() {
+            x = y = dx = dy = cooling = vent = commands = cycle = heatDrift = gasDrift = 0;
+        }
     }
 
     public interface Access {
@@ -21,10 +40,13 @@ public final class ExoticProcessEngine {
         int utilityStatus(String machine);
         boolean consumeEnergy(long amount);
         void consumeUtilities(String machine);
+        /** Low two bits request cooling and pressure relief, respectively. */
+        default int commands() { return 0; }
     }
 
     public static int tick(String machine, State state, Access access) {
-        if (state.batch == 0) {
+        boolean starting = state.batch == 0;
+        if (starting) {
             state.batch = access.start();
             if (state.batch == 0) {
                 coast(state);
@@ -32,12 +54,18 @@ public final class ExoticProcessEngine {
             }
             state.progress = 0;
             state.done = false;
+            state.resetControl();
         }
-        ExoticProcessCatalog.Recipe recipe = ExoticProcessCatalog.recipe(state.batch);
-        if (recipe == null || !ExoticProcessCatalog.supports(machine, recipe)) {
+        ExoticProcessCatalog.Recipe base = ExoticProcessCatalog.recipe(state.batch);
+        // Preserve pre-tier reservations through their final commit, including in the original chambers.
+        boolean legacy = !starting && state.portions == 1 && state.batch < ExoticProcessCatalog.TRIAL
+                && base != null && ExoticProcessCatalog.supports(machine, base);
+        if (!legacy && !ExoticProcessCatalog.canStart(machine, base, state.portions)) {
+            if (starting) state.batch = 0;
             coast(state);
             return INVALID;
         }
+        ExoticProcessCatalog.Recipe recipe = ExoticProcessCatalog.scaled(base, state.portions);
         String process = recipe.machine();
         if (state.done) {
             coast(state);
@@ -45,6 +73,7 @@ public final class ExoticProcessEngine {
             state.batch = 0;
             state.progress = 0;
             state.done = false;
+            state.resetControl();
             return DONE;
         }
         int utility = access.utilityStatus(process);
@@ -57,11 +86,67 @@ public final class ExoticProcessEngine {
             return NO_ENERGY;
         }
         access.consumeUtilities(process);
+        if (state.controlled()) return control(state, access);
         condition(process, state);
         int gate = gate(process, state);
         if (gate != WORKING) return gate;
         if (++state.progress >= recipe.ticks()) state.done = true;
         return WORKING;
+    }
+
+    /** One signal level per 2 degrees or 50 kPa. Zero is reserved for inactive meters. */
+    public static int signal(int offset) {
+        return 8 + Math.max(-7, Math.min(7, offset / 40));
+    }
+
+    private static int control(State state, Access access) {
+        if (!state.external()) {
+            state.temperature = approach(state.temperature, state.targetTemperature(), 2);
+            state.hot = state.temperature;
+            state.pressure = approach(state.pressure, state.targetPressure(), 10_000);
+            if (state.temperature != state.targetTemperature()) return HEATING;
+            if (state.pressure != state.targetPressure()) return PRESSURE;
+        } else {
+            state.cycle = (state.cycle + 1) % DRIFT_TICKS;
+            if (state.cycle % STEP_TICKS == 0) {
+                if (state.cycle == STEP_TICKS) {
+                    state.heatDrift = 5 + draw(state, 15);
+                    state.gasDrift = 6 + draw(state, 13);
+                }
+                // Latch the new commands now. The actuators only see the preceding step's commands.
+                int next = access.commands() & 3;
+                state.cooling = approach(state.cooling, (state.commands & 1) != 0 ? 4 : 0, 1);
+                state.vent = approach(state.vent, (state.commands & 2) != 0 ? 4 : 0, 1);
+                state.commands = next;
+                int dx = state.heatDrift - 6 * state.cooling - state.vent;
+                int dy = state.gasDrift - 6 * state.vent + dx / 4;
+                state.dx = clamp(state.x + dx) - state.x;
+                state.dy = clamp(state.y + dy) - state.y;
+                state.x += state.dx;
+                state.y += state.dy;
+                state.temperature = state.hot = state.targetTemperature();
+                state.pressure = state.targetPressure();
+                state.progress += points(state.x, state.y);
+                if (state.progress >= ExoticProcessCatalog.CONTROL_POINTS) {
+                    state.progress = ExoticProcessCatalog.CONTROL_POINTS;
+                    state.done = true;
+                }
+            }
+        }
+        return points(state.x, state.y) == 0 ? OUTSIDE : WORKING;
+    }
+
+    static int points(int x, int y) {
+        int distance = Math.max(Math.abs(x), Math.abs(y));
+        return distance <= 100 ? 25 : distance <= 240 ? 20 : 0;
+    }
+
+    private static int clamp(int offset) { return Math.max(-400, Math.min(400, offset)); }
+
+    private static int draw(State state, int bound) {
+        // Intentional unsigned 32-bit wrap. A saved batch must resume the same disturbance sequence.
+        state.rng = 1_664_525 * state.rng + 1_013_904_223;
+        return (int) ((Integer.toUnsignedLong(state.rng) * bound) >>> 32);
     }
 
     public static int gate(String machine, State state) {

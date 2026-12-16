@@ -10,7 +10,8 @@ public final class SsiteBehaviorMachines {
     public static MachineBehavior create(String machineType) {
         var logistics = LogisticsDevice.find(machineType);
         if (logistics != null) return new LogisticsBehavior(logistics);
-        if (ExoticProcessCatalog.MACHINES.contains(machineType) || LargeProcessReactorStructure.MACHINE_TYPE.equals(machineType))
+        if (ReactorInstruments.ID.equals(machineType)) return new ReactorInstruments();
+        if (ExoticProcessCatalog.MACHINES.contains(machineType) || ReactorTier.of(machineType) != null)
             return new ExoticProcessBehavior(machineType);
         if (FluidizedBedCore.MACHINE_TYPE.equals(machineType)) return new FluidizedBedBehavior();
         if (IrradiationReactorCore.MACHINE_TYPE.equals(machineType)) return new IrradiationReactorBehavior();

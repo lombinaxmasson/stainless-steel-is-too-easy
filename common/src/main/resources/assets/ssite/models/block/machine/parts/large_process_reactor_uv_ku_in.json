@@ -1,0 +1,8 @@
+{
+  "parent": "ssite:block/machine/parts/large_process_reactor_band",
+  "textures": {
+    "front": "ssite:block/machine/large_process_reactor/ku_in",
+    "panel": "ssite:block/machine/large_process_reactor/ku_in",
+    "band": "minecraft:block/cyan_concrete"
+  }
+}

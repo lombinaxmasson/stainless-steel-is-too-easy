@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" P ", "PRP", " P "],
+  "key": {
+    "P": {"item": "gt6ce:plate_double_iridium"},
+    "R": {"item": "ssite:large_process_reactor_casing"}
+  },
+  "result": {
+    "item": "ssite:large_process_reactor_luv_lining",
+    "count": 1
+  }
+}

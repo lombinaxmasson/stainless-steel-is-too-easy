@@ -1,0 +1,8 @@
+{
+  "textures": {"particle": "#symbol", "symbol": "minecraft:block/orange_concrete"},
+  "elements": [
+    {"from":[7,9,-0.2],"to":[9,13,0],"faces":{"north":{"texture":"#symbol"}}},
+    {"from":[6,6,-0.2],"to":[10,9,0],"faces":{"north":{"texture":"#symbol"}}},
+    {"from":[7,5,-0.2],"to":[9,6,0],"faces":{"north":{"texture":"#symbol"}}}
+  ]
+}

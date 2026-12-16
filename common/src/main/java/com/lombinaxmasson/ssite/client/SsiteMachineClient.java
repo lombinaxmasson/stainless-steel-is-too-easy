@@ -7,7 +7,7 @@ import com.lombinaxmasson.ssite.machine.FuelReactorCore;
 import com.lombinaxmasson.ssite.machine.AirReactorCore;
 import com.lombinaxmasson.ssite.machine.HeatTransportMachines;
 import com.lombinaxmasson.ssite.machine.IrradiationReactorCore;
-import com.lombinaxmasson.ssite.machine.LargeProcessReactorStructure;
+import com.lombinaxmasson.ssite.machine.ReactorTier;
 import com.lombinaxmasson.ssite.machine.WindTurbineCore;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -70,7 +70,8 @@ public final class SsiteMachineClient implements BlockEntityRenderer<MachineBloc
         renderers.put(HeatTransportMachines.DUCT, heatTransport);
         renderers.put(HeatTransportMachines.PLATE, heatTransport);
         renderers.put(IrradiationReactorCore.MACHINE_TYPE, new IrradiationReactorRenderer(sink));
-        renderers.put(LargeProcessReactorStructure.MACHINE_TYPE, new LargeProcessReactorRenderer(sink));
+        var processReactor = new LargeProcessReactorRenderer(sink);
+        for (ReactorTier tier : ReactorTier.values()) renderers.put(tier.type(), processReactor);
         var chemicalLooping = new ChemicalLoopingRenderer(sink);
         renderers.put(FuelReactorCore.MACHINE_TYPE, chemicalLooping);
         renderers.put(AirReactorCore.MACHINE_TYPE, chemicalLooping);

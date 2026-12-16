@@ -2,7 +2,7 @@ package com.lombinaxmasson.ssite.client;
 
 import com.lombinaxmasson.ssite.machine.AodTier;
 import com.lombinaxmasson.ssite.machine.LargeAodStructure;
-import com.lombinaxmasson.ssite.machine.LargeProcessReactorStructure;
+import com.lombinaxmasson.ssite.machine.ReactorTier;
 import com.lombinaxmasson.ssite.machine.VarFurnaceCore;
 import com.lombinaxmasson.ssite.machine.FluidizedBedCore;
 import com.lombinaxmasson.ssite.machine.IrradiationReactorCore;
@@ -36,7 +36,7 @@ public final class MachineRenderBounds {
             if (!view.getBoolean(IrradiationReactorCore.K_FORMED)) return new AABB(pos);
             return IrradiationReactorRenderer.bounds(pos, entity.getBlockState().getValue(HorizontalDirectionalBlock.FACING));
         }
-        if (LargeProcessReactorStructure.MACHINE_TYPE.equals(type)) {
+        if (ReactorTier.of(type) != null) {
             if (!view.getBoolean("structure.formed")) return new AABB(pos);
             return LargeProcessReactorRenderer.bounds(pos, entity.getBlockState().getValue(HorizontalDirectionalBlock.FACING));
         }

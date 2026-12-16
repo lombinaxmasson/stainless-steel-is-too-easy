@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["WCW", "PRP"],
+  "key": {
+    "W": {"item": "gt6ce:wire_01_naquadah"},
+    "C": {"item": "ssite:ceramic_clamp_engineeringceramic"},
+    "P": {"item": "gt6ce:plate_curved_osmiumelemental"},
+    "R": {"item": "ssite:large_process_reactor_luv_eu_in"}
+  },
+  "result": {
+    "item": "ssite:large_process_reactor_zpm_eu_in",
+    "count": 1
+  }
+}

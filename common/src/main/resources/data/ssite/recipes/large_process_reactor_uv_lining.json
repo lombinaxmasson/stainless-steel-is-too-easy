@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" P ", "PRP", " P "],
+  "key": {
+    "P": {"item": "gt6ce:plate_double_trinitanium"},
+    "R": {"item": "ssite:large_process_reactor_zpm_lining"}
+  },
+  "result": {
+    "item": "ssite:large_process_reactor_uv_lining",
+    "count": 1
+  }
+}

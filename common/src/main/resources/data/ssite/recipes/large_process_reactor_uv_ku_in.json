@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["PMP", " R "],
+  "key": {
+    "P": {"item": "gt6ce:plate_curved_trinitanium"},
+    "M": {"item": "gt6ce:compact_electric_motor_uv"},
+    "R": {"item": "ssite:large_process_reactor_zpm_ku_in"}
+  },
+  "result": {
+    "item": "ssite:large_process_reactor_uv_ku_in",
+    "count": 1
+  }
+}

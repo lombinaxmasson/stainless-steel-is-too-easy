@@ -105,6 +105,7 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
     private final GregTechTags.Tag auxiliaryTag;
     private long stored;
     private long auxiliaryStored;
+    private long auxiliaryTick = Long.MIN_VALUE, auxiliaryReceived;
     /** Energy type locked by the first accepted packet when the main input is dynamic. */
     private String dynamicEnergy;
     private final long capacity;
@@ -274,8 +275,10 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
 
     private void tickServer(Level level, BlockPos pos) {
         // Heat ducts are passive: adjacent machines inject heat into the network.
-        if (hasInput() && !isHeatTransport()) pollEnergy(level, pos);
-        pollAuxiliary(level, pos);
+        if (!behavior.energyThroughPortsOnly()) {
+            if (hasInput() && !isHeatTransport()) pollEnergy(level, pos);
+            pollAuxiliary(level, pos);
+        }
         powered = stored > 0;
         panel.working(false);
         behavior.tick(context);
@@ -613,6 +616,7 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
 
     @Override
     public boolean isEnergyAcceptingFrom(EnergyType energy, Direction side, boolean theoretical) {
+        if (behavior.energyThroughPortsOnly()) return false;
         if (auxiliaryAccepts(energy.name(), side)) return true;
         return mainAccepts(energy.name()) && accepts(side);
     }
@@ -624,6 +628,7 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
 
     @Override
     public long doInject(EnergyType energy, Direction side, long size, long amount, boolean doInject) {
+        if (behavior.energyThroughPortsOnly()) return 0;
         if (auxiliaryAccepts(energy.name(), side)) return injectAuxiliary(energy.name(), side, size, amount, doInject);
         if (!hasInput() || !isEnergyAcceptingFrom(energy, side, false)
                 || size == 0 || size == Long.MIN_VALUE || amount <= 0) return 0;
@@ -654,6 +659,13 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
 
     private long injectAuxiliary(String energy, Direction side, long size, long amount, boolean doInject) {
         var auxiliary = declaration.auxiliary();
+        long limit = behavior.auxiliaryRate();
+        boolean limited = limit != Long.MAX_VALUE;
+        if (limited) {
+            if (level == null || size <= 0) return 0;
+            long used = auxiliaryTick == level.getGameTime() ? auxiliaryReceived : 0;
+            amount = Math.min(amount, Math.max(0, limit - used) / size);
+        }
         boolean anyPacket = auxiliary.anyPacket();
         var decision = PartEnergyRules.admit(auxiliaryStored, auxiliary.capacity(), size, amount,
                 anyPacket ? 1 : auxiliary.rangeMin(), anyPacket ? Long.MAX_VALUE : auxiliary.rangeMax(), anyPacket);
@@ -664,6 +676,11 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
         }
         if (doInject && decision.packets() > 0) {
             auxiliaryStored = BasicMachineEnergy.add(auxiliaryStored, auxiliary.capacity(), size, decision.packets());
+            if (limited) {
+                long tick = level.getGameTime();
+                auxiliaryReceived = (auxiliaryTick == tick ? auxiliaryReceived : 0) + size * decision.packets();
+                auxiliaryTick = tick;
+            }
             setChanged();
         }
         return decision.packets();

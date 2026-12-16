@@ -1,6 +1,7 @@
 package com.lombinaxmasson.ssite.machine.runtime;
 
 import com.lombinaxmasson.ssite.machine.LogisticsDevice;
+import com.lombinaxmasson.ssite.machine.ReactorInstruments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -20,6 +21,7 @@ class LogisticsBlock extends MachineBlock {
     private final VoxelShape x, z;
 
     static MachineBlock create(MachineDefinition def, Properties props) {
+        if (ReactorInstruments.ID.equals(def.casing().machineType())) return new ReactorInstrumentBlock(def, props);
         var device = LogisticsDevice.find(def.casing().machineType());
         if (device == null) return new MachineBlock(def, MachineStructure.hasLayout(def), props);
         if (device == PROCESS_INTERLOCK) return new Monitor(def, props);

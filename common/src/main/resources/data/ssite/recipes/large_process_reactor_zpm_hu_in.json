@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["FPF", " R "],
+  "key": {
+    "F": {"item": "gt6ce:fire_bricks"},
+    "P": {"item": "gt6ce:plate_curved_osmiumelemental"},
+    "R": {"item": "ssite:large_process_reactor_luv_hu_in"}
+  },
+  "result": {
+    "item": "ssite:large_process_reactor_zpm_hu_in",
+    "count": 1
+  }
+}

@@ -4,7 +4,7 @@
 
 package com.lombinaxmasson.ssite.client;
 
-import com.lombinaxmasson.ssite.machine.LargeProcessReactorStructure;
+import com.lombinaxmasson.ssite.machine.ReactorTier;
 import com.lombinaxmasson.ssite.machine.LogisticsDevice;
 import com.lombinaxmasson.ssite.machine.runtime.MachineDefinition;
 import com.lombinaxmasson.ssite.machine.runtime.MachineGui;
@@ -67,7 +67,7 @@ public class MachineScreen extends MachineContainerScreen<MachineMenu> implement
     public static MachineScreen create(MachineMenu menu, Inventory inventory, Component title) {
         var device = LogisticsDevice.find(menu.machine().machineType());
         if (device != null) return new MachineLogisticsScreen(menu, inventory, title, device);
-        if (LargeProcessReactorStructure.MACHINE_TYPE.equals(menu.machine().machineType()))
+        if (ReactorTier.of(menu.machine().machineType()) != null)
             return new LargeProcessReactorScreen(menu, inventory, title);
         return new MachineScreen(menu, inventory, title);
     }
@@ -131,9 +131,7 @@ public class MachineScreen extends MachineContainerScreen<MachineMenu> implement
                     return true;
                 }
             }
-            var arrow = declaration.progress();
-            if (mouseX >= leftPos + arrow.x() && mouseX < leftPos + arrow.x() + MachineGui.PROGRESS_WIDTH
-                    && mouseY >= topPos + arrow.y() && mouseY < topPos + arrow.y() + MachineGui.PROGRESS_HEIGHT) {
+            if (overProgress(mouseX - leftPos, mouseY - topPos)) {
                 for (String key : declaration.recipeMaps())
                     if (RecipeViewerNavigation.open(gregtech.engine.recipe.RecipeMap.RECIPE_MAPS.get(key))) return true;
             }
@@ -146,63 +144,87 @@ public class MachineScreen extends MachineContainerScreen<MachineMenu> implement
         var type = declaration.energy() == null ? declaration.output().type() : declaration.energy().type();
         int left = leftPos + declaration.energyX();
         int top = topPos + declaration.energyY();
+        long max = menu.machine().energyBarMax();
+        drawEnergyBar(graphics, left, top, menu.storedEnergy(), max);
+        hovers.add(new Hover(left, top, MachineGui.ENERGY_WIDTH, MachineGui.ENERGY_HEIGHT,
+                energyTooltip(Component.translatable("gui.ssite.machine.energy", menu.storedEnergy(), max, type.name()))));
+    }
+
+    protected void drawEnergyBar(GuiGraphics graphics, int left, int top, long amount, long max) {
         blit(graphics, left, top, MachineGui.UV_ENERGY_U, MachineGui.UV_ENERGY_V,
                 MachineGui.ENERGY_WIDTH, MachineGui.ENERGY_HEIGHT);
-        long max = menu.machine().energyBarMax();
-        int filled = scaled(menu.storedEnergy(), max, MachineGui.ENERGY_HEIGHT);
+        int filled = scaled(amount, max, MachineGui.ENERGY_HEIGHT);
         blit(graphics, left, top + MachineGui.ENERGY_HEIGHT - filled,
                 MachineGui.UV_ENERGY_FULL_U, MachineGui.ENERGY_HEIGHT - filled,
                 MachineGui.ENERGY_WIDTH, filled);
-        hovers.add(new Hover(left, top, MachineGui.ENERGY_WIDTH, MachineGui.ENERGY_HEIGHT,
-                List.of(Component.translatable("gui.ssite.machine.energy", menu.storedEnergy(), max, type.name()))));
+    }
+
+    protected List<Component> energyTooltip(Component stored) { return List.of(stored); }
+
+    protected boolean showFluidAmounts() { return true; }
+
+    /** Dedicated meters may replace the fluid sprite while retaining fluid lookup and tooltips. */
+    protected boolean drawTankMeter(GuiGraphics g, int tank, int left, int top, int amount, int capacity) {
+        return false;
     }
 
     private void drawTank(GuiGraphics graphics, int tank) {
         var slot = declaration.fluids().get(tank);
         int left = leftPos + slot.x();
         int top = topPos + slot.y();
-        blit(graphics, left, top, MachineGui.UV_TANK_U, MachineGui.UV_TANK_V,
-                MachineGui.TANK_WIDTH, MachineGui.TANK_HEIGHT);
         FluidStack fluid = menu.tankFluid(tank);
         int amount = menu.tankAmount(tank);
-        int filled = scaled(amount, slot.capacity(), MachineGui.TANK_HEIGHT - 2);
-        if (filled > 0 && !fluid.isEmpty()) {
-            IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(fluid.getFluid());
-//? if >=1.21.1 {
-/*            TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                    .apply(extensions.getStillTexture(fluid));
-            int tint = extensions.getTintColor(fluid);
-            float red = ((tint >> 16) & 0xFF) / 255.0F;
-            float green = ((tint >> 8) & 0xFF) / 255.0F;
-            float blue = (tint & 0xFF) / 255.0F;
-*///?} else {
-            TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(extensions.getStillTexture());
-            int tint = extensions.getTintColor();
-            graphics.setColor(((tint >> 16) & 0xFF) / 255.0F, ((tint >> 8) & 0xFF) / 255.0F, (tint & 0xFF) / 255.0F, 1.0F);
-//?}
-            int bottom = top + MachineGui.TANK_HEIGHT - 1;
-            for (int drawn = 0; drawn < filled; drawn += 16) {
-                int height = Math.min(16, filled - drawn);
-//? if >=1.21.1 {
-/*                graphics.blit(left + 1, bottom - drawn - height, 0, MachineGui.TANK_WIDTH - 2, height,
-                        sprite, red, green, blue, 1.0F);
-*///?} else {
-                graphics.blit(left + 1, bottom - drawn - height, 0, MachineGui.TANK_WIDTH - 2, height, sprite);
-//?}
-            }
-//? if <1.21.1 {
-            graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-//?}
-        }
-        blit(graphics, left, top, MachineGui.UV_TANK_MARKS_U, MachineGui.UV_TANK_V,
-                MachineGui.TANK_WIDTH, MachineGui.TANK_HEIGHT);
-        drawFluidAmount(graphics, font, amount, left + 1, top + 1,
-                MachineGui.TANK_WIDTH - 2, MachineGui.TANK_HEIGHT - 2);
         hovers.add(new Hover(left, top, MachineGui.TANK_WIDTH, MachineGui.TANK_HEIGHT,
                 fluidTooltip(fluid, amount, slot.capacity())));
+        if (drawTankMeter(graphics, tank, left, top, amount, slot.capacity())) return;
+        blit(graphics, left, top, MachineGui.UV_TANK_U, MachineGui.UV_TANK_V,
+                MachineGui.TANK_WIDTH, MachineGui.TANK_HEIGHT);
+        int filled = scaled(amount, slot.capacity(), MachineGui.TANK_HEIGHT - 2);
+        if (filled > 0 && !fluid.isEmpty())
+            drawTankFill(graphics, fluid, left + 1, top + MachineGui.TANK_HEIGHT - 1, filled);
+        blit(graphics, left, top, MachineGui.UV_TANK_MARKS_U, MachineGui.UV_TANK_V,
+                MachineGui.TANK_WIDTH, MachineGui.TANK_HEIGHT);
+        if (showFluidAmounts()) {
+            drawFluidAmount(graphics, font, amount, left + 1, top + 1,
+                    MachineGui.TANK_WIDTH - 2, MachineGui.TANK_HEIGHT - 2);
+        }
     }
 
-    private void drawProgress(GuiGraphics graphics) {
+    private void drawTankFill(GuiGraphics graphics, FluidStack fluid, int x, int bottom, int filled) {
+        IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(fluid.getFluid());
+//? if >=1.21.1 {
+/*        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                .apply(extensions.getStillTexture(fluid));
+        int tint = extensions.getTintColor(fluid);
+        float red = ((tint >> 16) & 0xFF) / 255.0F;
+        float green = ((tint >> 8) & 0xFF) / 255.0F;
+        float blue = (tint & 0xFF) / 255.0F;
+*///?} else {
+        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(extensions.getStillTexture());
+        int tint = extensions.getTintColor();
+        graphics.setColor(((tint >> 16) & 0xFF) / 255.0F, ((tint >> 8) & 0xFF) / 255.0F, (tint & 0xFF) / 255.0F, 1.0F);
+//?}
+        for (int drawn = 0; drawn < filled; drawn += 16) {
+            int height = Math.min(16, filled - drawn);
+//? if >=1.21.1 {
+/*            graphics.blit(x, bottom - drawn - height, 0, MachineGui.TANK_WIDTH - 2, height,
+                    sprite, red, green, blue, 1.0F);
+*///?} else {
+            graphics.blit(x, bottom - drawn - height, 0, MachineGui.TANK_WIDTH - 2, height, sprite);
+//?}
+        }
+//? if <1.21.1 {
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+//?}
+    }
+
+    protected boolean overProgress(double x, double y) {
+        var arrow = declaration.progress();
+        return x >= arrow.x() && x < arrow.x() + MachineGui.PROGRESS_WIDTH
+                && y >= arrow.y() && y < arrow.y() + MachineGui.PROGRESS_HEIGHT;
+    }
+
+    protected void drawProgress(GuiGraphics graphics) {
         int left = leftPos + declaration.progress().x();
         int top = topPos + declaration.progress().y();
         blit(graphics, left, top, MachineGui.UV_ARROW_U, MachineGui.UV_ARROW_V,
@@ -227,7 +249,7 @@ public class MachineScreen extends MachineContainerScreen<MachineMenu> implement
         toggles.add(new ToggleButton(area, toggle));
     }
 
-    private void blit(GuiGraphics graphics, int x, int y, int u, int v, int width, int height) {
+    protected final void blit(GuiGraphics graphics, int x, int y, int u, int v, int width, int height) {
         if (texture != null && width > 0 && height > 0) graphics.blit(texture, x, y, u, v, width, height);
     }
 

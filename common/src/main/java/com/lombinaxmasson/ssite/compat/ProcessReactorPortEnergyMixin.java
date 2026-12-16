@@ -20,11 +20,9 @@ public abstract class ProcessReactorPortEnergyMixin {
         var part = (MultiblockPortBlockEntity) (Object) this;
         var id = BuiltInRegistries.BLOCK.getKey(part.getBlockState().getBlock());
         if (!id.getNamespace().equals("ssite")) return true;
-        return switch (id.getPath()) {
-            case LargeProcessReactorStructure.EU_IN -> GregTechTags.Energy.EU.equals(type);
-            case LargeProcessReactorStructure.HU_IN -> GregTechTags.Energy.HU.equals(type);
-            default -> true;
-        };
+        if (LargeProcessReactorStructure.isEuIn(id.getPath())) return GregTechTags.Energy.EU.equals(type);
+        if (LargeProcessReactorStructure.isHuIn(id.getPath())) return GregTechTags.Energy.HU.equals(type);
+        return true;
     }
 
     @Inject(method = "getEnergyTypes", at = @At("RETURN"), cancellable = true)

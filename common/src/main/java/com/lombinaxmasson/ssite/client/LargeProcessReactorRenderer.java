@@ -1,7 +1,7 @@
 package com.lombinaxmasson.ssite.client;
 
 import com.lombinaxmasson.ssite.machine.ExoticProcessCore;
-import com.lombinaxmasson.ssite.machine.LargeProcessReactorStructure;
+import com.lombinaxmasson.ssite.machine.ReactorTier;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.lombinaxmasson.ssite.machine.runtime.MachineClientView;
@@ -32,7 +32,7 @@ public final class LargeProcessReactorRenderer implements BlockEntityRenderer<Bl
     private static final long MAX_PA = 4_000_000L;
     private static final float SWEEP = 250F;
 
-    private enum Batch { VESSEL, NEEDLE, COUPLER }
+    private enum Batch { VESSEL, BANDS, NEEDLE, COUPLER }
 
     private static final class Assets {
         private static final ObjMesh MESH = ObjMesh.load(MODEL);
@@ -49,8 +49,15 @@ public final class LargeProcessReactorRenderer implements BlockEntityRenderer<Bl
     public void render(BlockEntity entity, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
         if (!(entity instanceof MachineClientView view)
-                || !LargeProcessReactorStructure.MACHINE_TYPE.equals(view.machineType())
                 || !view.getBoolean("structure.formed") || entity.getLevel() == null) return;
+        ReactorTier tier = ReactorTier.of(view.machineType());
+        if (tier == null) return;
+        int bandColor = switch (tier) {
+            case IV -> 0xFFFFFF;
+            case LUV -> 0xEB98FF;
+            case ZPM -> 0xFF6969;
+            case UV -> 0x70FFE0;
+        };
         Direction facing = entity.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         int packedLight = LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos().relative(facing));
         float angle = needleAngle(view.getLong(ExoticProcessCore.K_PRESSURE));
@@ -60,6 +67,7 @@ public final class LargeProcessReactorRenderer implements BlockEntityRenderer<Bl
             transform(pose, facing);
             if (Assets.VBO.draw(buffers, TEXTURE, draw -> {
                 draw.batch(Batch.VESSEL, pose, packedLight, 0xFFFFFF);
+                draw.batch(Batch.BANDS, pose, packedLight, bandColor);
                 if (connectedFluidInlet) draw.batch(Batch.COUPLER, pose, packedLight, 0xFFFFFF);
                 pose.pushPose();
                 try {
@@ -74,7 +82,8 @@ public final class LargeProcessReactorRenderer implements BlockEntityRenderer<Bl
             for (var group : Assets.MESH.groups()) {
                 if (FLUID_COUPLER.equals(group.name()) && !connectedFluidInlet) continue;
                 if (!NEEDLE.equals(group.name())) {
-                    sink.drawGroup(pose, vertices, group, packedLight);
+                    sink.drawGroup(pose, vertices, group, packedLight,
+                            batch(group.name()) == Batch.BANDS ? bandColor : 0xFFFFFF);
                     continue;
                 }
                 pose.pushPose();
@@ -92,6 +101,7 @@ public final class LargeProcessReactorRenderer implements BlockEntityRenderer<Bl
 
     private static Batch batch(String group) {
         return switch (group) {
+            case "bands" -> Batch.BANDS;
             case NEEDLE -> Batch.NEEDLE;
             case FLUID_COUPLER -> Batch.COUPLER;
             default -> Batch.VESSEL;

@@ -1,6 +1,7 @@
 package com.lombinaxmasson.ssite.chemistry;
 
 import com.lombinaxmasson.ssite.machine.ExoticProcessCatalog;
+import com.lombinaxmasson.ssite.machine.ReactorTier;
 import com.lombinaxmasson.ssite.material.ExoticMetallurgyMaterials;
 
 import java.util.HashSet;
@@ -32,21 +33,37 @@ public final class ExoticMetallurgyTests {
             check(rows.stream().anyMatch(r -> inputs(r).contains("m:" + material)),
                     "each intermediate has a consuming or recycling route: " + material);
         }
-        required(rows, r -> !r.map().equals(ExoticProcessCatalog.map(ExoticProcessCatalog.DIGESTER)),
+        required(rows, r -> !r.label().startsWith("exotic/pressure-leach"),
                 "i:dust:Naquadah", "pressure digestion");
         required(rows, r -> !r.label().equals("exotic/todga-synthesis"), "i:dust:Naquadah", "TODGA manufacture");
         required(rows, r -> !r.label().equals("exotic/naquadah-defluorination"), "i:dust:Naquadah", "defluorination");
-        required(rows, r -> !r.label().equals("exotic/salt-startup-purification"),
+        required(rows, r -> !r.label().startsWith("exotic/salt-startup-purification"),
                 "i:dust:DuraniumElemental", "first carrier-salt charge");
         required(rows, r -> !r.label().equals("exotic/duranium-dry-fluoride"),
                 "i:dust:DuraniumElemental", "dry fluoride feed");
-        required(rows, r -> !r.map().equals(ExoticProcessCatalog.map(ExoticProcessCatalog.DEPOSITION)),
+        required(rows, r -> !r.label().startsWith("exotic/trinium-deposition"),
                 "i:ingot:Trinium", "low-pressure deposition");
         required(rows, r -> !r.label().equals("exotic/trinium-degassing"), "i:ingot:Trinium", "deposit degassing");
         check(rows.stream().filter(r -> r.map().equals("gt.recipe.bath")).allMatch(r -> r.perTick() == 1),
                 "automatic-time baths use one TIME per tick");
         check(rows.stream().filter(r -> ExoticProcessCatalog.MACHINES.stream().anyMatch(m -> r.map().equals(ExoticProcessCatalog.map(m)))).allMatch(RecipeDeclaration::displayOnly),
                 "controlled steps cannot execute as unconditional map recipes");
+        for (ReactorTier tier : ReactorTier.values()) {
+            var displayed = rows.stream().filter(r -> r.map().equals(ExoticProcessCatalog.map(tier.type()))).toList();
+            int expected = 0;
+            for (var base : ExoticProcessCatalog.RECIPES) {
+                for (int portions : new int[]{4, 8, 16}) {
+                    if (!ExoticProcessCatalog.canStart(tier.type(), base, portions)) continue;
+                    expected++;
+                    var charge = ExoticProcessCatalog.scaled(base, portions);
+                    check(displayed.stream().anyMatch(r -> r.displayOnly() && r.label().startsWith(base.id())
+                                    && r.perTick() == charge.euPerTick()
+                                    && r.duration() == (ExoticProcessCatalog.DIGESTER.equals(base.machine()) ? 800 : base.ticks())),
+                            "missing display " + tier + " " + base.id() + " x " + portions);
+                }
+            }
+            check(displayed.size() == expected, "only eligible charges appear on " + tier);
+        }
         metalConservation(rows);
         recycleLosses(rows);
         machineCapacity(rows);

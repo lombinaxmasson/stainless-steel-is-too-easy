@@ -1,0 +1,7 @@
+{
+  "textures": {"particle": "#lamp", "lamp": "minecraft:block/sea_lantern"},
+  "elements": [
+    {"from":[3,2,-0.2],"to":[5,3,0],"faces":{"north":{"texture":"#lamp"}}},
+    {"from":[6,2,-0.2],"to":[8,3,0],"faces":{"north":{"texture":"#lamp"}}}
+  ]
+}

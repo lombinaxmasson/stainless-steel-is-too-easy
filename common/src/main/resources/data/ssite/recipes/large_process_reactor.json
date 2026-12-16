@@ -1,12 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
-  "pattern": ["PDP", "SEI", "PMP"],
+  "pattern": ["PDP", "SEI", "CMC"],
   "key": {
     "P": {"item": "ssite:plate_stainlesssteel316l"},
     "D": {"item": "ssite:pressure_digester"},
     "S": {"item": "ssite:molten_salt_reactor"},
     "E": {"item": "ssite:chip_chipelite"},
     "I": {"item": "ssite:iodide_deposition_furnace"},
+    "C": {"tag": "gt6ce:circuits_tier_5_plus"},
     "M": {"item": "gt6ce:casing_machine_tungstensteel"}
   },
   "result": {

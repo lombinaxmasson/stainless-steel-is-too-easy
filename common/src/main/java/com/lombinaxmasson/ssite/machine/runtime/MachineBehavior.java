@@ -20,6 +20,12 @@ import javax.annotation.Nullable;
 public interface MachineBehavior {
     void tick(MachineBehaviorContext context);
 
+    /** A formed structure with dedicated input parts can forbid direct controller push and pull. */
+    default boolean energyThroughPortsOnly() { return false; }
+
+    /** Shared inbound budget across the auxiliary ports, before storage capacity is applied. */
+    default long auxiliaryRate() { return Long.MAX_VALUE; }
+
     /**
      * Server callback after a declared multiblock becomes formed and its parts/cells are bound.
      * Called once per transition, including reconstruction after a chunk reload, not every tick.

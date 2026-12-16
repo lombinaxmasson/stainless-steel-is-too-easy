@@ -88,6 +88,7 @@ public final class SsiteMachines implements AddonMachineContributor {
                 ExoticProcessMachines.table(ExoticProcessCatalog.DIGESTER),
                 ExoticProcessMachines.table(ExoticProcessCatalog.SALT),
                 ExoticProcessMachines.table(ExoticProcessCatalog.DEPOSITION)));
+        for (ReactorTier tier : ReactorTier.values()) tables.add(ExoticProcessMachines.table(tier.type()));
         for (ProcessMachines process : ProcessMachines.values()) tables.add(process.table());
         tables.addAll(List.of(
                 PrecisionMachines.recipeTable(),
@@ -131,6 +132,7 @@ public final class SsiteMachines implements AddonMachineContributor {
         machines.add(windTurbine());
         machines.addAll(HeatTransportMachines.machineDefinitions());
         for (LogisticsDevice device : LogisticsDevice.values()) machines.add(device.definition());
+        machines.add(ReactorInstruments.definition());
         return List.copyOf(machines);
     }
 
@@ -158,7 +160,7 @@ public final class SsiteMachines implements AddonMachineContributor {
         machines.add(GasFieldExtractorCore.MACHINE_TYPE);
         machines.add(CoalGasifierCore.MACHINE_TYPE);
         machines.addAll(ExoticProcessCatalog.MACHINES);
-        machines.add(LargeProcessReactorStructure.MACHINE_TYPE);
+        for (ReactorTier tier : ReactorTier.values()) machines.add(tier.type());
         for (ProcessMachines process : ProcessMachines.values()) {
             for (var grade : process.grades()) machines.add(process.machineId(grade));
         }
@@ -206,7 +208,7 @@ public final class SsiteMachines implements AddonMachineContributor {
         layouts.addAll(new FluidizedBedMachines().structureLayouts());
         layouts.addAll(new IrradiationReactorMachines().structureLayouts());
         layouts.addAll(new GasFieldExtractorMachines().structureLayouts());
-        layouts.add(LargeProcessReactorStructure.layout());
+        for (ReactorTier tier : ReactorTier.values()) layouts.add(LargeProcessReactorStructure.layout(tier));
         return List.copyOf(layouts);
     }
 

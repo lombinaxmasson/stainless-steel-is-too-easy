@@ -6,6 +6,9 @@ package com.lombinaxmasson.ssite.machine.runtime;
 
 import com.lombinaxmasson.ssite.machine.LogisticsDevice;
 import com.lombinaxmasson.ssite.machine.LogisticsSettings;
+import com.lombinaxmasson.ssite.machine.ExoticProcessCore;
+import com.lombinaxmasson.ssite.machine.ReactorTier;
+import com.lombinaxmasson.ssite.machine.LargeProcessReactorPanel;
 import gregtech.engine.inventory.MultiblockMenuAccess;
 import gregtech.engine.stack.StackCompat;
 import net.minecraft.core.BlockPos;
@@ -73,7 +76,7 @@ public final class MachineMenu extends AbstractContainerMenu implements Multiblo
             });
         }
         machineSlots = declaration.items().size();
-        int x = 8;
+        int x = 8 + (ReactorTier.of(machine.machineType()) == null ? 0 : LargeProcessReactorPanel.WING);
         int y = declaration.playerInventoryY();
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++)
@@ -108,6 +111,10 @@ public final class MachineMenu extends AbstractContainerMenu implements Multiblo
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (!stillValid(player)) return false;
+        if (ReactorTier.of(machine.machineType()) != null)
+            return !player.isSpectator() && !player.level().isClientSide && player.mayBuild()
+                    && !machine.isRemoved() && player.containerMenu == this
+                    && ExoticProcessCore.select(machine.machineType(), machine.state(), id);
         if (logistics != null) return !player.isSpectator() && !player.level().isClientSide
                 && player.mayBuild() && !machine.isRemoved() && machine.logisticsButton(id);
         return machine.flip(id);
