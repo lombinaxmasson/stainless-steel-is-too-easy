@@ -86,8 +86,8 @@ public final class RecordRecipes {
                 .out(CUT_MASTER)
                 .displayWithTrackFrom(1, 300, 128);
         // Silver sensitising and nickel electroforming share the electrolyser's two fluid tanks.
-        row("gt.recipe.electrolyzer", "m8-01/nickel-stamper")
-                .in(CUT_MASTER, item("plate", "Nickel", 1))
+        row("gt.recipe.electrolyzer", NickelElectrolysis.STAMPER)
+                .in(CUT_MASTER, RecordManufacturing.NICKEL_PLATE)
                 .fluidIn("GenLiquid_SilverNitrateSolution", 100,
                         "GenLiquid_NickelSulfateSolution", 1000)
                 .out(STAMPER)

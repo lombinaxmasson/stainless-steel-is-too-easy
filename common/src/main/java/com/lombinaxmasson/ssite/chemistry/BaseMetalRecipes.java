@@ -99,7 +99,7 @@ public final class BaseMetalRecipes {
     }
 
     private static void electrowinning() {
-        row("gt.recipe.electrolyzer", "m7/nickel-electrowin")
+        row("gt.recipe.electrolyzer", NickelElectrolysis.ELECTROWIN)
                 .out(dust("Nickel", 1))
                 .fluidIn("GenLiquid_NickelSulfateSolution", 1000)
                 .fluidOut("GenLiquid_SulfuricAcid", 950, "Oxygen", 500)

@@ -17,6 +17,7 @@ final class RecordManufacturing {
 
     static final ItemRef TEMPLATE = item(RecordCatalog.TEMPLATE_PREFIX, RecordCatalog.TEMPLATE_MATERIAL, 1);
     static final ItemRef CUT_MASTER = item("recordCutMaster", "Aluminium", 1);
+    static final ItemRef NICKEL_PLATE = item("plate", "Nickel", 1);
     static final ItemRef STAMPER = item("recordStamper", "Nickel", 1);
 
     static boolean isCarrier(ItemRef item) {

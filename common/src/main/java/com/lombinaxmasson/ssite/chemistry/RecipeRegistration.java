@@ -26,6 +26,11 @@ final class RecipeRegistration {
             ChemistryRecipes.REJECTED.add(declaration.label());
             return;
         }
+        if (declaration.label().equals(NickelElectrolysis.ELECTROWIN)
+                || declaration.label().equals(NickelElectrolysis.STAMPER)) {
+            if (!NickelElectrolysis.register(declaration, built)) ChemistryRecipes.REJECTED.add(declaration.label());
+            return;
+        }
         var table = AddonRecipes.map(declaration.map());
         AddonRecipes.Line added = declaration.displayOnly() ? table.addDisplay(built) : table.add(built);
         if (added == null) ChemistryRecipes.REJECTED.add(declaration.label());
@@ -46,7 +51,7 @@ final class RecipeRegistration {
         return stacks;
     }
 
-    private static ItemStack material(ItemRef reference) {
+    static ItemStack material(ItemRef reference) {
         ItemStack stack = AddonItems.stack(reference.prefix(), reference.material(), reference.count());
         if (stack.isEmpty()) ChemistryRecipes.missing(reference.prefix() + " " + reference.material());
         return stack;

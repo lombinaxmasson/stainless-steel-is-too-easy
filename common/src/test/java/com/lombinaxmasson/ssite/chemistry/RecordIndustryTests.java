@@ -1,7 +1,9 @@
 package com.lombinaxmasson.ssite.chemistry;
 
+import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.FluidRef;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.ItemKind;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.ItemRef;
+import com.lombinaxmasson.ssite.machine.LogisticsDevice;
 import com.lombinaxmasson.ssite.machine.RecordMachines;
 import com.lombinaxmasson.ssite.media.RecordCatalog;
 
@@ -22,6 +24,7 @@ public final class RecordIndustryTests {
         mediaIdentitiesAreStable();
         templateRowKeepsCircuit(rows);
         latheKeepsTemplateAndStylus(rows);
+        nickelStamperSharesRefineryLiquors(rows);
         vinylPressKeepsStamper(rows);
         vinylStagesAreDistinct(rows);
         cdrStagesAreDistinct(rows);
@@ -31,7 +34,7 @@ public final class RecordIndustryTests {
         trackBearingRowsRequireDynamicOutputs(rows);
         newDyeMaterialsClose(rows);
         recordsAreTerminal(rows);
-        System.out.println("RecordIndustryTests: all 12 checks passed.");
+        System.out.println("RecordIndustryTests: all 13 checks passed.");
     }
 
     private static void mediaIdentitiesAreStable() {
@@ -63,6 +66,27 @@ public final class RecordIndustryTests {
         check(row.itemInputs().get(0).equals(material("recordLacquer", "Aluminium", 1))
                         && row.itemOutputs().equals(List.of(material("recordCutMaster", "Aluminium", 1))),
                 "the lathe consumes one lacquer master and returns one cut master");
+    }
+
+    private static void nickelStamperSharesRefineryLiquors(List<RecipeDeclaration> rows) {
+        String tank = "ssite.recipe.hydrometallurgical_tank";
+        var parting = row(rows, tank, "m7/silver-parting");
+        var silver = row(rows, tank, "m7/silver-cementation");
+        var nickel = row(rows, "gt.recipe.electrolyzer", "m7/nickel-electrowin");
+        var stamper = row(rows, "gt.recipe.electrolyzer", "m8-01/nickel-stamper");
+        var nitrate = new FluidRef("GenLiquid_SilverNitrateSolution", 2000);
+        var sulfate = new FluidRef("GenLiquid_NickelSulfateSolution", 1000);
+        check(parting.fluidOutputs().contains(nitrate) && silver.fluidInputs().equals(List.of(nitrate))
+                        && nickel.fluidInputs().equals(List.of(sulfate)), "whole batches on both metal lines");
+        check(stamper.fluidInputs().equals(List.of(new FluidRef(nitrate.field(), 100), sulfate))
+                        && stamper.itemInputs().equals(List.of(material("recordCutMaster", "Aluminium", 1),
+                        material("plate", "Nickel", 1))) && stamper.keptInputs().isEmpty()
+                        && stamper.itemOutputs().equals(List.of(material("recordStamper", "Nickel", 1))),
+                "one master and one nickel plate make one stamper");
+        int peak = 2 * nitrate.amount() - stamper.fluidInputs().get(0).amount();
+        check(peak == 3900 && peak <= LogisticsDevice.PROCESS_BUFFER_SMALL.capacity
+                        && peak - silver.fluidInputs().get(0).amount() == 1900,
+                "the second parting batch fits before cementation");
     }
 
     private static void vinylPressKeepsStamper(List<RecipeDeclaration> rows) {

@@ -2,7 +2,10 @@ package com.lombinaxmasson.ssite.chemistry;
 
 import com.lombinaxmasson.ssite.media.RecordData;
 import com.lombinaxmasson.ssite.media.RecordTrack;
+import gregtech.api.addon.platform.AddonFluids;
+import gregtech.api.addon.platform.AddonItems;
 import gregtech.api.addon.platform.AddonRecipes;
+import gregtech.engine.recipe.RecipeMap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -22,7 +25,29 @@ public final class RecordNativeRecipeChecks {
         unknownAndUnboundTracksDoNotMatch();
         everyStagePreservesCanonicalTrack();
         sourceSelectionSkipsUnboundAndUnknownCarriers();
-        System.out.println("RecordNativeRecipeChecks: all 4 checks passed.");
+        electrolyzerReservesStamperInputs();
+        System.out.println("RecordNativeRecipeChecks: all 5 checks passed.");
+    }
+
+    private static void electrolyzerReservesStamperInputs() {
+        var map = RecipeMap.RECIPE_MAPS.get("gt.recipe.electrolyzer");
+        var silver = AddonFluids.still("GenLiquid_SilverNitrateSolution", 100);
+        var nickel = AddonFluids.still("GenLiquid_NickelSulfateSolution", 1000);
+        var master = AddonItems.stack("recordCutMaster", "Aluminium", 1);
+        var plate = AddonItems.stack("plate", "Nickel", 1);
+        check(map.containsInput(silver) && map.containsInput(nickel)
+                        && map.containsInput(master) && map.containsInput(plate),
+                "the electrolyzer admits both fluids and both solids");
+        int in = map.mInputItemsCount, out = map.mOutputItemsCount;
+        var metal = map.findRecipe(List.of(), List.of(nickel), true, in, out);
+        check(metal != null && ItemStack.matches(metal.mOutputs[0], AddonItems.stack("dust", "Nickel", 1)),
+                "sulfate alone still makes nickel");
+        for (var items : List.of(List.of(master), List.of(plate), List.of(plate, master))) {
+            check(map.findRecipe(items, List.of(nickel), true, in, out) == null,
+                    "waiting for silver must not consume nickel sulfate");
+            check(map.findRecipe(items, List.of(silver, nickel), true, in, out) == null,
+                    "incomplete solids or an unbound master cannot start either batch");
+        }
     }
 
     private static void nativeMetadataCopiesIndependently() {
