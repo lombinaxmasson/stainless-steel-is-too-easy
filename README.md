@@ -6,7 +6,7 @@ GregTech 6 Community Edition 的化工向附属。模组 id `ssite`，依赖 GT6
 
 已有实现覆盖：
 
-- **不锈钢与 AOD**：铬铁、铬、硅铁，坩埚化 AOD 转炉，以及 25 方块、六档材料的大型 AOD；开盖可见随内容量升降的熔池液面与固态渣层。
+- **不锈钢与 AOD**：铬铁、铬、硅铁，方底八角炉身的小型 AOD 和 25 方块的大型 AOD。两种转炉均有六档炉壳材料，开盖可见随内容量升降的熔池液面与固态渣层。
 - **[专用配方机](#专用配方机)** 按工艺分成 18 种，含还原炉、煅烧炉、气氛炉、湿法反应槽、加压反应釜、半导体炉等，共 43 个材质型号。三件首产所需设备见[起步路线](#三件首产)。
 - **水净化与卤水**：五级水净化、海水淡化与卤水综合利用。
 - **石化与高分子**：原油蒸馏、芳烃与 C1–C5 平台化学品、聚烯烃、工程塑料与合成橡胶，以及线缆、密封件和润滑油等工业挂载。
@@ -83,6 +83,8 @@ IDE 里可以把 `api/common/src/main/java` 和 `api/minecraft/src/main/java` �
 `gasTurbineRenderTest` 检查大型燃气涡轮的六向定位、包围盒、顶点流、转动分组、机壳材质和启停插值，也检查燃气涡轮与照射反应堆的 VBO 合批，已接入两端 `check` 与 `compileBoth`。
 
 流化床燃烧室、大型 AOD、燃料床和再生床也使用 VBO。对应的 `fluidizedBedRenderTest`、`furnaceRenderTest` 和 `chemicalLoopingRenderTest` 覆盖合批，并通过两端 `check` 接入 `compileBoth`。
+
+`furnaceRenderTest` 还检查小型 AOD 的方底、八角液面、开盖空间和六档炉壳贴图。铭牌与盖顶标志保持固定颜色。
 
 两端的 `windTurbineTest` 检查出力曲线、风暴刹车、风场连续性、风轮重叠和四个朝向的渲染，已接入 `check` 与 `compileBoth`。
 

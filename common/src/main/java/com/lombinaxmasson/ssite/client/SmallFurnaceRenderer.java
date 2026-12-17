@@ -43,15 +43,20 @@ public final class SmallFurnaceRenderer implements BlockEntityRenderer<BlockEnti
     /** Ticks for a full open or close motion. */
     private static final double ANIMATION_TICKS = 12.0D;
 
-    /** Inner lining profile as (y, radius) pairs, matching the generated vessel geometry. */
-    private static final float[] SMALL_LINING = {.20F, .32F, .87F, .30F, 1.02F, .28F};
+    /** Inner lining profiles as (height, horizontal scale) pairs in block units. */
+    private static final float[] AOD_LINING = {.20F, .32F, .87F, .30F, 1.074F, .277F};
+    private static final float[] VAR_LINING = {.20F, .32F, .87F, .30F, 1.02F, .28F};
     private static final float[] LARGE_LINING = {.52F, 1.25F, 1.20F, 1.49F, 3.50F, 1.34F, 4.22F, .91F};
     private static final float SMALL_FLOOR_Y = .21F;
     private static final float SMALL_RIM_Y = .94F;
     private static final float LARGE_FLOOR_Y = .54F;
     private static final float LARGE_RIM_Y = 4.20F;
-    /** The lining is a 12-sided prism; the surface uses the same rotation so it meets the wall. */
-    private static final int SURFACE_SIDES = 12;
+    // The small AOD cuts half of each half-width off the corners of a square.
+    private static final float[][] AOD_SURFACE = {
+            {1, .5F}, {.5F, 1}, {-.5F, 1}, {-1, .5F},
+            {-1, -.5F}, {-.5F, -1}, {.5F, -1}, {1, -.5F}
+    };
+    private static final float[][] ROUND_SURFACE = roundSurface();
 
     private static final class LargeAodVbo {
         private static final ObjVboMesh<LargeAodBatch> MESH =
@@ -138,7 +143,6 @@ public final class SmallFurnaceRenderer implements BlockEntityRenderer<BlockEnti
         float floor = kind == Kind.LARGE_AOD ? LARGE_FLOOR_Y : SMALL_FLOOR_Y;
         float rim = kind == Kind.LARGE_AOD ? LARGE_RIM_Y : SMALL_RIM_Y;
         float y = floor + (rim - floor) * fill / 255.0F;
-        float radius = radiusAt(kind, y);
         BlockPos surface = blockEntity.getBlockPos().above(Math.max(1, (int) Math.ceil(y)));
 
         ResourceLocation texture;
@@ -153,34 +157,39 @@ public final class SmallFurnaceRenderer implements BlockEntityRenderer<BlockEnti
             texture = CrucibleContentIcons.solidGrayBase();
             tint = CrucibleContentIcons.solidGrayTint();
         }
-        drawDisc(poseStack, buffers.getBuffer(RenderType.solid()),
-                CrucibleRenderSprites.resolve(texture), y, radius, light, tint & 0xFFFFFF);
+        TextureAtlasSprite sprite = CrucibleRenderSprites.resolve(texture);
+        drawDisc(kind, poseStack, buffers.getBuffer(RenderType.solid()), y,
+                sprite.getU0(), sprite.getU1(), sprite.getV0(), sprite.getV1(), light, tint & 0xFFFFFF);
     }
 
-    /** A flat 12-gon at the vessel centre; the top is +Y and the fan winds counter-clockwise. */
-    private void drawDisc(PoseStack poseStack, VertexConsumer buffer, TextureAtlasSprite sprite,
-                          float y, float radius, int packedLight, int rgb) {
-        float u0 = sprite.getU0(), u1 = sprite.getU1(), v0 = sprite.getV0(), v1 = sprite.getV1();
-        float scale = .5F / radius;
-        float[][] points = new float[SURFACE_SIDES][2];
-        for (int i = 0; i < SURFACE_SIDES; i++) {
-            double angle = Math.PI / SURFACE_SIDES + i * 2 * Math.PI / SURFACE_SIDES;
-            points[i][0] = .5F + (float) Math.cos(angle) * radius;
-            points[i][1] = .5F + (float) Math.sin(angle) * radius;
+    private static float[][] roundSurface() {
+        float[][] points = new float[12][2];
+        for (int i = 0; i < points.length; i++) {
+            double angle = (2 * i + 1) * Math.PI / points.length;
+            points[i][0] = (float) Math.cos(angle);
+            points[i][1] = (float) Math.sin(angle);
         }
-        for (int i = 0; i < SURFACE_SIDES; i++) {
+        return points;
+    }
+
+    /** Use the same normalized outline for the top material and its texture coordinates. */
+    void drawDisc(Kind kind, PoseStack poseStack, VertexConsumer buffer, float y,
+                  float u0, float u1, float v0, float v1, int packedLight, int rgb) {
+        float[][] points = kind == Kind.AOD ? AOD_SURFACE : ROUND_SURFACE;
+        float radius = radiusAt(kind, y);
+        for (int i = 0; i < points.length; i++) {
             float[] a = points[i];
-            float[] b = points[(i + 1) % SURFACE_SIDES];
+            float[] b = points[(i + 1) % points.length];
             // Centre, next, current: +Y winding, so the default cull keeps the top visible.
             // Blaze3D reads QUADS as (0,1,2), (2,3,0); the repeated last corner is degenerate.
             vertex(poseStack, buffer, .5F, y, .5F, u0 + (u1 - u0) * .5F, v0 + (v1 - v0) * .5F,
                     packedLight, rgb);
-            vertex(poseStack, buffer, b[0], y, b[1], u0 + (u1 - u0) * (.5F + (b[0] - .5F) * scale),
-                    v0 + (v1 - v0) * (.5F + (b[1] - .5F) * scale), packedLight, rgb);
-            float au = u0 + (u1 - u0) * (.5F + (a[0] - .5F) * scale);
-            float av = v0 + (v1 - v0) * (.5F + (a[1] - .5F) * scale);
-            vertex(poseStack, buffer, a[0], y, a[1], au, av, packedLight, rgb);
-            vertex(poseStack, buffer, a[0], y, a[1], au, av, packedLight, rgb);
+            vertex(poseStack, buffer, .5F + b[0] * radius, y, .5F + b[1] * radius,
+                    u0 + (u1 - u0) * (.5F + b[0] * .5F), v0 + (v1 - v0) * (.5F + b[1] * .5F), packedLight, rgb);
+            float au = u0 + (u1 - u0) * (.5F + a[0] * .5F);
+            float av = v0 + (v1 - v0) * (.5F + a[1] * .5F);
+            vertex(poseStack, buffer, .5F + a[0] * radius, y, .5F + a[1] * radius, au, av, packedLight, rgb);
+            vertex(poseStack, buffer, .5F + a[0] * radius, y, .5F + a[1] * radius, au, av, packedLight, rgb);
         }
     }
 
@@ -194,7 +203,11 @@ public final class SmallFurnaceRenderer implements BlockEntityRenderer<BlockEnti
 
     /** Radius of the lining at {@code y}, plus a small overlap so the surface meets the wall. */
     private static float radiusAt(Kind kind, float y) {
-        float[] lining = kind == Kind.LARGE_AOD ? LARGE_LINING : SMALL_LINING;
+        float[] lining = switch (kind) {
+            case AOD -> AOD_LINING;
+            case VAR -> VAR_LINING;
+            case LARGE_AOD -> LARGE_LINING;
+        };
         float radius = lining[1];
         for (int i = 0; i + 3 < lining.length; i += 2) {
             float y0 = lining[i], r0 = lining[i + 1], y1 = lining[i + 2], r1 = lining[i + 3];

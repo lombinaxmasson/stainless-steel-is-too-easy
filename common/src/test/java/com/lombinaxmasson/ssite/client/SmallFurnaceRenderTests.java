@@ -1,5 +1,6 @@
 package com.lombinaxmasson.ssite.client;
 
+import com.lombinaxmasson.ssite.machine.AodTier;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -7,7 +8,11 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 
@@ -15,7 +20,7 @@ import java.util.Locale;
 public final class SmallFurnaceRenderTests {
     private static final int LIGHT = 0x00D00090;
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         int groups = 0;
         for (var kind : SmallFurnaceRenderer.Kind.values()) {
             ObjMesh mesh = ObjMesh.load("/assets/ssite/obj/" + kind.name().toLowerCase(Locale.ROOT) + ".obj");
@@ -33,6 +38,16 @@ public final class SmallFurnaceRenderTests {
                         int start = sink.vertices.size();
                         sink.drawGroup(stack, null, group, LIGHT);
                         verifyGroup(group, stack, sink.vertices.subList(start, sink.vertices.size()));
+                        if (kind == SmallFurnaceRenderer.Kind.AOD) {
+                            for (Vertex v : sink.vertices.subList(start, sink.vertices.size())) {
+                                check(v.x >= -1E-5F && v.x <= 1.00001F && v.z >= -1E-5F && v.z <= 1.00001F
+                                        && v.y >= 0 && v.y <= 2, "Small AOD stays inside its two blocks");
+                                if (progress == 1 && group.name().equals("lid")) {
+                                    check(Math.max(Math.abs(v.x - .5F), Math.abs(v.z - .5F)) > .16F,
+                                            "Open lid clears the central charge path");
+                                }
+                            }
+                        }
                         check(sink.vertices.size() % 4 == 0, "groups must not share an incomplete quad");
                         groups++;
                     }
@@ -41,12 +56,99 @@ public final class SmallFurnaceRenderTests {
             if (kind == SmallFurnaceRenderer.Kind.LARGE_AOD) {
                 verifyLargeContacts(mesh);
                 verifyLargeAodVbo(mesh);
+            } else if (kind == SmallFurnaceRenderer.Kind.AOD) {
+                verifySmallAod(mesh);
+                verifyTierTextures(mesh);
             } else {
                 verifyContacts(mesh);
             }
+            verifySurface(kind);
         }
         System.out.println("SmallFurnaceRenderTests: " + groups
-                + " group/pose checks passed; three models, four facings, seven animation poses, aligned contact faces and large AOD VBO batches.");
+                + " group/pose checks passed; three models, four facings, seven animation poses, contact faces, live surfaces, AOD tier textures and large AOD VBO batches.");
+    }
+
+    private static void verifySmallAod(ObjMesh mesh) {
+        RecordingSink sink = new RecordingSink();
+        for (var group : mesh.groups()) {
+            sink.drawGroup(new PoseStack(), null, group, LIGHT);
+        }
+        for (Vector3f normal : List.of(new Vector3f(0, -1, 0), new Vector3f(1, 0, 0), new Vector3f(-1, 0, 0),
+                new Vector3f(0, 0, 1), new Vector3f(0, 0, -1))) {
+            float total = 0;
+            for (int i = 0; i < sink.vertices.size(); i += 4) {
+                Vertex a = sink.vertices.get(i), b = sink.vertices.get(i + 1), c = sink.vertices.get(i + 2);
+                if (!onBoundary(a, normal) || !onBoundary(b, normal) || !onBoundary(c, normal)) continue;
+                Vector3f cross = edge(a, b).cross(edge(a, c));
+                check(cross.dot(normal) > 0, "Small AOD contact faces outward");
+                total += cross.length() * .5F;
+            }
+            // One square foot, one trapezoid and one straight wall end at the shoulder.
+            near(total, normal.y == -1 ? 1 : .125F + .25F * .75F + .4375F * .5F, "Small AOD block contact");
+        }
+    }
+
+    private static boolean onBoundary(Vertex v, Vector3f normal) {
+        return normal.dot(v.x, v.y, v.z) == Math.max(0, normal.x + normal.z);
+    }
+
+    private static void verifyTierTextures(ObjMesh mesh) throws IOException {
+        var wall = mesh.groups().stream().filter(g -> g.name().equals("body")).findFirst().orElseThrow();
+        float[] vertices = wall.triangles();
+        int side = 0;
+        while (side < vertices.length && vertices[side + 5] != 1) side += ObjMesh.FLOATS_PER_TRIANGLE;
+        check(side < vertices.length, "Small AOD has a flat side for connections");
+        float u = (vertices[side + 3] + vertices[side + 11] + vertices[side + 19]) / 3;
+        float v = (vertices[side + 4] + vertices[side + 12] + vertices[side + 20]) / 3;
+        var colors = new HashSet<Integer>();
+        BufferedImage reference = null;
+        for (var tier : AodTier.values()) {
+            String path = "/assets/ssite/textures/machine/aod/" + tier.suffix() + ".png";
+            try (var stream = SmallFurnaceRenderTests.class.getResourceAsStream(path)) {
+                check(stream != null, "Missing tier atlas " + path);
+                var image = ImageIO.read(stream);
+                check(image != null, "Unreadable tier atlas " + path);
+                if (reference == null) reference = image;
+                check(image.getWidth() == reference.getWidth() && image.getHeight() == reference.getHeight(),
+                        "AOD atlases share the same UV layout");
+                int color = image.getRGB((int) (u * image.getWidth()), (int) (v * image.getHeight()));
+                check(colors.add(color), "Distinct AOD shell color for " + tier);
+                int letters = 0, logo = 0;
+                for (int y = 0; y < image.getHeight(); y++) {
+                    for (int x = 0; x < image.getWidth(); x++) {
+                        int pixel = reference.getRGB(x, y);
+                        if (pixel == 0xFFDDD0A7) letters++;
+                        else if (pixel == 0xFF21A58E) logo++;
+                        else continue;
+                        check(pixel == image.getRGB(x, y), "Keep AOD lettering and lid logo untinted for " + tier);
+                    }
+                }
+                check(letters > 0 && logo > 0, "AOD reference includes both lettering and lid logo");
+            }
+        }
+    }
+
+    private static void verifySurface(SmallFurnaceRenderer.Kind kind) {
+        boolean octagon = kind == SmallFurnaceRenderer.Kind.AOD;
+        float[] heights = kind == SmallFurnaceRenderer.Kind.LARGE_AOD
+                ? new float[]{.54F, 3.5F, 4.2F} : new float[]{.21F, .87F, .94F};
+        for (float y : heights) {
+            RecordingSink sink = new RecordingSink();
+            new SmallFurnaceRenderer(sink).drawDisc(kind, new PoseStack(), null, y, 0, 1, 0, 1, LIGHT, 0xFFFFFF);
+            check(sink.vertices.size() == (octagon ? 8 : 12) * 4, "Surface follows the vessel outline");
+            for (int i = 0; i < sink.vertices.size(); i += 4) {
+                Vertex a = sink.vertices.get(i), b = sink.vertices.get(i + 1), c = sink.vertices.get(i + 2);
+                check(edge(a, b).cross(edge(a, c)).y > 0 && c.equals(sink.vertices.get(i + 3)), "Surface faces up");
+                check(c.u >= 0 && c.u <= 1 && c.v >= 0 && c.v <= 1 && c.light == LIGHT, "Surface UV and light");
+                near(c.y, y, "Surface height");
+                if (octagon) {
+                    float width = y <= .87F ? .32F - .02F * (y - .2F) / .67F : .30F - .023F * (y - .87F) / .204F;
+                    float x = Math.abs(c.x - .5F), z = Math.abs(c.z - .5F);
+                    near(Math.max(x, z), width + .012F, "Surface overlaps the flat inner wall");
+                    near(Math.min(x, z), .5F * Math.max(x, z), "Surface reaches the chamfered corner");
+                }
+            }
+        }
     }
 
     private static void verifyLargeAodVbo(ObjMesh mesh) {
