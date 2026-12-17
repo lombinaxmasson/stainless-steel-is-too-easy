@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.function.Predicate;
 
 /**
- * GT6CE 1.0.7 {@code MoltenMetalUnitRecipes.collect} admits purified ores into dynamic smelting rules.
+ * GT6CE 1.0.10 {@code MoltenMetalUnitRecipes.collect} admits purified ores into dynamic smelting rules.
  * Mark gated feed as handled so registration drops it instead of publishing a static fallback.
  */
 @Mixin(targets = "gregtech.content.recipe.MoltenMetalUnitRecipes", remap = false)

@@ -46,7 +46,7 @@ public final class ExoticOreGateTests {
         check(refined.stream().noneMatch(value -> value.contains("crushed") || value.contains("ore_")),
                 "Ore-to-ore processing must not match the refined output filter");
         for (String map : List.of("anvil", "mortar", "crusher", "sharpener", "shredder", "sifter",
-                "steamcracking", "electrolyzer", "cruciblesmelting", "byproductlist")) {
+                "steamcracking", "electrolyzer", "cruciblesmelting")) {
             var rule = JsonParser.parseString(Files.readString(data.resolve(
                     "recipes/remove_" + map + "_exotic_ore_shortcuts.json"))).getAsJsonObject();
             check(rule.get("map").getAsString().equals("gt.recipe." + map), "Exact host map required");

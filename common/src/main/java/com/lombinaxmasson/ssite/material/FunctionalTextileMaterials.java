@@ -1,7 +1,6 @@
 package com.lombinaxmasson.ssite.material;
 
 import gregtech.api.addon.material.MaterialDeclaration;
-import gregtech.api.addon.material.MaterialFormRequest;
 import gregtech.api.addon.material.PrefixDeclaration;
 import gregtech.api.material.GTValues;
 
@@ -13,7 +12,7 @@ import java.util.Set;
  *
  * <p>Nomex and UHMWPE cloth keep their existing {@code plate} form; only the felt, insulation,
  * prepreg and cured composite are new materials. {@code polymer()} unlocks the generated {@code plate}
- * and {@code foil} forms through {@link MaterialFormRequest} and has no other effect.</p>
+ * and {@code foil} forms through {@link MaterialForm} and has no other effect.</p>
  *
  * <p>The host has no material tube form - its pipes are blocks and never generate standalone items - so
  * the braided hose is an addon {@code hose} prefix on the two chemical-resistant elastomers.</p>
@@ -33,11 +32,11 @@ public final class FunctionalTextileMaterials {
                     .displayName("Carbon Fiber Composite").color(0x24262A).chemicalFormula("C·(C21H24O4)n")
                     .meltingPointKelvin(600).density(1.60F).polymer().build());
 
-    public static final List<MaterialFormRequest> FORMS = List.of(
-            new MaterialFormRequest("AramidFelt", "plate"),
-            new MaterialFormRequest("MultilayerInsulation", "plate"),
-            new MaterialFormRequest("CarbonFiberPrepreg", "foil"),
-            new MaterialFormRequest("CarbonFiberComposite", "plate"));
+    public static final List<MaterialForm> FORMS = List.of(
+            new MaterialForm("AramidFelt", "plate"),
+            new MaterialForm("MultilayerInsulation", "plate"),
+            new MaterialForm("CarbonFiberPrepreg", "foil"),
+            new MaterialForm("CarbonFiberComposite", "plate"));
 
     /** A hose is braided tube stock, so it carries its own item form and a tinted grayscale texture. */
     public static final List<PrefixDeclaration> PREFIXES = List.of(

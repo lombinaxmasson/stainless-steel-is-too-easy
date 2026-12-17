@@ -1,6 +1,6 @@
 package com.lombinaxmasson.ssite.machine;
 
-import gregtech.api.addon.material.GregTechMaterials;
+import gregtech.api.material.GregTechMaterials;
 import gregtech.api.addon.platform.AddonItems;
 import gregtech.api.material.GTValues;
 import gregtech.engine.stack.StackCompat;

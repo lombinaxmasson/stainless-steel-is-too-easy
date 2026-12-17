@@ -15,7 +15,9 @@ import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.Source;
 import com.lombinaxmasson.ssite.machine.ProcessMachines;
 import com.lombinaxmasson.ssite.machine.ReductionFurnaceMachines;
 import gregtech.api.addon.material.MaterialDeclaration;
+import gregtech.api.addon.recipe.AddonCrucibleContributor;
 import gregtech.api.addon.recipe.RecipeMachine;
+import gregtech.api.addon.worldgen.AddonWorldgenContributor;
 import gregtech.api.energy.EnergyType;
 
 import java.io.IOException;
@@ -42,6 +44,7 @@ public final class MaterialReportTests {
         List<RecipeDeclaration> rows = ChemistryRecipes.declarations();
         moduleOrderAndSourceLocations(repo, rows);
         timeUnitRecipesMatchHostMachines(rows);
+        hostMaterialForms(rows);
         reductionFurnaceBoundary(rows);
         FirstProductTests.verify(rows);
         rareEarthLoopExpansion(rows);
@@ -75,6 +78,31 @@ public final class MaterialReportTests {
         recipeAuditCatalog(repo, args[1]);
         renderingAndDeterministicOutput(repo);
         System.out.println("MaterialReportTests: all checks passed.");
+    }
+
+    private static void hostMaterialForms(List<RecipeDeclaration> rows) {
+        String tank = ProcessMachines.HYDROMETALLURGICAL_TANK.map();
+        for (String source : List.of("Water", "DirtyWater")) {
+            String field = source.equals("Water") ? "Water" : "GenLiquid_DirtyWater";
+            var liquid = row(rows, tank, "clarified/" + source + "/VitriolOfClay");
+            var alum = row(rows, tank, "clarified/" + source + "/Alum");
+            check(liquid.itemInputs().isEmpty() && liquid.fluidInputs().equals(List.of(
+                            new FluidRef(field, 4000), new FluidRef("GenLiquid_VitriolOfClay", 1000)))
+                            && liquid.fluidOutputs().equals(alum.fluidOutputs()),
+                    "liquid vitriol and alum clarify the same water batch");
+        }
+        var dissolve = row(rows, tank, "m7/gold-dissolve");
+        var reduction = row(rows, tank, "m7/gold-reduction");
+        var acid = new FluidRef("GenLiquid_ChloroauricAcid", 12000);
+        check(dissolve.itemInputs().equals(List.of(material("dust", "CrudeGold", 2)))
+                        && dissolve.itemOutputs().isEmpty() && dissolve.fluidOutputs().contains(acid)
+                        && reduction.itemInputs().isEmpty() && reduction.fluidInputs().contains(acid)
+                        && reduction.itemOutputs().equals(List.of(material("dust", "Gold", 2))),
+                "two gold units pass through twelve liquid units of chloroauric acid");
+        var feeds = rows.stream().filter(recipe -> recipe.label().startsWith("exotic/duranium-feed-")).toList();
+        check(feeds.size() == 6 && feeds.stream().allMatch(recipe -> recipe.itemInputs().size() == 1
+                        && recipe.itemInputs().get(0).material().equals("DuraniumElemental")),
+                "only elemental duranium has six crushed ore forms");
     }
 
     private static void timeUnitRecipesMatchHostMachines(List<RecipeDeclaration> rows) {
@@ -995,8 +1023,9 @@ public final class MaterialReportTests {
                     }
                     rotation += 90;
                 }
-                String energy = family.machine(grade).energy().type().equals(EnergyType.HU) ? "roaster"
-                        : family.machine(grade).energy().type().equals(EnergyType.RU) ? "mixer" : "electrolyzer";
+                var energy = family.machine(grade).energy().type();
+                String host = "gt6ce:block/machines/";
+                String socket = energy.equals(EnergyType.RU) ? "burnmixer_colored_bottom" : "hull";
                 for (String suffix : List.of("", "_running", "_active")) {
                     var json = MaterialReport.readObject(assets.resolve("models/block/machine/basic/" + id + suffix + ".json"));
                     var casing = MaterialReport.readObject(assets.resolve("models/"
@@ -1006,15 +1035,19 @@ public final class MaterialReportTests {
                     check(body.size() == 6 && overlays.keySet().equals(ports), "visible ports for " + id);
                     var layer = casing.getAsJsonObject("textures").deepCopy();
                     json.getAsJsonObject("textures").entrySet().forEach(entry -> layer.add(entry.getKey(), entry.getValue()));
-                    String host = "gt6ce:block/machines/basicmachines/";
-                    check(layer.get("down").getAsString().equals(host + energy + "/overlay" + suffix + "/bottom"),
+                    String port = energy.equals(EnergyType.HU)
+                            ? (suffix.isEmpty() ? "catalyticcracker_overlay_bottom" : "crystallisationcrucible_overlay_active_bottom")
+                            : energy.equals(EnergyType.RU) ? "burnmixer_overlay_bottom"
+                            : (suffix.isEmpty() ? "autocrafter_overlay_bottom" : "autocrafter_overlay_active_bottom");
+                    check(layer.get("down").getAsString().equals(host + "shared_overlay/" + port),
                             "energy input for " + id + suffix);
                     check(layer.get("north").getAsString().equals(suffix.equals("_active")
                                     ? front.replace("/overlay/", "/overlay_active/") : front), "process face for " + id);
                     for (var face : body.entrySet()) {
                         var quad = face.getValue().getAsJsonObject();
                         String base = layer.get(quad.get("texture").getAsString().substring(1)).getAsString();
-                        check(quad.get("tintindex").getAsInt() == 0 && base.startsWith(host) && base.contains("/colored/"),
+                        String casingName = face.getKey().equals("down") ? socket : "hull";
+                        check(quad.get("tintindex").getAsInt() == 0 && base.equals(host + "casing/" + casingName),
                                 "material tint for " + id);
                         textures.add(base);
                     }
@@ -1022,7 +1055,7 @@ public final class MaterialReportTests {
                         var quad = overlays.getAsJsonObject(face);
                         String overlay = layer.get(face).getAsString();
                         check(!quad.has("tintindex") && quad.get("texture").getAsString().equals("#" + face)
-                                        && (face.equals("north") || overlay.startsWith(host)), "untinted port " + id);
+                                        && (face.equals("north") || overlay.startsWith(host + "shared_overlay/")), "untinted port " + id);
                         textures.add(overlay);
                     }
                 }
@@ -1042,6 +1075,15 @@ public final class MaterialReportTests {
     private static void contributorCoverage(Path repo) throws Exception {
         MaterialReport.Catalog catalog = MaterialReport.collect(repo, "test");
         processMachineResources(repo, catalog);
+        var removals = MaterialReport.contributors(repo, AddonCrucibleContributor.class).stream()
+                .flatMap(contributor -> contributor.crucibleRemovals().stream()).toList();
+        check(removals.stream().anyMatch(rule -> rule.output().equals("StainlessSteel") && rule.inputs().isEmpty()),
+                "crucible service removes all direct stainless steel alloying");
+        var veins = MaterialReport.contributors(repo, AddonWorldgenContributor.class).stream()
+                .flatMap(contributor -> contributor.oreVeins().stream()).toList();
+        check(veins.stream().filter(vein -> vein.name().equals("xenotime") && vein.top().equals("Xenotime")
+                        && vein.dimension().equals("minecraft:overworld")).count() == 1,
+                "worldgen service contributes one overworld xenotime vein");
         check(catalog.crucibleRecipes().size() == 8,
                 "two iron, nickel and chromium choices expand to eight coarse-steel declarations");
         check(catalog.crucibleRecipes().stream().allMatch(r -> r.output().equals("CarburizedStainlessSteel")

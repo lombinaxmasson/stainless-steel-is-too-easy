@@ -7,8 +7,10 @@ import com.lombinaxmasson.ssite.SsiteItemIds;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.ItemRef;
 import com.lombinaxmasson.ssite.machine.SsiteMachines;
+import com.lombinaxmasson.ssite.material.SsiteMaterials;
 import gregtech.api.addon.machine.AddonMachineContributor;
 import gregtech.api.addon.material.AddonMaterialContributor;
+import gregtech.api.addon.recipe.AddonCrucibleContributor;
 import gregtech.api.addon.recipe.RecipeMachine;
 import gregtech.api.energy.EnergyInput;
 import gregtech.api.energy.EnergyOutput;
@@ -73,17 +75,17 @@ final class ContentReference {
         var crucibleRemovals = new ArrayList<>();
         var smeltingRemovals = new ArrayList<>();
         var materials = new ArrayList<>();
-        var formRequests = new ArrayList<>();
         var prefixes = new ArrayList<>();
         for (var contributor : MaterialReport.contributors(repository, AddonMaterialContributor.class)) {
-            crucibleRemovals.addAll(contributor.crucibleRemovals());
             smeltingRemovals.addAll(contributor.smeltingTargetRemovals());
             materials.addAll(contributor.materials());
-            formRequests.addAll(contributor.forms());
             prefixes.addAll(contributor.prefixes());
         }
+        for (var contributor : MaterialReport.contributors(repository, AddonCrucibleContributor.class)) {
+            crucibleRemovals.addAll(contributor.crucibleRemovals());
+        }
         var reference = new Reference(catalog, objects, craftingResources, removals, crucibleRemovals,
-                smeltingRemovals, new MaterialDeclarations(materials, formRequests, prefixes));
+                smeltingRemovals, new MaterialDeclarations(materials, SsiteMaterials.forms(), prefixes));
         Files.writeString(output.resolve("reference.json"), JSON.toJson(reference) + "\n", StandardCharsets.UTF_8);
         Files.writeString(output.resolve("reference.html"), html(reference, repository, output), StandardCharsets.UTF_8);
         System.out.println("Content reference: " + objects.size() + " objects, "

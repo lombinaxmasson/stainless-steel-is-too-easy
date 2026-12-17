@@ -1,6 +1,7 @@
 package com.lombinaxmasson.ssite.machine;
 
-import gregtech.api.addon.material.GregTechMaterials;
+import gregtech.api.material.GregTechMaterials;
+import gregtech.api.material.property.MaterialProperties;
 
 /** One AOD converter hull material. Melting point and density are read once, the first time they resolve. */
 public enum AodTier {
@@ -39,17 +40,10 @@ public enum AodTier {
         return material;
     }
 
-    private GregTechMaterials.Material resolved() {
-        GregTechMaterials.Material found = MoltenPool.material(material);
-        if (!found.valid()) return found;
-        GregTechMaterials.Material canonical = found.resolve();
-        return canonical == null ? GregTechMaterials.invalid() : canonical;
-    }
-
     public long meltingPointK() {
         if (meltingPointK > 0) return meltingPointK;
-        GregTechMaterials.Material resolved = resolved();
-        long value = resolved.valid() ? resolved.meltingPoint() : 0;
+        long value = GregTechMaterials.find(material)
+                .flatMap(found -> found.property(MaterialProperties.MELTING_POINT)).orElse(0);
         if (value > 0) meltingPointK = value;
         return value;
     }
@@ -63,10 +57,10 @@ public enum AodTier {
     /** GregTech's crucible rule: one HU per kelvin for each whole 100 kg of a 7 U hull. */
     public long heatPerKelvin() {
         if (heatPerKelvin > 0) return heatPerKelvin;
-        GregTechMaterials.Material resolved = resolved();
-        double density = resolved.valid() ? resolved.density() : 1.0D;
+        var property = GregTechMaterials.find(material).flatMap(found -> found.property(MaterialProperties.DENSITY));
+        double density = property.orElse(1F);
         long value = 1L + (long) (density * 111.111111D * HULL_UNITS / 100.0D);
-        if (resolved.valid()) heatPerKelvin = value;
+        if (property.isPresent()) heatPerKelvin = value;
         return value;
     }
 

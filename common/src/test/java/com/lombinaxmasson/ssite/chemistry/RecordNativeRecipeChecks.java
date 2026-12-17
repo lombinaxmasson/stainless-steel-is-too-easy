@@ -38,9 +38,9 @@ public final class RecordNativeRecipeChecks {
         check(map.containsInput(silver) && map.containsInput(nickel)
                         && map.containsInput(master) && map.containsInput(plate),
                 "the electrolyzer admits both fluids and both solids");
-        int in = map.mInputItemsCount, out = map.mOutputItemsCount;
+        int in = map.itemInputSlots, out = map.itemOutputSlots;
         var metal = map.findRecipe(List.of(), List.of(nickel), true, in, out);
-        check(metal != null && ItemStack.matches(metal.mOutputs[0], AddonItems.stack("dust", "Nickel", 1)),
+        check(metal != null && ItemStack.matches(metal.itemOutputs[0], AddonItems.stack("dust", "Nickel", 1)),
                 "sulfate alone still makes nickel");
         for (var items : List.of(List.of(master), List.of(plate), List.of(plate, master))) {
             check(map.findRecipe(items, List.of(nickel), true, in, out) == null,

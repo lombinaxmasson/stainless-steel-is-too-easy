@@ -5,8 +5,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import gregtech.api.addon.GregTechAddon;
-import gregtech.api.addon.GregTechAddons;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.DistinctFluids;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.FluidRef;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.ItemKind;
@@ -25,11 +23,7 @@ public final class ChemistryRecipes {
 
     private ChemistryRecipes() {}
 
-    public static void add(GregTechAddon.Context context) {
-        if (context.apiVersion() != GregTechAddons.apiVersion()) {
-            throw new IllegalStateException("ssite expects GregTech addon API "
-                    + GregTechAddons.apiVersion() + ", found " + context.apiVersion());
-        }
+    public static void add() {
         REJECTED.clear();
         MISSING.clear();
         for (RecipeDeclaration declaration : declarations()) {

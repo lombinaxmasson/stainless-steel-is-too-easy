@@ -1,7 +1,6 @@
 package com.lombinaxmasson.ssite.material;
 
 import gregtech.api.addon.material.MaterialDeclaration;
-import gregtech.api.addon.material.MaterialFormRequest;
 import gregtech.api.addon.material.PrefixDeclaration;
 import gregtech.api.material.GTValues;
 
@@ -12,7 +11,7 @@ import java.util.Set;
  * M9-06 packaging materials and the die/chip prefixes.
  *
  * <p>The frame materials declare {@code polymer()} only to unlock the generated {@code plate} form
- * through {@link MaterialFormRequest}; {@code AddonMaterials.publishForms} accepts plate and foil
+ * through {@link MaterialForm}; {@code AddonMaterials.publishForms} accepts plate and foil
  * requests for polymer-flagged addon materials. The feature has no other effect.</p>
  *
  * <p>Elite is the first packaged tier. Master and ultimate stay as host parts routes until this
@@ -39,10 +38,10 @@ public final class PackagingMaterials {
                     .displayName("Elite IC").color(0x4A4A54).chemicalFormula("Si·(C10H12O2)n")
                     .meltingPointKelvin(450).density(1.90F).build());
 
-    public static final List<MaterialFormRequest> FORMS = List.of(
-            new MaterialFormRequest("LeadFrame", "plate"),
-            new MaterialFormRequest("DieAttachedFrame", "plate"),
-            new MaterialFormRequest("BondedFrame", "plate"));
+    public static final List<MaterialForm> FORMS = List.of(
+            new MaterialForm("LeadFrame", "plate"),
+            new MaterialForm("DieAttachedFrame", "plate"),
+            new MaterialForm("BondedFrame", "plate"));
 
     /** One die is half a material unit; a package adds the molding compound around it. */
     public static final List<PrefixDeclaration> PREFIXES = List.of(

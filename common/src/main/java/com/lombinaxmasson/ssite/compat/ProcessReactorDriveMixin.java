@@ -34,7 +34,7 @@ public abstract class ProcessReactorDriveMixin extends MultiblockPortBlockEntity
         super(type, pos, state);
     }
 
-    // GT6CE 1.0.7 requires a condition on every input part. The reactor instead spends KU
+    // GT6CE 1.0.10 requires a condition on every input part. The reactor instead spends KU
     // together with the other utilities, after the complete batch preflight.
     @Inject(method = "drainCondition", at = @At("HEAD"), cancellable = true)
     private void ssite$variableDrive(CallbackInfo ci) {

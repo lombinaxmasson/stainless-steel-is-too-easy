@@ -1,6 +1,6 @@
 # Stainless Steel is Too Easy
 
-GregTech 6 Community Edition 的化工向附属。模组 id `ssite`，依赖 GT6CE（模组 id `gt6ce`），支持 Forge 1.20.1（Java 17）与 NeoForge 1.21.1（Java 21）。当前为 alpha 预览版 `0.1.0-alpha.1`，配方、注册 ID 与接口仍可能变动，不保证存档兼容。
+GregTech 6 Community Edition 的化工向附属。模组 id `ssite`，依赖 GT6CE 1.0.10 或更新版（模组 id `gt6ce`），支持 Forge 1.20.1（Java 17）与 NeoForge 1.21.1（Java 21）。当前为 alpha 预览版 `0.1.0-alpha.1`，配方、注册 ID 与接口仍可能变动，不保证存档兼容。
 
 ## 内容
 
@@ -25,6 +25,12 @@ GregTech 6 Community Edition 的化工向附属。模组 id `ssite`，依赖 GT6
 
 执行 `.\scripts\build.ps1 materialReport` 会为两端生成完整内容索引。打开 `forge/build/reports/material-uses/reference.html` 或 `neoforge/build/reports/material-uses/reference.html`，可查机器、结构件、普通物品和逐条配方。同目录的 `index.html` 可查材料、流体、形态和消费关系。生成说明见[编译与检查](#编译与检查)。
 
+**从 GT6CE 1.0.7 升级**　请先备份世界并保留旧版模组。在旧环境中完成湿法反应槽的在制批次，处理掉硫酸铝粉、氯金酸粉和钍瑞铌合金碎矿库存。新版宿主不再生成这些物品，没有自动转换脚本。
+
+- 澄清每批 4,000 mB 水或污水，可投 1 份明矾粉，或改接 1,000 mB 液态硫酸铝。
+- 溶金和还原之间改用流体管线。每批 2 份粗金经 12,000 mB 氯金酸还原出 2 份金粉。溶金和还原分别占用三个输出罐和三个输入罐，管线仍接机器原有的流体输出面和输入面。
+- 钍瑞铌走元素矿或化合物路线。合金的六种碎矿入口已移除，成品回炉不变。
+
 **改接旧产线**　附属已将原来挂在 GT6CE 1.0.7 的 `gt.recipe.calciner` 上的 108 条声明全部改接。升级前请备份存档、完成在制批次并排空槽罐。还原炉和原不锈钢工艺炉保留原方块与配方表 ID，后者现名气氛炉，增加第三个出液罐。移出的配方需要重接设备和动力。没有自动迁移在制批次或管线的脚本。
 
 **旧存档提示**　光纤状态探头和超净间控制器不再接收 EU。加载旧存档时，这两台设备曾吸收的闲置 EU 会清零。通风单元和温控机仍需供电。
@@ -48,19 +54,19 @@ $env:JAVA_HOME = $env:JAVA17_HOME
 
 ## GT6CE SDK
 
-编译使用 GT6CE addon SDK，结构、能量和工具集成还需要两端对应版本的完整 GT6CE jar。默认在 `../GregTech6CommunityEdition/GregTech6` 查找，其他位置用 `-Pgt6ceDir=` 指定。先在 GregTech6 根目录构建 API 与 SDK：
+当前以 GT6CE 标签 `v1.0.10` 和 addon SDK `1.17.0` 为基准。结构、能量和工具集成还需要两端对应版本的完整 GT6CE jar。默认在 `../GregTech6CommunityEdition/GregTech6` 查找，其他位置用 `-Pgt6ceDir=` 指定。先在 GregTech6 根目录构建 API、SDK 与运行时：
 
 ```powershell
-.\gradlew.bat :api:assemble :minecraft:1.20.1-forge:addonSdkJar :minecraft:1.21.1-neoforge:addonSdkJar
+.\gradlew.bat :api:jar :minecraft:1.20.1-forge:addonSdkJar :minecraft:1.21.1-neoforge:addonSdkJar :minecraft:1.20.1-forge:distributionJar :minecraft:1.21.1-neoforge:jar
 ```
 
-产物在 `api/common/build/libs/` 与各版本的 `build/addon-sdk/` 下，也可以复制进 `libs/`（优先于旁边的检出）。升级 GT6CE 时改 `gradle.properties` 的 `gt6ce_version` 与 `gt6ce_api_version`，再运行：
+产物在 `api/common/build/libs/` 与各版本的 `build/addon-sdk/`、`build/libs/` 下，也可以复制进 `libs/`（优先于旁边的检出）。升级 GT6CE 时改 `gradle.properties` 的 `gt6ce_version` 与 `gt6ce_api_version`，再运行下方脚本。若 GT6CE 检出位置不同，运行脚本前先将 `$env:GT6CE_DIR` 设为 GregTech6 根目录。
 
 ```powershell
 .\scripts\update-gt.ps1
 ```
 
-IDE 里可以把 `core/src/api/java` 和 `multiversion/src/api/java` 挂到 SDK jar 上当源码。
+IDE 里可以把 `api/common/src/main/java` 和 `api/minecraft/src/main/java` 挂到 SDK jar 上当源码。
 
 ## 编译与检查
 
@@ -287,7 +293,7 @@ Forge 发行 jar 是 SRG，开发运行会用 `fg.deobf` 转回 Mojang 名。在
 
 ## 美术资源
 
-用 Python 3.9 或更新版运行 `python scripts/process_machine_assets.py`，重新生成专用配方机的模型、方块状态与正面像素画。43 个型号共用 GT6CE 1.0.7 的机壳、方形物品口、圆形流体口与底面动力接口。机壳跟随宿主材质着色，各工艺有一张待机正面和一组四帧工作动画。钢制还原炉的早期外观已归档。
+用 Python 3.9 或更新版运行 `python scripts/process_machine_assets.py`，重新生成专用配方机的模型、方块状态与正面像素画。43 个型号共用 GT6CE 1.0.10 的机壳、方形物品口、圆形流体口与底面动力接口。机壳跟随宿主材质着色，各工艺有一张待机正面和一组四帧工作动画。钢制还原炉的早期外观已归档。
 
 本地美术源文件和预览保存在忽略目录 `art/`。游戏使用的模型、方块状态和贴图位于 `common/src/main/resources/assets/ssite/`。
 

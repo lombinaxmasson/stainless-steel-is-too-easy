@@ -1,7 +1,6 @@
 package com.lombinaxmasson.ssite.material;
 
 import gregtech.api.addon.material.MaterialDeclaration;
-import gregtech.api.addon.material.MaterialFormRequest;
 
 import java.util.List;
 
@@ -14,7 +13,7 @@ import java.util.List;
  * pour from being reachable straight from a green shell.</p>
  *
  * <p>Every solid form declares {@code polymer()} only to unlock the generated {@code plate} form
- * through {@link MaterialFormRequest}; the feature has no other effect on ceramic or metal parts.</p>
+ * through {@link MaterialForm}; the feature has no other effect on ceramic or metal parts.</p>
  */
 public final class InvestmentCastingMaterials {
     public static final List<MaterialDeclaration> MATERIALS = List.of(
@@ -41,13 +40,13 @@ public final class InvestmentCastingMaterials {
                     .displayName("Precision Casting").color(0x8C8C94).chemicalFormula("M")
                     .meltingPointKelvin(1800).boilingPointKelvin(3000).density(8.0F).polymer().build());
 
-    public static final List<MaterialFormRequest> FORMS = List.of(
-            new MaterialFormRequest("PatternWax", "plate"),
-            new MaterialFormRequest("WaxPattern", "plate"),
-            new MaterialFormRequest("CeramicShell", "plate"),
-            new MaterialFormRequest("FiredCeramicShell", "plate"),
-            new MaterialFormRequest("AsCastPart", "plate"),
-            new MaterialFormRequest("PrecisionCasting", "plate"));
+    public static final List<MaterialForm> FORMS = List.of(
+            new MaterialForm("PatternWax", "plate"),
+            new MaterialForm("WaxPattern", "plate"),
+            new MaterialForm("CeramicShell", "plate"),
+            new MaterialForm("FiredCeramicShell", "plate"),
+            new MaterialForm("AsCastPart", "plate"),
+            new MaterialForm("PrecisionCasting", "plate"));
 
     private InvestmentCastingMaterials() {}
 }

@@ -3,10 +3,10 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "particle": "#case",
-    "case": "gt6ce:block/machines/basicmachines/roaster/colored/front",
-    "up": "gt6ce:block/machines/basicmachines/electrolyzer/overlay/top",
-    "east": "gt6ce:block/machines/basicmachines/mixer/overlay/top",
-    "west": "gt6ce:block/machines/basicmachines/roaster/overlay/top"
+    "case": "gt6ce:block/machines/casing/hull",
+    "up": "gt6ce:block/machines/shared_overlay/autoclave_overlay_left",
+    "east": "gt6ce:block/machines/shared_overlay/autoclave_overlay_bottom",
+    "west": "gt6ce:block/machines/shared_overlay/autoclave_overlay_back"
   },
   "elements": [
     {

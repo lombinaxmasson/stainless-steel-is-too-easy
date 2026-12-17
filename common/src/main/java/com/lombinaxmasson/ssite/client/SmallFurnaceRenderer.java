@@ -150,7 +150,7 @@ public final class SmallFurnaceRenderer implements BlockEntityRenderer<BlockEnti
             tint = CrucibleContentIcons.surfaceTint(material, appearance, level, surface);
             light = CrucibleContentIcons.surfaceLight(level, surface, view.getLong(MoltenPool.K_TEMP), packedLight);
         } else {
-            texture = CrucibleContentIcons.SOLID_GRAY_BASE;
+            texture = CrucibleContentIcons.solidGrayBase();
             tint = CrucibleContentIcons.solidGrayTint();
         }
         drawDisc(poseStack, buffers.getBuffer(RenderType.solid()),

@@ -1,6 +1,6 @@
 {
   "parent": "ssite:block/machine/basic/exotic_process_base",
   "textures": {
-    "front": "gt6ce:block/machines/basicmachines/crystallisationcrucible/overlay/front"
+    "front": "gt6ce:block/machines/shared_overlay/bath_overlay_back"
   }
 }

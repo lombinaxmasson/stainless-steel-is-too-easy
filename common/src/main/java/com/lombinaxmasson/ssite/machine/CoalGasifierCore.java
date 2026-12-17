@@ -4,7 +4,7 @@ import gregtech.api.addon.platform.AddonItems;
 import gregtech.api.addon.platform.BehaviorState;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
 import gregtech.api.addon.platform.AddonFluids;
-import gregtech.api.addon.material.GregTechMaterials;
+import gregtech.api.material.GregTechMaterials;
 import gregtech.engine.stack.StackCompat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;

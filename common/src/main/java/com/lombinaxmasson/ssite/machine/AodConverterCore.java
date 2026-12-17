@@ -1,7 +1,8 @@
 package com.lombinaxmasson.ssite.machine;
 
 import gregtech.api.energy.EnergyType;
-import gregtech.api.addon.material.GregTechMaterials;
+import gregtech.api.material.GregTechMaterials;
+import gregtech.api.material.property.MaterialProperties;
 import gregtech.api.addon.platform.AddonItems;
 import gregtech.api.addon.platform.BehaviorState;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBehaviorContext;
@@ -188,9 +189,10 @@ public class AodConverterCore extends MoltenPool {
 
     private static long molybdenumMeltK() {
         if (molybdenumMeltK > 0) return molybdenumMeltK;
-        GregTechMaterials.Material material = material("Molybdenum");
-        if (!material.valid()) return MOLYBDENUM_K;
-        molybdenumMeltK = Math.max(material.meltingPoint(), MOLYBDENUM_K);
+        var point = GregTechMaterials.find("Molybdenum")
+                .flatMap(material -> material.property(MaterialProperties.MELTING_POINT));
+        if (point.isEmpty()) return MOLYBDENUM_K;
+        molybdenumMeltK = Math.max(point.get(), MOLYBDENUM_K);
         return molybdenumMeltK;
     }
 }

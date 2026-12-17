@@ -8,26 +8,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1] / "common/src/main"
 ASSETS = ROOT / "resources/assets/ssite"
 SOURCE = ROOT / "java/com/lombinaxmasson/ssite/machine/ProcessMachines.java"
-HOST = "gt6ce:block/machines/basicmachines/"
+HOST = "gt6ce:block/machines/"
 MODEL = "ssite:block/machine/basic/"
 TEMPLATE = "ssite:block/machine/process/"
 PANEL = "ssite:block/machine/process/"
 FACES = ("north", "east", "south", "west", "up", "down")
 
-# GT6CE 1.0.7, OriginalBasicMachineFaces. A north-facing machine's left inlet is on the east.
+# GT6CE 1.0.10 shares identical textures across machines. A north-facing left inlet is on the east.
 # Square sockets carry solids, circular sockets carry fluids. Keep unused walls bare.
 PORTS = {
-    "up": "electrolyzer/overlay/top",
-    "south": "roaster/overlay/right",
-    "east": "mixer/overlay/top",
-    "west": "roaster/overlay/top",
+    "up": "autoclave_overlay_left",
+    "south": "autoclave_overlay_right",
+    "east": "autoclave_overlay_bottom",
+    "west": "autoclave_overlay_back",
 }
+# Casing, idle overlay, running/active overlay.
 POWER = {
-    "HU": ("roaster", "bottom"),
-    "RU": ("mixer", "bottom"),
-    "EU": ("electrolyzer", "bottom"),
-    "KU": ("press", "top"),
-    "LU": ("laserengraver", "top"),
+    "HU": ("hull", "catalyticcracker_overlay_bottom", "crystallisationcrucible_overlay_active_bottom"),
+    "RU": ("burnmixer_colored_bottom", "burnmixer_overlay_bottom", "burnmixer_overlay_bottom"),
+    "EU": ("hull", "autocrafter_overlay_bottom", "autocrafter_overlay_active_bottom"),
+    "KU": ("hull", "compressor_overlay_left", "compressor_overlay_left"),
+    "LU": ("hull", "laserengraver_overlay_top", "laserengraver_overlay_active_top"),
 }
 
 # The inner opening is twelve pixels wide. Its height and position follow the working part.
@@ -302,7 +303,7 @@ def write(path, body):
 
 
 def template(ports):
-    # MaterialBlockBakedModel in GT6CE 1.0.7 tints the colored layer and leaves overlays literal.
+    # MaterialBlockBakedModel in GT6CE 1.0.10 tints the colored layer and leaves overlays literal.
     # Keep the UV origin fixed when lifting a decal slightly off its mounting face.
     def layer(faces, casing):
         result = {}
@@ -316,18 +317,18 @@ def template(ports):
         return {"from": [-d] * 3, "to": [16 + d] * 3, "faces": result}
 
     return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
-            "textures": {"particle": "#case", "case": HOST + "roaster/colored/front",
-                         **{side: HOST + PORTS[side] for side in ports}},
+            "textures": {"particle": "#case", "case": HOST + "casing/hull",
+                         **{side: HOST + "shared_overlay/" + PORTS[side] for side in ports}},
             "elements": [layer(FACES, True), layer(["north", "down", *ports], False)]}
 
 
 def models(machine, family, power, layout):
-    donor, side = POWER[power]
+    casing, idle, running = POWER[power]
     states = {}
-    for suffix, variant in (("", "overlay"), ("_running", "overlay_running"), ("_active", "overlay_active")):
+    for suffix in ("", "_running", "_active"):
         front = PANEL + ("overlay_active" if suffix == "_active" else "overlay") + "/" + family
-        textures = {"north": front, "socket": HOST + donor + "/colored/" + side,
-                    "down": HOST + donor + "/" + variant + "/" + side}
+        textures = {"north": front, "socket": HOST + "casing/" + casing,
+                    "down": HOST + "shared_overlay/" + (running if suffix else idle)}
         write(ASSETS / f"models/block/machine/basic/{machine}{suffix}.json",
               {"parent": TEMPLATE + layout, "render_type": "minecraft:cutout", "textures": textures})
     for rotation, facing in enumerate(("north", "east", "south", "west")):

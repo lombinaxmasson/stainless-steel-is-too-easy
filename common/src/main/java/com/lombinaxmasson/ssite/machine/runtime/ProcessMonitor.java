@@ -44,7 +44,7 @@ final class ProcessMonitor {
             set(PROCESS_INTERLOCK, s, captured, fluid.getAmount());
             if (++captured == 2) break;
         }
-        for (int i = 0; i < machine.recipeMap().mInputItemsCount; i++) {
+        for (int i = 0; i < machine.recipeMap().itemInputSlots; i++) {
             var stack = machine.inventory().getStackInSlot(i);
             if (stack.isEmpty()) continue;
             s.setString(ITEM, BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
@@ -110,8 +110,8 @@ final class ProcessMonitor {
         if (machine.isEnergyOverloaded() || machine.isEnergyInsufficient()) return POWER;
         var map = machine.recipeMap();
         // Require clear outputs before the next batch, even if the preceding product could stack.
-        for (int i = 0; i < map.mOutputItemsCount; i++) {
-            if (!machine.inventory().getStackInSlot(map.mInputItemsCount + i).isEmpty()) return OUTPUT;
+        for (int i = 0; i < map.itemOutputSlots; i++) {
+            if (!machine.inventory().getStackInSlot(map.itemInputSlots + i).isEmpty()) return OUTPUT;
         }
         for (var tank : machine.getTanksOutput()) if (tank.getAmount() > 0) return OUTPUT;
         if (machine.recipeDetails() != null) return WORK;
@@ -129,7 +129,7 @@ final class ProcessMonitor {
         }
         String item = s.getString(ITEM);
         int count = 0;
-        for (int i = 0; i < map.mInputItemsCount; i++) {
+        for (int i = 0; i < map.itemInputSlots; i++) {
             ItemStack stack = machine.inventory().getStackInSlot(i);
             if (item.isEmpty() ? i == 0 : item.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()))
                 count += stack.getCount();

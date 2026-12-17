@@ -105,7 +105,7 @@ public final class LargeProcessReactorStructure {
             if (tier != ReactorTier.IV) parts.add(part(lining(tier), tier).build());
             parts.add(part(euIn(tier), tier).build());
             long limit = tier.kineticLimit();
-            // GT6CE 1.0.7 requires a positive condition. ProcessReactorDriveMixin lets the recipe debit it.
+            // GT6CE 1.0.10 requires a positive condition. ProcessReactorDriveMixin lets the recipe debit it.
             parts.add(part(kuIn(tier), tier).energyInput(EnergyInput.builder(EnergyType.KU, limit)
                     .range(1, limit).faces(MachineFace.FRONT).capacity(2 * limit).build())
                     .condition(KU_PER_TICK).build());

@@ -133,7 +133,7 @@ final class FirstProductTests {
     private static Map<String, Capacity> equipment() {
         Map<String, Capacity> maps = new HashMap<>();
         for (var spec : MachineRecipeMapDefinitions.all()) {
-            int supply = switch (spec.mNameInternal) {
+            int supply = switch (spec.internalName) {
                 case "gt.recipe.autoclave", "gt.recipe.bath" -> 1;
                 case "gt.recipe.catalyticcracking", "gt.recipe.steamcracking", "gt.recipe.crystallisationcrucible",
                         "gt.recipe.cutter", "gt.recipe.distillery", "gt.recipe.drying", "gt.recipe.freezer",
@@ -145,9 +145,9 @@ final class FirstProductTests {
                 default -> 0;
             };
             if (supply > 0) {
-                maps.put(spec.mNameInternal, new Capacity(spec.mInputItemsCount, spec.mOutputItemsCount,
-                        spec.mInputFluidCount, spec.mOutputFluidCount, spec.mMinimalInputItems,
-                        spec.mMinimalInputFluids, spec.mMinimalInputs, supply));
+                maps.put(spec.internalName, new Capacity(spec.itemInputSlots, spec.itemOutputSlots,
+                        spec.fluidInputTanks, spec.fluidOutputTanks, spec.minimumItemInputs,
+                        spec.minimumFluidInputs, spec.minimumInputs, supply));
             }
         }
         return maps;

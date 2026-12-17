@@ -8,7 +8,8 @@ import gregtech.content.block.machine.MultiblockPortBlock;
 import gregtech.content.blockentity.machine.LargeGasTurbineControllerBlockEntity;
 import gregtech.content.blockentity.machine.MultiblockPortBlockEntity;
 import gregtech.content.multiblock.AxialStructureTransform;
-import gregtech.content.multiblock.GasTurbineDefinitions;
+import gregtech.content.multiblock.OriginalGeneratorParameters;
+import gregtech.content.registry.GTMultiblocks;
 import gregtech.content.multiblock.TurbineStructure;
 import gregtech.engine.material.GTMaterialRegistry;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -48,8 +49,8 @@ public final class LargeGasTurbineRenderer {
     }
 
     private static final class WallBlocks {
-        private static final Set<Block> ALL = GasTurbineDefinitions.GRADES.stream()
-                .map(GasTurbineDefinitions.Grade::wall).collect(Collectors.toUnmodifiableSet());
+        private static final Set<Block> ALL = OriginalGeneratorParameters.GRADES.stream()
+                .map(grade -> GTMultiblocks.findPart(grade.wallId()).get()).collect(Collectors.toUnmodifiableSet());
     }
 
     private final MeshSink sink;
@@ -83,7 +84,7 @@ public final class LargeGasTurbineRenderer {
         return entity instanceof MultiblockPortBlockEntity part
                 && part.getLevel() != null && part.getLevel().isClientSide && !part.isRemoved()
                 && part.sensorTarget() instanceof LargeGasTurbineControllerBlockEntity turbine
-                && usesObj(turbine) && turbine.grade().accepts(part.getBlockState().getBlock())
+                && usesObj(turbine) && part.getBlockState().is(GTMultiblocks.findPart(turbine.grade().wallId()).get())
                 && bounds(turbine.getBlockPos(), turbine.front()).contains(part.getBlockPos().getCenter());
     }
 

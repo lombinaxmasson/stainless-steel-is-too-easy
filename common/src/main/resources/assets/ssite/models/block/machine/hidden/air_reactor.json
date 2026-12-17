@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "ssite:machine/air_reactor"
+    "particle": "gt6ce:block/machines/casing/hull"
   }
 }

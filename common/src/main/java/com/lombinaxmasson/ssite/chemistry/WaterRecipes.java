@@ -74,13 +74,15 @@ public final class WaterRecipes {
     private static void clarifiedWater() {
         for (String source : new String[]{"Water", "GenLiquid_DirtyWater"}) {
             String label = source.equals("GenLiquid_DirtyWater") ? "DirtyWater" : source;
-            for (String flocculant : new String[]{"Alum", "VitriolOfClay"}) {
-                row("ssite.recipe.hydrometallurgical_tank", "clarified/" + label + "/" + flocculant)
-                        .in(dust(flocculant, 1))
-                        .fluidIn(source, 4000)
-                        .fluidOut("GenLiquid_ClarifiedWater", 3600, "GenLiquid_Sludge", 400)
-                        .add(100, 32);
-            }
+            row("ssite.recipe.hydrometallurgical_tank", "clarified/" + label + "/Alum")
+                    .in(dust("Alum", 1))
+                    .fluidIn(source, 4000)
+                    .fluidOut("GenLiquid_ClarifiedWater", 3600, "GenLiquid_Sludge", 400)
+                    .add(100, 32);
+            row("ssite.recipe.hydrometallurgical_tank", "clarified/" + label + "/VitriolOfClay")
+                    .fluidIn(source, 4000, "GenLiquid_VitriolOfClay", 1000)
+                    .fluidOut("GenLiquid_ClarifiedWater", 3600, "GenLiquid_Sludge", 400)
+                    .add(100, 32);
         }
     }
 

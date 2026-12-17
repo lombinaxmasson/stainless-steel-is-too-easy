@@ -150,16 +150,15 @@ public final class BaseMetalRecipes {
                 .fluidIn("GenLiquid_SilverNitrateSolution", 2000)
                 .fluidOut("GenLiquid_DirtyWater", 1000)
                 .add(160, 48);
+        // GT6CE 1.0.10 GTChemRecipes.auric uses six liquid units per gold unit.
         row("ssite.recipe.hydrometallurgical_tank", "m7/gold-dissolve")
                 .in(dust("CrudeGold", 2))
-                .out(dust("ChloroauricAcid", 2))
                 .fluidIn("GenLiquid_NitricAcid", 2000, "GenGas_HydrochloricAcid", 6000)
-                .fluidOut("GenGas_NitrogenMonoxide", 1000, "DistW", 2000)
+                .fluidOut("GenGas_NitrogenMonoxide", 1000, "DistW", 2000, "GenLiquid_ChloroauricAcid", 12000)
                 .add(240, 64);
         row("ssite.recipe.hydrometallurgical_tank", "m7/gold-reduction")
-                .in(dust("ChloroauricAcid", 2))
                 .out(dust("Gold", 2))
-                .fluidIn("GenGas_SulfurDioxide", 3000, "DistW", 6000)
+                .fluidIn("GenGas_SulfurDioxide", 3000, "DistW", 6000, "GenLiquid_ChloroauricAcid", 12000)
                 .fluidOut("GenLiquid_SulfuricAcid", 3000, "GenGas_HydrochloricAcid", 8000)
                 .add(240, 64);
     }

@@ -12,7 +12,7 @@ import java.util.List;
 import static com.lombinaxmasson.ssite.chemistry.RecipeRegistration.material;
 
 /**
- * GT6CE 1.0.7 {@code RecipeMap.containsInput(...)} ignores display fluids and
+ * GT6CE 1.0.10 {@code RecipeMap.containsInput(...)} ignores display fluids and
  * {@code RecipeMap.findRecipe(...)} checks static rows before dynamic providers.
  * Both nickel routes need indexed inputs and a decision at lookup time.
  */
@@ -47,11 +47,11 @@ final class NickelElectrolysis {
 
     private static Recipe batch(AddonRecipes.Line line) {
         int[] chances = line.outputChances();
-        var recipe = new Recipe(line.itemInputs(), line.itemOutputs(), null,
+        var recipe = new Recipe(line.itemInputs(), line.itemOutputs(),
                 chances == null ? null : Arrays.stream(chances).asLongStream().toArray(),
                 line.fluidInputs(), line.fluidOutputs(), line.duration(), line.energyPerTick(), line.special())
                 .withCatalystInputs(line.keptInputs());
-        recipe.mCanBeBuffered = false;
+        recipe.canBeBuffered = false;
         return recipe;
     }
 }

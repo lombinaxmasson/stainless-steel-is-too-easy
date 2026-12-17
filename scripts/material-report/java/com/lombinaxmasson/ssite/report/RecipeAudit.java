@@ -197,7 +197,7 @@ public final class RecipeAudit {
         for (MapCount map : maps) {
             if (map.map().equals("gt.recipe.calciner") && map.executable() > 0)
                 diagnostics.add("gt.recipe.calciner 有 " + map.executable()
-                        + " 条非展示声明，GT6CE 1.0.7 中读取此表的可放置设备仍待核对。");
+                        + " 条非展示声明，需核对当前宿主是否有可放置的设备读取此表。");
         }
         if (!catalog.diagnostics().isEmpty())
             diagnostics.add("材料报告另有 " + catalog.diagnostics().size() + " 条覆盖提示，见材料报告");

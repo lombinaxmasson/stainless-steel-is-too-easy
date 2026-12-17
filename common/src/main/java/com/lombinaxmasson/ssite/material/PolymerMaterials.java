@@ -1,7 +1,6 @@
 package com.lombinaxmasson.ssite.material;
 
 import gregtech.api.addon.material.MaterialDeclaration;
-import gregtech.api.addon.material.MaterialFormRequest;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -472,9 +471,9 @@ public final class PolymerMaterials {
                     .displayName("Dicyandiamide").color(0xF0F0E8).chemicalFormula("C2H4N4")
                     .meltingPointKelvin(482).density(1.40F).dust().build());
 
-    public static final List<MaterialFormRequest> FORMS = buildForms();
+    public static final List<MaterialForm> FORMS = buildForms();
 
-    private static List<MaterialFormRequest> buildForms() {
+    private static List<MaterialForm> buildForms() {
         String[] polymers = {
                 "Polypropylene", "Polycarbonate", "Bakelite",
                 "UltraHighMolecularWeightPolyethylene", "PolyvinylAlcohol",
@@ -488,13 +487,13 @@ public final class PolymerMaterials {
                 "UltraHighMolecularWeightPolyethylene", "PolyethyleneTerephthalate", "Polycaprolactam",
                 "Polyacrylonitrile", "CarbonFiber", "Nomex", "Kevlar", "GlassFiber",
                 "OxidizedPolyacrylonitrile", "PolyhexamethyleneAdipamide"};
-        var forms = new ArrayList<MaterialFormRequest>();
+        var forms = new ArrayList<MaterialForm>();
         for (String material : polymers) {
-            forms.add(new MaterialFormRequest(material, "plate"));
-            forms.add(new MaterialFormRequest(material, "foil"));
+            forms.add(new MaterialForm(material, "plate"));
+            forms.add(new MaterialForm(material, "foil"));
         }
         for (String material : wires) {
-            forms.add(new MaterialFormRequest(material, "wireFine"));
+            forms.add(new MaterialForm(material, "wireFine"));
         }
         return List.copyOf(forms);
     }

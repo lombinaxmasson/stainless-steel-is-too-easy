@@ -10,12 +10,13 @@ import com.lombinaxmasson.ssite.chemistry.ChemistryRecipes;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.ItemKind;
 import com.lombinaxmasson.ssite.chemistry.RecipeDeclaration.ItemRef;
+import com.lombinaxmasson.ssite.material.SsiteMaterials;
 import gregtech.api.addon.machine.AddonMachineContributor;
 import gregtech.api.addon.material.AddonMaterialContributor;
 import gregtech.api.addon.material.MaterialDeclaration;
-import gregtech.api.addon.material.MaterialFormRequest;
 import gregtech.api.addon.material.PrefixDeclaration;
 import gregtech.api.addon.pipe.FluidPipeDeclaration;
+import gregtech.api.addon.recipe.AddonCrucibleContributor;
 import gregtech.api.addon.recipe.CrucibleReactionDeclaration;
 
 import java.io.IOException;
@@ -72,13 +73,13 @@ public final class MaterialReport {
     public static Catalog collect(Path repository, String platform) throws Exception {
         List<String> diagnostics = new ArrayList<>();
         List<MaterialDeclaration> declarations = new ArrayList<>();
-        List<MaterialFormRequest> forms = new ArrayList<>();
         List<PrefixDeclaration> prefixes = new ArrayList<>();
         List<CrucibleReactionDeclaration> crucibles = new ArrayList<>();
         for (AddonMaterialContributor contributor : contributors(repository, AddonMaterialContributor.class)) {
             declarations.addAll(contributor.materials());
-            forms.addAll(contributor.forms());
             prefixes.addAll(contributor.prefixes());
+        }
+        for (var contributor : contributors(repository, AddonCrucibleContributor.class)) {
             crucibles.addAll(contributor.crucibleReactions());
         }
         List<FluidPipeDeclaration> pipes = new ArrayList<>();
@@ -87,12 +88,12 @@ public final class MaterialReport {
         }
         List<RecipeDeclaration> recipes = ChemistryRecipes.declarations();
         Map<String, MutableRow> rows = buildRows(declarations, recipes);
-        for (MaterialFormRequest form : forms) {
+        for (var form : SsiteMaterials.forms()) {
             material(rows, form.materialName()).forms.add("声明形态 " + form.prefixName());
         }
         for (PrefixDeclaration prefix : prefixes) {
-            for (String material : prefix.materials()) {
-                material(rows, material).forms.add("声明前缀 " + prefix.name());
+            for (var material : prefix.materials()) {
+                material(rows, material.name()).forms.add("声明前缀 " + prefix.name());
             }
         }
         int crucibleIndex = 0;
@@ -100,7 +101,7 @@ public final class MaterialReport {
             String id = "crucible/" + (++crucibleIndex) + "/" + reaction.output();
             List<String> outputs = List.of(reaction.output() + " × " + reaction.yield() + "（比例）");
             Evidence evidence = new Evidence("crucible", id, "坩埚合金声明", outputs,
-                    RESOURCE_ROOT + "META-INF/services/" + AddonMaterialContributor.class.getName(), false);
+                    RESOURCE_ROOT + "META-INF/services/" + AddonCrucibleContributor.class.getName(), false);
             material(rows, reaction.output()).producers.add(evidence);
             for (var part : reaction.parts()) material(rows, part.material()).uses.add(evidence);
         }

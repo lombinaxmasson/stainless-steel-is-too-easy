@@ -1,10 +1,12 @@
 package com.lombinaxmasson.ssite.material;
 
 import gregtech.api.addon.material.AddonMaterialContributor;
+import gregtech.api.addon.material.MaterialRegistrar;
+import gregtech.api.addon.recipe.AddonCrucibleContributor;
+import gregtech.api.addon.worldgen.AddonWorldgenContributor;
 import gregtech.api.addon.recipe.CrucibleReactionDeclaration;
 import gregtech.api.addon.recipe.CrucibleReactionRemoval;
 import gregtech.api.addon.material.MaterialDeclaration;
-import gregtech.api.addon.material.MaterialFormRequest;
 import gregtech.api.addon.material.PrefixDeclaration;
 import gregtech.api.addon.worldgen.OreVeinDeclaration;
 import gregtech.api.addon.material.SmeltingTargetRemoval;
@@ -16,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Material declarations. GregTech loads this through ServiceLoader while materials are still open. */
-public final class SsiteMaterials implements AddonMaterialContributor {
+public final class SsiteMaterials implements AddonMaterialContributor, AddonCrucibleContributor, AddonWorldgenContributor {
     private static final String[] CREATIVE_PREFIXES = {
             "dust", "dustSmall", "dustTiny", "plate", "foil", "wireFine", "ingot", "crystalBoule", "wafer",
             "die", "chip", "hose", "laserRodBlank", "laserRodPolished", "laserRod",
@@ -272,11 +274,15 @@ public final class SsiteMaterials implements AddonMaterialContributor {
     }
 
     @Override
-    public List<MaterialFormRequest> forms() {
+    public void materialInfo(MaterialRegistrar registrar) {
+        for (MaterialForm form : forms()) registrar.registerForm(form.materialName(), form.prefixName());
+    }
+
+    public static List<MaterialForm> forms() {
         var forms = new ArrayList<>(List.of(
-                new MaterialFormRequest("CelluloseAcetate", "plate"),
-                new MaterialFormRequest("CelluloseAcetate", "foil"),
-                new MaterialFormRequest("PhotomaskPlate", "plate")));
+                new MaterialForm("CelluloseAcetate", "plate"),
+                new MaterialForm("CelluloseAcetate", "foil"),
+                new MaterialForm("PhotomaskPlate", "plate")));
         forms.addAll(PolymerMaterials.FORMS);
         forms.addAll(PackagingMaterials.FORMS);
         forms.addAll(AdvancedSemiconductorMaterials.FORMS);

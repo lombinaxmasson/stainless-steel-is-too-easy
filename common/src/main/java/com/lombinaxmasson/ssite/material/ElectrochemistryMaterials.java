@@ -1,7 +1,6 @@
 package com.lombinaxmasson.ssite.material;
 
 import gregtech.api.addon.material.MaterialDeclaration;
-import gregtech.api.addon.material.MaterialFormRequest;
 
 import java.util.List;
 
@@ -13,7 +12,7 @@ import java.util.List;
  * two item inputs and has no fluid output, so a slurry fluid could not be coated on a foil there.</p>
  *
  * <p>Sheet and plate parts declare {@code polymer()} only to unlock the generated {@code foil} and
- * {@code plate} forms through {@link MaterialFormRequest}; the feature has no other effect.</p>
+ * {@code plate} forms through {@link MaterialForm}; the feature has no other effect.</p>
  */
 public final class ElectrochemistryMaterials {
     public static final List<MaterialDeclaration> MATERIALS = List.of(
@@ -58,13 +57,13 @@ public final class ElectrochemistryMaterials {
                     .displayName("Vanadium Electrolyte").color(0x3E5FA8).chemicalFormula("VOSO4·H2SO4")
                     .meltingPointKelvin(270).boilingPointKelvin(400).density(1.35F).liquid().build());
 
-    public static final List<MaterialFormRequest> FORMS = List.of(
-            new MaterialFormRequest("CathodeSheet", "foil"),
-            new MaterialFormRequest("AnodeSheet", "foil"),
-            new MaterialFormRequest("PolyolefinSeparator", "foil"),
-            new MaterialFormRequest("CarbonPaper", "foil"),
-            new MaterialFormRequest("MembraneElectrodeAssembly", "plate"),
-            new MaterialFormRequest("BipolarPlate", "plate"));
+    public static final List<MaterialForm> FORMS = List.of(
+            new MaterialForm("CathodeSheet", "foil"),
+            new MaterialForm("AnodeSheet", "foil"),
+            new MaterialForm("PolyolefinSeparator", "foil"),
+            new MaterialForm("CarbonPaper", "foil"),
+            new MaterialForm("MembraneElectrodeAssembly", "plate"),
+            new MaterialForm("BipolarPlate", "plate"));
 
     private ElectrochemistryMaterials() {}
 }

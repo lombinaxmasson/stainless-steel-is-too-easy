@@ -5,7 +5,6 @@
 package com.lombinaxmasson.ssite.machine.runtime;
 
 import gregtech.api.addon.AddonLimits;
-import gregtech.api.addon.AddonNames;
 import gregtech.api.addon.AuxiliaryEnergy;
 import gregtech.api.energy.EnergyInput;
 import gregtech.api.energy.EnergyOutput;
@@ -57,6 +56,9 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
                                 List<Toggle> toggles, Progress progress, List<String> recipeMaps,
                                 MachineIo io, MachineFace gasValve, boolean signalOutput,
                                 List<String> clientState) {
+    private static final Pattern MACHINE_TYPE = Pattern.compile("[a-z0-9_]+");
+    private static final Pattern TEXTURE = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+\\.png");
+    private static final Pattern RECIPE_MAP = Pattern.compile("[a-z0-9_.]+");
     private static final Pattern BLOCK_ENTITY_PATH = Pattern.compile("[a-z0-9_./-]{1,64}");
     static final Pattern STATE_KEY = Pattern.compile("[a-z0-9_.]{1,64}");
     private static final Pattern TRANSLATION_KEY = Pattern.compile("[a-z0-9_.]+");
@@ -74,6 +76,10 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
     private static final int DEFAULT_PROGRESS_X = 80;
     private static final int DEFAULT_PROGRESS_Y = 35;
 
+    private static boolean matches(Pattern pattern, String value) {
+        return value != null && pattern.matcher(value).matches();
+    }
+
     public MachineDefinition {
         if (casing == null) throw new IllegalArgumentException("Missing casing");
         if (io != null) {
@@ -85,7 +91,7 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
         }
         String id = casing.id();
         String machineType = casing.machineType() == null ? id : casing.machineType();
-        if (!AddonNames.matches(AddonNames.MACHINE_TYPE, machineType))
+        if (!matches(MACHINE_TYPE, machineType))
             throw new IllegalArgumentException("Invalid machine type for " + id + ": " + machineType
                     + (casing.machineType() == null
                             ? "; call machineType(...) when the id is not a valid machine type" : ""));
@@ -102,19 +108,19 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
         if (blockEntityId == null)
             throw new IllegalArgumentException(
                     "Missing block entity id for " + id + "; pass an empty string to derive one");
-        if (!blockEntityId.isEmpty() && !AddonNames.matches(BLOCK_ENTITY_PATH, blockEntityId))
+        if (!blockEntityId.isEmpty() && !matches(BLOCK_ENTITY_PATH, blockEntityId))
             throw new IllegalArgumentException("Invalid block entity id for " + id + ": " + blockEntityId);
         if (guiWidth < MIN_GUI_WIDTH || guiWidth > MAX_GUI_WIDTH
                 || guiHeight < MIN_GUI_HEIGHT || guiHeight > MAX_GUI_HEIGHT)
             throw new IllegalArgumentException("Invalid gui size for " + id + ": "
                     + guiWidth + "x" + guiHeight);
-        if (!AddonNames.matches(AddonNames.TEXTURE, gui))
+        if (!matches(TEXTURE, gui))
             throw new IllegalArgumentException("Invalid gui texture for " + id + ": " + gui);
         if (progress == null) throw new IllegalArgumentException("Missing progress for " + id);
         var seenMaps = new HashSet<String>();
         var mapNames = new ArrayList<String>();
         for (String name : recipeMaps) {
-            if (!AddonNames.matches(AddonNames.RECIPE_MAP, name))
+            if (!matches(RECIPE_MAP, name))
                 throw new IllegalArgumentException("Invalid recipe map for " + id + ": " + name);
             if (!seenMaps.add(name))
                 throw new IllegalArgumentException("Custom machine '" + id + "' repeats recipe map '" + name + "'");
@@ -132,7 +138,7 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
         var seenClientKeys = new HashSet<String>();
         var clientKeys = new ArrayList<String>();
         for (String key : clientState) {
-            if (!AddonNames.matches(STATE_KEY, key))
+            if (!matches(STATE_KEY, key))
                 throw new IllegalArgumentException("Invalid client state key for " + id + ": " + key);
             if (!seenClientKeys.add(key))
                 throw new IllegalArgumentException("Custom machine '" + id + "' repeats client state '" + key + "'");
@@ -146,7 +152,7 @@ public record MachineDefinition(MachineCasing casing, EnergyInput energy, Energy
                 throw new IllegalArgumentException("Invalid tank capacity for " + id);
         }
         for (Toggle toggle : toggles) {
-            if (!AddonNames.matches(TRANSLATION_KEY, toggle.translationKey()))
+            if (!matches(TRANSLATION_KEY, toggle.translationKey()))
                 throw new IllegalArgumentException("Invalid toggle key for " + id + ": " + toggle.translationKey());
         }
         var widgets = new ArrayList<Widget>();

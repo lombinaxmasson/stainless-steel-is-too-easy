@@ -1,7 +1,6 @@
 package com.lombinaxmasson.ssite.material;
 
 import gregtech.api.addon.material.MaterialDeclaration;
-import gregtech.api.addon.material.MaterialFormRequest;
 import gregtech.api.addon.material.PrefixDeclaration;
 import gregtech.api.material.GTValues;
 
@@ -74,10 +73,10 @@ public final class AdvancedSemiconductorMaterials {
                     .displayName("Advanced Lithography Program").color(0xD8E8F8).chemicalFormula("SiO2·Cr")
                     .meltingPointKelvin(1983).density(2.65F).build());
 
-    public static final List<MaterialFormRequest> FORMS = List.of(
-            new MaterialFormRequest(LEAD_FRAME, "plate"),
-            new MaterialFormRequest(DIE_ATTACHED, "plate"),
-            new MaterialFormRequest(BONDED, "plate"));
+    public static final List<MaterialForm> FORMS = List.of(
+            new MaterialForm(LEAD_FRAME, "plate"),
+            new MaterialForm(DIE_ATTACHED, "plate"),
+            new MaterialForm(BONDED, "plate"));
 
     /** One advanced wafer is half a material unit, matching the M9 wafer prefix. */
     public static final List<PrefixDeclaration> PREFIXES = List.of(

@@ -38,15 +38,13 @@ public final class ExoticMetallurgyRecipes {
                     .fluidIn("GenGas_HydrochloricAcid", 250)
                     .fluidOut("GenLiquid_DirtyWater", 250)
                     .add(160, 32);
-            for (String material : new String[]{"DuraniumElemental", "Duranium"}) {
-                row("ssite.recipe.hydrometallurgical_tank", "exotic/duranium-feed-" + material + "-" + prefix)
-                        .in(item(prefix, material, count))
-                        .out(material.equals("Duranium") ? item("dustTiny", "WetDuraniumFeed", 7)
-                                : dust("WetDuraniumFeed", 1))
-                        .fluidIn("GenLiquid_SulfuricAcid", 1000)
-                        .fluidOut("GenLiquid_DirtyWater", 1000)
-                        .add(200, 32);
-            }
+            // GT6CE 1.0.10 only defines crushed forms for the element, not the Dn7Mg alloy.
+            row("ssite.recipe.hydrometallurgical_tank", "exotic/duranium-feed-DuraniumElemental-" + prefix)
+                    .in(item(prefix, "DuraniumElemental", count))
+                    .out(dust("WetDuraniumFeed", 1))
+                    .fluidIn("GenLiquid_SulfuricAcid", 1000)
+                    .fluidOut("GenLiquid_DirtyWater", 1000)
+                    .add(200, 32);
         }
     }
 

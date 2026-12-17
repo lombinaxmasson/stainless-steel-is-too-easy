@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.List;
 
 /**
- * GT6CE 1.0.7 {@code CrucibleItemInput.parse} admits ores independently of recipe-map removals.
+ * GT6CE 1.0.10 {@code CrucibleItemInput.parse} admits ores independently of recipe-map removals.
  * Reject only unrefined feed here, leaving metal powders, ingots and recovered parts meltable.
  */
 @Mixin(targets = "gregtech.engine.machine.crucible.CrucibleItemInput", remap = false)

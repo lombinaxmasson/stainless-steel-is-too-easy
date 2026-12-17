@@ -10,7 +10,7 @@ import com.lombinaxmasson.ssite.machine.HeatTransportMachines;
 import com.lombinaxmasson.ssite.machine.ObjMultiblocks;
 import com.lombinaxmasson.ssite.machine.SsiteBehaviorMachines;
 import gregtech.content.blockentity.machine.PartFaces;
-import gregtech.api.machine.BasicMachineParameters;
+import gregtech.engine.machine.BasicMachineParameters;
 import gregtech.engine.multiblock.tracking.TrackedMultiblock;
 import gregtech.api.energy.EnergyTransfer;
 import gregtech.api.energy.EnergyType;
@@ -460,7 +460,7 @@ public class MachineBlockEntity extends BlockEntity implements EnergyBlock, Menu
                     gregtech.engine.multiblock.StructureOutputs.at(tracked, gregtech.api.multiblock.PortChannel.ENERGY_OUTPUT,
                             target, side, false), energyOutTag, size, packets);
         } else {
-            sent = gregtech.engine.energy.EnergyTransfer.insertEnergyInto(energyOutTag, side, size, packets, this, receiver);
+            sent = gregtech.engine.energy.EnergyTransfer.insertEnergyInto(energyOutTag, side, size, packets, receiver);
         }
         if (sent > 0) {
             stored -= Math.multiplyExact(magnitude, sent);

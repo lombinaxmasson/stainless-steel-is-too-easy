@@ -21,7 +21,7 @@ public final class SsiteAddon {
 
             @Override
             public void onRecipesReady(Context context) {
-                ChemistryRecipes.add(context);
+                ChemistryRecipes.add();
             }
         });
     }

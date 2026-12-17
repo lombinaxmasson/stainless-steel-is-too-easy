@@ -7,7 +7,7 @@ package com.lombinaxmasson.ssite.machine.runtime;
 import com.lombinaxmasson.ssite.machine.HeatTransportConnections;
 import com.lombinaxmasson.ssite.machine.HeatTransportMachines;
 import gregtech.content.block.machine.GTFacingMachineBlock;
-import gregtech.content.block.machine.MachineRotationType;
+import gregtech.engine.tool.MachineRotationType;
 import gregtech.api.addon.platform.AddonTool;
 import gregtech.api.addon.platform.AddonTools;
 import gregtech.engine.machine.MachineSpec;

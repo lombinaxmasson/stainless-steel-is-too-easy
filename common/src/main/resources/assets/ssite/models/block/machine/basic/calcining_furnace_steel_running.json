@@ -3,7 +3,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "north": "ssite:block/machine/process/overlay/calcining_furnace",
-    "socket": "gt6ce:block/machines/basicmachines/roaster/colored/bottom",
-    "down": "gt6ce:block/machines/basicmachines/roaster/overlay_running/bottom"
+    "socket": "gt6ce:block/machines/casing/hull",
+    "down": "gt6ce:block/machines/shared_overlay/crystallisationcrucible_overlay_active_bottom"
   }
 }

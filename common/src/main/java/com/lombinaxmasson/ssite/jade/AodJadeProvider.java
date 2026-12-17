@@ -6,7 +6,8 @@ import com.lombinaxmasson.ssite.machine.LargeAodStructure;
 import com.lombinaxmasson.ssite.machine.MoltenPool;
 import com.lombinaxmasson.ssite.machine.VarFurnaceCore;
 import com.lombinaxmasson.ssite.machine.runtime.MachineBlockEntity;
-import gregtech.api.addon.material.GregTechMaterials;
+import gregtech.api.material.GregTechMaterials;
+import gregtech.api.material.property.MaterialProperties;
 import gregtech.api.addon.platform.BehaviorState;
 import gregtech.api.addon.platform.PartClientView;
 import gregtech.api.material.GTValues;
@@ -138,16 +139,18 @@ public enum AodJadeProvider implements IBlockComponentProvider, IServerDataProvi
     }
 
     private static Component materialName(String name) {
-        var material = GregTechMaterials.find(name);
-        return material.valid()
-                ? Component.translatableWithFallback(material.translationKey(), name)
-                : Component.literal(name);
+        return GregTechMaterials.find(name)
+                .map(material -> Component.translatableWithFallback(material.info().translationKey(), name))
+                .orElseGet(() -> Component.literal(name));
     }
 
     private static Component phase(String name, long temperature) {
-        var material = GregTechMaterials.find(name);
-        String phase = !material.valid() || temperature < material.meltingPoint() ? "solid"
-                : temperature >= material.boilingPoint() ? "gas" : "molten";
+        String phase = GregTechMaterials.find(name).map(material -> {
+            if (temperature < material.property(MaterialProperties.MELTING_POINT).orElse(Integer.MAX_VALUE))
+                return "solid";
+            return temperature >= material.property(MaterialProperties.BOILING_POINT).orElse(Integer.MAX_VALUE)
+                    ? "gas" : "molten";
+        }).orElse("solid");
         return Component.translatable("jade.ssite.aod.phase." + phase);
     }
 

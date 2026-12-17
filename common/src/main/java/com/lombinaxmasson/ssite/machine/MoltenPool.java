@@ -2,7 +2,8 @@ package com.lombinaxmasson.ssite.machine;
 
 import gregtech.api.machine.BlockFace;
 import gregtech.api.addon.recipe.CrucibleMold;
-import gregtech.api.addon.material.GregTechMaterials;
+import gregtech.api.material.GregTechMaterials;
+import gregtech.api.material.property.MaterialProperties;
 import gregtech.api.addon.platform.AddonItems;
 import gregtech.api.addon.platform.BehaviorState;
 import gregtech.api.addon.platform.BoundPart;
@@ -242,10 +243,11 @@ public abstract class MoltenPool {
         if (seen.contains(key)) return;
         seen.add(key);
         if (state.getLong(key) <= 0) return;
-        GregTechMaterials.Material material = material(name);
-        if (!material.valid()) return;
-        long meltPoint = chargeMeltK.getOrDefault(key, (long) material.meltingPoint());
-        rows.add(new DisplayedLayer(name, material.density(), meltPoint));
+        GregTechMaterials.find(name).ifPresent(material -> {
+            long meltPoint = chargeMeltK.getOrDefault(key,
+                    material.property(MaterialProperties.MELTING_POINT).orElse(0).longValue());
+            rows.add(new DisplayedLayer(name, material.property(MaterialProperties.DENSITY).orElse(1F), meltPoint));
+        });
     }
 
     /** Whole argon units buffered in the vessel. */
@@ -271,9 +273,9 @@ public abstract class MoltenPool {
         for (Pool target : pours) {
             long amount = state.getLong(target.poolKey());
             if (amount <= 0) continue;
-            GregTechMaterials.Material material = material(target.material());
-            if (!material.valid()) continue;
-            long accepted = mold.fillMold(material, amount, temperature, BlockFace.of(moldSide));
+            var material = GregTechMaterials.resolve(target.material());
+            if (material.isEmpty()) continue;
+            long accepted = mold.fillMold(material.get(), amount, temperature, BlockFace.of(moldSide));
             if (accepted > 0) {
                 state.setLong(target.poolKey(), amount - accepted);
                 return true;
@@ -461,13 +463,8 @@ public abstract class MoltenPool {
 
     private long meltPoint(Charge charge) {
         if (charge.meltAtK() > 0) return charge.meltAtK();
-        GregTechMaterials.Material material = material(charge.material());
-        return material.valid() && material.meltingPoint() > 0 ? material.meltingPoint() : fallbackMeltK;
-    }
-
-    /** Never null: an unknown name, or a null from the catalog, is the invalid sentinel. */
-    static GregTechMaterials.Material material(String name) {
-        GregTechMaterials.Material found = GregTechMaterials.find(name);
-        return found == null ? GregTechMaterials.invalid() : found;
+        return GregTechMaterials.find(charge.material())
+                .flatMap(material -> material.property(MaterialProperties.MELTING_POINT))
+                .filter(point -> point > 0).map(Integer::longValue).orElse(fallbackMeltK);
     }
 }
